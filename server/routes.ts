@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
@@ -12,11 +12,69 @@ import {
 import { z } from "zod";
 
 // Tipos auxiliares para APIs
-type AuthenticatedRequest = Request & { 
+interface AuthenticatedRequest extends Request { 
   user?: User; 
   tenant?: Tenant; 
   session?: Session; 
-};
+}
+
+// Middleware de autenticação
+async function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  try {
+    const sessionId = req.cookies?.session_id;
+    
+    if (!sessionId) {
+      return res.status(401).json({ error: "Acesso negado: faça login" });
+    }
+    
+    const session = await storage.getSession(sessionId);
+    if (!session) {
+      res.clearCookie('session_id');
+      return res.status(401).json({ error: "Sessão inválida ou expirada" });
+    }
+    
+    const user = await storage.getUser(session.userId);
+    const tenant = await storage.getTenant(session.tenantId);
+    
+    if (!user || !tenant) {
+      res.clearCookie('session_id');
+      return res.status(401).json({ error: "Usuário ou empresa não encontrados" });
+    }
+    
+    if (!user.isActive) {
+      return res.status(401).json({ error: "Conta desativada" });
+    }
+    
+    // Adicionar informações de autenticação à requisição
+    req.user = user;
+    req.tenant = tenant;
+    req.session = session;
+    
+    next();
+  } catch (error) {
+    console.error('Erro no middleware de autenticação:', error);
+    res.status(500).json({ error: "Erro interno do servidor" });
+  }
+}
+
+// Middleware para verificar permissões de role
+function requireRole(...allowedRoles: string[]) {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ error: "Usuário não autenticado" });
+    }
+    
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ 
+        error: "Acesso negado: permissões insuficientes",
+        required: allowedRoles,
+        current: req.user.role
+      });
+    }
+    
+    next();
+  };
+}
 
 // Schema para registro combinado (tenant + user)
 const registerSchema = z.object({
