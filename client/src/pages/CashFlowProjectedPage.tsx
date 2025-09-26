@@ -3,82 +3,90 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { CalendarIcon, TrendingUp, TrendingDown, Target, AlertTriangle, CheckCircle } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { CalendarIcon, TrendingUp, TrendingDown, Target, CheckCircle, Clock, AlertCircle } from "lucide-react"
 import { FinancialChart } from "@/components/FinancialChart"
 
 // Mock data específico para Fluxo de Caixa Projetado
 const projectedCashFlowData = {
   periodoBase: "Junho 2024",
   saldoAtual: 400000,
-  
-  cenarios: {
-    otimista: {
-      nome: "Cenário Otimista",
-      probabilidade: 25,
-      crescimentoReceitas: 15,
-      eficienciaOperacional: 8
-    },
-    realista: {
-      nome: "Cenário Realista", 
-      probabilidade: 50,
-      crescimentoReceitas: 8,
-      eficienciaOperacional: 3
-    },
-    pessimista: {
-      nome: "Cenário Pessimista",
-      probabilidade: 25,
-      crescimentoReceitas: -2,
-      eficienciaOperacional: -5
-    }
+  saldoCaixaBancos: {
+    caixaPrincipal: 45000,
+    bancoBradesco: 285000,
+    bancoItau: 70000
   },
   
-  projecoes: {
-    7: { otimista: 485000, realista: 445000, pessimista: 385000 },
-    15: { otimista: 520000, realista: 465000, pessimista: 365000 },
-    30: { otimista: 580000, realista: 520000, pessimista: 420000 },
-    60: { otimista: 685000, realista: 580000, pessimista: 465000 },
-    90: { otimista: 785000, realista: 650000, pessimista: 520000 },
-    180: { otimista: 950000, realista: 780000, pessimista: 580000 }
-  },
-  
-  premissas: [
-    { categoria: "Receitas", item: "Crescimento mensal médio", otimista: "12%", realista: "6%", pessimista: "-1%" },
-    { categoria: "Receitas", item: "Novos clientes/mês", otimista: "25", realista: "15", pessimista: "5" },
-    { categoria: "Custos", item: "Otimização operacional", otimista: "8%", realista: "3%", pessimista: "-5%" },
-    { categoria: "Custos", item: "Inflação de insumos", otimista: "2%", realista: "4%", pessimista: "7%" },
-    { categoria: "Investimentos", item: "Expansão prevista", otimista: "R$ 200K", realista: "R$ 120K", pessimista: "R$ 50K" },
-    { categoria: "Financiamento", item: "Necessidade crédito", otimista: "0%", realista: "15%", pessimista: "35%" }
+  contasReceber: [
+    { cliente: "Empresa XYZ Ltda", valor: 85000, vencimento: "2024-07-05", status: "Em aberto", diasRestantes: 4 },
+    { cliente: "ABC Comércio", valor: 42000, vencimento: "2024-07-12", status: "Em aberto", diasRestantes: 11 },
+    { cliente: "Tech Solutions", valor: 125000, vencimento: "2024-07-18", status: "Em aberto", diasRestantes: 17 },
+    { cliente: "Distribuidora Norte", valor: 68000, vencimento: "2024-07-25", status: "Em aberto", diasRestantes: 24 },
+    { cliente: "Varejo Sul", valor: 93000, vencimento: "2024-08-02", status: "Em aberto", diasRestantes: 32 },
+    { cliente: "Indústria Oeste", valor: 156000, vencimento: "2024-08-15", status: "Em aberto", diasRestantes: 45 },
+    { cliente: "Comercial Leste", valor: 74000, vencimento: "2024-08-28", status: "Em aberto", diasRestantes: 58 },
+    { cliente: "Serviços Centro", valor: 189000, vencimento: "2024-09-10", status: "Em aberto", diasRestantes: 71 },
+    { cliente: "Grupo Empresarial", valor: 67000, vencimento: "2024-09-22", status: "Em aberto", diasRestantes: 83 },
+    { cliente: "Corporação Alpha", valor: 134000, vencimento: "2024-10-05", status: "Em aberto", diasRestantes: 96 }
   ],
   
-  riscos: [
-    { risco: "Inadimplência elevada", impacto: "Alto", probabilidade: "Média", mitigacao: "Análise rigorosa de crédito" },
-    { risco: "Atraso de grandes clientes", impacto: "Alto", probabilidade: "Baixa", mitigacao: "Diversificação da carteira" },
-    { risco: "Alta dos juros", impacto: "Médio", probabilidade: "Alta", mitigacao: "Antecipação de financiamentos" },
-    { risco: "Queda na demanda", impacto: "Alto", probabilidade: "Baixa", mitigacao: "Flexibilidade operacional" }
+  contasPagar: [
+    { fornecedor: "Fornecedor A", valor: 35000, vencimento: "2024-07-08", categoria: "Matéria Prima", diasRestantes: 7 },
+    { fornecedor: "Energia Elétrica", valor: 12000, vencimento: "2024-07-10", categoria: "Utilidades", diasRestantes: 9 },
+    { fornecedor: "Folha de Pagamento", valor: 95000, vencimento: "2024-07-15", categoria: "Pessoal", diasRestantes: 14 },
+    { fornecedor: "Aluguel Escritório", valor: 18000, vencimento: "2024-07-20", categoria: "Administrativo", diasRestantes: 19 },
+    { fornecedor: "Fornecedor B", valor: 52000, vencimento: "2024-07-28", categoria: "Insumos", diasRestantes: 27 },
+    { fornecedor: "Banco - Financiamento", valor: 28000, vencimento: "2024-08-05", categoria: "Financeiro", diasRestantes: 35 },
+    { fornecedor: "Impostos Federais", valor: 45000, vencimento: "2024-08-10", categoria: "Tributos", diasRestantes: 40 },
+    { fornecedor: "Folha de Pagamento", valor: 95000, vencimento: "2024-08-15", categoria: "Pessoal", diasRestantes: 45 },
+    { fornecedor: "Fornecedor C", valor: 73000, vencimento: "2024-08-25", categoria: "Matéria Prima", diasRestantes: 55 },
+    { fornecedor: "Marketing Digital", valor: 15000, vencimento: "2024-09-02", categoria: "Marketing", diasRestantes: 63 },
+    { fornecedor: "Manutenção", valor: 22000, vencimento: "2024-09-12", categoria: "Operacional", diasRestantes: 73 },
+    { fornecedor: "Folha de Pagamento", valor: 95000, vencimento: "2024-09-15", categoria: "Pessoal", diasRestantes: 76 }
   ]
 }
 
+// Função para calcular saldo projetado baseado em vencimentos
+const calculateProjectedBalance = (days: number) => {
+  let receitas = 0
+  let pagamentos = 0
+  
+  projectedCashFlowData.contasReceber.forEach(conta => {
+    if (conta.diasRestantes <= days) {
+      receitas += conta.valor
+    }
+  })
+  
+  projectedCashFlowData.contasPagar.forEach(conta => {
+    if (conta.diasRestantes <= days) {
+      pagamentos += conta.valor
+    }
+  })
+  
+  return projectedCashFlowData.saldoAtual + receitas - pagamentos
+}
+
 const projectionTimeline = [
-  { name: '7 dias', otimista: 485000, realista: 445000, pessimista: 385000 },
-  { name: '15 dias', otimista: 520000, realista: 465000, pessimista: 365000 },
-  { name: '30 dias', otimista: 580000, realista: 520000, pessimista: 420000 },
-  { name: '60 dias', otimista: 685000, realista: 580000, pessimista: 465000 },
-  { name: '90 dias', otimista: 785000, realista: 650000, pessimista: 520000 },
-  { name: '180 dias', otimista: 950000, realista: 780000, pessimista: 580000 },
+  { name: '7 dias', saldoProjetado: calculateProjectedBalance(7) },
+  { name: '15 dias', saldoProjetado: calculateProjectedBalance(15) },
+  { name: '30 dias', saldoProjetado: calculateProjectedBalance(30) },
+  { name: '60 dias', saldoProjetado: calculateProjectedBalance(60) },
+  { name: '90 dias', saldoProjetado: calculateProjectedBalance(90) },
+  { name: '180 dias', saldoProjetado: calculateProjectedBalance(180) },
 ]
 
 const monthlyProjection = [
-  { name: 'Jul', otimista: 520000, realista: 465000, pessimista: 420000 },
-  { name: 'Ago', otimista: 585000, realista: 485000, pessimista: 385000 },
-  { name: 'Set', otimista: 650000, realista: 520000, pessimista: 365000 },
-  { name: 'Out', otimista: 720000, realista: 565000, pessimista: 385000 },
-  { name: 'Nov', otimista: 795000, realista: 615000, pessimista: 420000 },
-  { name: 'Dez', otimista: 875000, realista: 680000, pessimista: 465000 },
+  { name: 'Jul', saldoProjetado: calculateProjectedBalance(30) },
+  { name: 'Ago', saldoProjetado: calculateProjectedBalance(60) },
+  { name: 'Set', saldoProjetado: calculateProjectedBalance(90) },
+  { name: 'Out', saldoProjetado: calculateProjectedBalance(120) },
+  { name: 'Nov', saldoProjetado: calculateProjectedBalance(150) },
+  { name: 'Dez', saldoProjetado: calculateProjectedBalance(180) },
 ]
 
 export default function CashFlowProjectedPage() {
-  const [selectedScenario, setSelectedScenario] = useState("realista")
   const [selectedPeriod, setSelectedPeriod] = useState("90-days")
+  const [includeScenarios, setIncludeScenarios] = useState(false)
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -88,33 +96,32 @@ export default function CashFlowProjectedPage() {
     }).format(value)
   }
 
-  const formatPercentage = (value: number) => `${value > 0 ? '+' : ''}${value}%`
-
-  const getScenarioColor = (cenario: string) => {
-    switch (cenario) {
-      case "otimista": return "text-chart-2"
-      case "realista": return "text-chart-1"
-      case "pessimista": return "text-chart-4"
-      default: return "text-foreground"
-    }
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('pt-BR')
   }
 
-  const getRiskColor = (nivel: string) => {
-    switch (nivel) {
-      case "Alto": return "destructive"
-      case "Médio": return "secondary"
-      case "Baixo": return "outline"
-      default: return "outline"
-    }
+  const getTotalContasReceber = () => {
+    return projectedCashFlowData.contasReceber.reduce((sum, conta) => sum + conta.valor, 0)
   }
 
-  const getRiskIcon = (nivel: string) => {
-    switch (nivel) {
-      case "Alto": return <AlertTriangle className="h-4 w-4" />
-      case "Médio": return <Target className="h-4 w-4" />
-      case "Baixo": return <CheckCircle className="h-4 w-4" />
-      default: return <Target className="h-4 w-4" />
-    }
+  const getTotalContasPagar = () => {
+    return projectedCashFlowData.contasPagar.reduce((sum, conta) => sum + conta.valor, 0)
+  }
+
+  const getSaldoFinalProjetado = () => {
+    return projectedCashFlowData.saldoAtual + getTotalContasReceber() - getTotalContasPagar()
+  }
+
+  const getStatusColor = (diasRestantes: number) => {
+    if (diasRestantes <= 7) return "destructive"
+    if (diasRestantes <= 30) return "secondary"
+    return "outline"
+  }
+
+  const getStatusIcon = (diasRestantes: number) => {
+    if (diasRestantes <= 7) return <AlertCircle className="h-4 w-4" />
+    if (diasRestantes <= 30) return <Clock className="h-4 w-4" />
+    return <CheckCircle className="h-4 w-4" />
   }
 
   return (
@@ -123,7 +130,7 @@ export default function CashFlowProjectedPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Fluxo de Caixa Projetado</h1>
-          <p className="text-muted-foreground">Projeções e cenários futuros baseados em premissas estratégicas</p>
+          <p className="text-muted-foreground">Projeção baseada em contas a receber e pagar em aberto</p>
         </div>
         <div className="flex items-center gap-3">
           <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
@@ -140,7 +147,7 @@ export default function CashFlowProjectedPage() {
         </div>
       </div>
 
-      {/* Cards dos Cenários */}
+      {/* Cards Resumo */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -149,51 +156,51 @@ export default function CashFlowProjectedPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(projectedCashFlowData.saldoAtual)}</div>
-            <p className="text-xs text-muted-foreground">Base para projeções</p>
+            <p className="text-xs text-muted-foreground">Caixa + Bancos</p>
           </CardContent>
         </Card>
 
         <Card className="border-chart-2/20">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Cenário Otimista</CardTitle>
+            <CardTitle className="text-sm font-medium">Contas a Receber</CardTitle>
             <TrendingUp className="h-4 w-4 text-chart-2" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-chart-2">
-              {formatCurrency(projectedCashFlowData.projecoes[90].otimista)}
+              {formatCurrency(getTotalContasReceber())}
             </div>
             <p className="text-xs text-muted-foreground">
-              {projectedCashFlowData.cenarios.otimista.probabilidade}% probabilidade - 90d
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-chart-1/20">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Cenário Realista</CardTitle>
-            <Target className="h-4 w-4 text-chart-1" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-chart-1">
-              {formatCurrency(projectedCashFlowData.projecoes[90].realista)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {projectedCashFlowData.cenarios.realista.probabilidade}% probabilidade - 90d
+              {projectedCashFlowData.contasReceber.length} contas em aberto
             </p>
           </CardContent>
         </Card>
 
         <Card className="border-chart-4/20">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Cenário Pessimista</CardTitle>
+            <CardTitle className="text-sm font-medium">Contas a Pagar</CardTitle>
             <TrendingDown className="h-4 w-4 text-chart-4" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-chart-4">
-              {formatCurrency(projectedCashFlowData.projecoes[90].pessimista)}
+              {formatCurrency(getTotalContasPagar())}
             </div>
             <p className="text-xs text-muted-foreground">
-              {projectedCashFlowData.cenarios.pessimista.probabilidade}% probabilidade - 90d
+              {projectedCashFlowData.contasPagar.length} contas em aberto
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-chart-1/20">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Saldo Projetado</CardTitle>
+            <CheckCircle className="h-4 w-4 text-chart-1" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-chart-1">
+              {formatCurrency(getSaldoFinalProjetado())}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Resultado líquido projetado
             </p>
           </CardContent>
         </Card>
@@ -202,29 +209,65 @@ export default function CashFlowProjectedPage() {
       <Tabs defaultValue="projections" className="space-y-4">
         <TabsList>
           <TabsTrigger value="projections" data-testid="tab-projections">Projeções</TabsTrigger>
-          <TabsTrigger value="scenarios" data-testid="tab-scenarios">Cenários</TabsTrigger>
-          <TabsTrigger value="assumptions" data-testid="tab-assumptions">Premissas</TabsTrigger>
-          <TabsTrigger value="risks" data-testid="tab-risks">Riscos</TabsTrigger>
+          <TabsTrigger value="receivables" data-testid="tab-receivables">Contas a Receber</TabsTrigger>
+          <TabsTrigger value="payables" data-testid="tab-payables">Contas a Pagar</TabsTrigger>
+          <TabsTrigger value="timeline" data-testid="tab-timeline">Linha do Tempo</TabsTrigger>
         </TabsList>
 
         <TabsContent value="projections" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
+          <div className="space-y-4">
+            {/* Opção de Cenários Futuros */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Configurações de Projeção</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Controles para personalizar as projeções
+                    </p>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="scenarios" 
+                      checked={includeScenarios}
+                      onCheckedChange={(checked) => setIncludeScenarios(checked as boolean)}
+                      disabled={true}
+                    />
+                    <label 
+                      htmlFor="scenarios" 
+                      className="text-sm text-muted-foreground cursor-not-allowed"
+                    >
+                      Incluir cenários de projeção
+                    </label>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="p-4 bg-muted/30 rounded-lg">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>
+                      <strong>Cenários futuros:</strong> Funcionalidade será implementada no módulo de planejamento
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Por enquanto, as projeções consideram apenas contas a receber e pagar com datas de vencimento
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
             <Card>
               <CardHeader>
                 <CardTitle>Projeção por Período</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Evolução projetada do saldo de caixa nos três cenários
+                  Evolução do saldo baseada em vencimentos das contas
                 </p>
               </CardHeader>
               <CardContent>
                 <FinancialChart
-                  title="Fluxo de Caixa Projetado - Todos os Cenários"
-                  data={projectionTimeline.map(item => ({
-                    name: item.name,
-                    'Otimista': item.otimista,
-                    'Realista': item.realista,
-                    'Pessimista': item.pessimista
-                  }))}
+                  title="Saldo Projetado por Período"
+                  data={projectionTimeline}
                   type="line"
                   height={400}
                 />
@@ -233,20 +276,15 @@ export default function CashFlowProjectedPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Projeção Mensal Detalhada</CardTitle>
+                <CardTitle>Projeção Mensal</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Saldo projetado mês a mês para os próximos 6 meses
+                  Saldo projetado mês a mês considerando vencimentos
                 </p>
               </CardHeader>
               <CardContent>
                 <FinancialChart
-                  title="Evolução Mensal por Cenário"
-                  data={monthlyProjection.map(item => ({
-                    name: item.name,
-                    'Otimista': item.otimista,
-                    'Realista': item.realista,
-                    'Pessimista': item.pessimista
-                  }))}
+                  title="Evolução Mensal do Saldo"
+                  data={monthlyProjection}
                   type="bar"
                   height={400}
                 />
@@ -255,132 +293,118 @@ export default function CashFlowProjectedPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="scenarios" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {Object.entries(projectedCashFlowData.cenarios).map(([key, cenario]) => (
-              <Card key={key} className={`border-2 ${key === 'otimista' ? 'border-chart-2/20' : key === 'realista' ? 'border-chart-1/20' : 'border-chart-4/20'}`}>
-                <CardHeader>
-                  <CardTitle className={`flex items-center gap-2 ${getScenarioColor(key)}`}>
-                    {key === 'otimista' ? <TrendingUp className="h-5 w-5" /> : 
-                     key === 'realista' ? <Target className="h-5 w-5" /> : 
-                     <TrendingDown className="h-5 w-5" />}
-                    {cenario.nome}
-                  </CardTitle>
-                  <div className="text-sm text-muted-foreground">
-                    Probabilidade: {cenario.probabilidade}%
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-sm">Crescimento Receitas:</span>
-                      <span className={`font-medium ${cenario.crescimentoReceitas >= 0 ? 'text-chart-2' : 'text-chart-4'}`}>
-                        {formatPercentage(cenario.crescimentoReceitas)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Eficiência Operacional:</span>
-                      <span className={`font-medium ${cenario.eficienciaOperacional >= 0 ? 'text-chart-2' : 'text-chart-4'}`}>
-                        {formatPercentage(cenario.eficienciaOperacional)}
-                      </span>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2 pt-4 border-t">
-                    <h4 className="font-medium text-sm">Projeções:</h4>
-                    <div className="text-xs space-y-1">
-                      <div className="flex justify-between">
-                        <span>30 dias:</span>
-                        <span className="font-medium">{formatCurrency(projectedCashFlowData.projecoes[30][key as keyof typeof projectedCashFlowData.projecoes[30]])}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>90 dias:</span>
-                        <span className="font-medium">{formatCurrency(projectedCashFlowData.projecoes[90][key as keyof typeof projectedCashFlowData.projecoes[90]])}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>180 dias:</span>
-                        <span className="font-medium">{formatCurrency(projectedCashFlowData.projecoes[180][key as keyof typeof projectedCashFlowData.projecoes[180]])}</span>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="assumptions" className="space-y-4">
+        <TabsContent value="receivables" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Premissas dos Cenários</CardTitle>
+              <CardTitle>Contas a Receber em Aberto</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Bases utilizadas para construção das projeções
+                Lista de recebimentos pendentes ordenados por vencimento
               </p>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left p-2 font-medium">Categoria</th>
-                      <th className="text-left p-2 font-medium">Variável</th>
-                      <th className="text-left p-2 font-medium text-chart-2">Otimista</th>
-                      <th className="text-left p-2 font-medium text-chart-1">Realista</th>
-                      <th className="text-left p-2 font-medium text-chart-4">Pessimista</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {projectedCashFlowData.premissas.map((premissa, index) => (
-                      <tr key={index} className="border-b">
-                        <td className="p-2">
-                          <Badge variant="outline" className="text-xs">
-                            {premissa.categoria}
-                          </Badge>
-                        </td>
-                        <td className="p-2 font-medium">{premissa.item}</td>
-                        <td className="p-2 text-chart-2">{premissa.otimista}</td>
-                        <td className="p-2 text-chart-1">{premissa.realista}</td>
-                        <td className="p-2 text-chart-4">{premissa.pessimista}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="space-y-3">
+                {projectedCashFlowData.contasReceber
+                  .sort((a, b) => a.diasRestantes - b.diasRestantes)
+                  .map((conta, index) => (
+                  <div key={index} className="flex justify-between items-center p-3 rounded-lg border">
+                    <div className="flex items-center gap-3">
+                      {getStatusIcon(conta.diasRestantes)}
+                      <div>
+                        <div className="font-medium">{conta.cliente}</div>
+                        <div className="text-sm text-muted-foreground">
+                          Vence em {conta.diasRestantes} dias ({formatDate(conta.vencimento)})
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold text-chart-2">{formatCurrency(conta.valor)}</div>
+                      <Badge variant={getStatusColor(conta.diasRestantes)} className="text-xs">
+                        {conta.diasRestantes <= 7 ? 'Urgente' : conta.diasRestantes <= 30 ? 'Próximo' : 'Normal'}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="risks" className="space-y-4">
+        <TabsContent value="payables" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Análise de Riscos</CardTitle>
+              <CardTitle>Contas a Pagar em Aberto</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Principais riscos que podem impactar as projeções
+                Lista de pagamentos pendentes ordenados por vencimento
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {projectedCashFlowData.contasPagar
+                  .sort((a, b) => a.diasRestantes - b.diasRestantes)
+                  .map((conta, index) => (
+                  <div key={index} className="flex justify-between items-center p-3 rounded-lg border">
+                    <div className="flex items-center gap-3">
+                      {getStatusIcon(conta.diasRestantes)}
+                      <div>
+                        <div className="font-medium">{conta.fornecedor}</div>
+                        <div className="text-sm text-muted-foreground">
+                          Vence em {conta.diasRestantes} dias ({formatDate(conta.vencimento)})
+                        </div>
+                        <Badge variant="outline" className="text-xs mt-1">
+                          {conta.categoria}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold text-chart-4">{formatCurrency(conta.valor)}</div>
+                      <Badge variant={getStatusColor(conta.diasRestantes)} className="text-xs">
+                        {conta.diasRestantes <= 7 ? 'Urgente' : conta.diasRestantes <= 30 ? 'Próximo' : 'Normal'}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="timeline" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Linha do Tempo de Vencimentos</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Cronograma de recebimentos e pagamentos nos próximos meses
               </p>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {projectedCashFlowData.riscos.map((risco, index) => (
-                  <div key={index} className="p-4 rounded-lg border bg-card">
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        {getRiskIcon(risco.impacto)}
-                        <h4 className="font-medium">{risco.risco}</h4>
-                      </div>
-                      <div className="flex gap-2">
-                        <Badge variant={getRiskColor(risco.impacto)}>
-                          {risco.impacto} Impacto
-                        </Badge>
-                        <Badge variant="outline">
-                          {risco.probabilidade} Prob.
-                        </Badge>
-                      </div>
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      <strong>Mitigação:</strong> {risco.mitigacao}
-                    </div>
-                  </div>
-                ))}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <FinancialChart
+                    title="Recebimentos por Mês"
+                    data={[
+                      { name: 'Jul', value: projectedCashFlowData.contasReceber.filter(c => c.diasRestantes <= 30).reduce((s, c) => s + c.valor, 0) },
+                      { name: 'Ago', value: projectedCashFlowData.contasReceber.filter(c => c.diasRestantes > 30 && c.diasRestantes <= 60).reduce((s, c) => s + c.valor, 0) },
+                      { name: 'Set', value: projectedCashFlowData.contasReceber.filter(c => c.diasRestantes > 60 && c.diasRestantes <= 90).reduce((s, c) => s + c.valor, 0) },
+                      { name: 'Out', value: projectedCashFlowData.contasReceber.filter(c => c.diasRestantes > 90).reduce((s, c) => s + c.valor, 0) },
+                    ]}
+                    type="bar"
+                    color="hsl(var(--chart-2))"
+                    height={300}
+                  />
+                  
+                  <FinancialChart
+                    title="Pagamentos por Mês"
+                    data={[
+                      { name: 'Jul', value: projectedCashFlowData.contasPagar.filter(c => c.diasRestantes <= 30).reduce((s, c) => s + c.valor, 0) },
+                      { name: 'Ago', value: projectedCashFlowData.contasPagar.filter(c => c.diasRestantes > 30 && c.diasRestantes <= 60).reduce((s, c) => s + c.valor, 0) },
+                      { name: 'Set', value: projectedCashFlowData.contasPagar.filter(c => c.diasRestantes > 60 && c.diasRestantes <= 90).reduce((s, c) => s + c.valor, 0) },
+                      { name: 'Out', value: projectedCashFlowData.contasPagar.filter(c => c.diasRestantes > 90).reduce((s, c) => s + c.valor, 0) },
+                    ]}
+                    type="bar"
+                    color="hsl(var(--chart-4))"
+                    height={300}
+                  />
+                </div>
               </div>
             </CardContent>
           </Card>
