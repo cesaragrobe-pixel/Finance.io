@@ -1,0 +1,30 @@
+
+Veja esta conceituação geral sobre o sistema e agregue o que puder no seu plano.
+O SaaS analisador financeiro deverá ser potencializado com IA com arquitetura multi-tenant e que em linhas gerais deverá gerar a partir de dados coletados de clientes via digitação em formulário ou relatórios “upados” em pdf,  ou ainda por meio de integração via API, se o sistema do cliente permitir, os seguintes relatórios:
+•	Um Dashboard geral de análise financeira
+•	Uma DRE, 
+•	Um Relatório de despesas por Centro de custos, 
+•	Um fluxo de caixa direto, 
+•	Um fluxo de caixa indireto,  
+•	Um fluxo de caixa projetado para 7, 15, 30, 60 e 90 dias, 
+•	Um Balanço patrimonial e 
+•	Um painel de análise de indicadores de desempenho.
+•	Análises, orientações e insights sobre tomadas de decisões gerados por IA sobre cada relatório
+•	Eu também quero poder reunir dados de todos os clientes para criar dados de benchmark dividido por exemplo nos ramos de Serviços, Indústrias, Varejo e ONGs e, dentro de cada um, poder também subdividir em segmentos, regiões etc...
+
+Pretendo deixar por um tempo uma versão básica deste Saas gratuito para profissionais financeiros na internet coletando dados e criando uma massa de dados para deixar o benchmark mais confiável.
+
+Em uma evolução futura quero incluir um módulo de planejamento financeiro onde eu possa definir os parâmetros o sistema elaborar o planejamento automaticamente. Assim que a empresa passa a ter metas de desempenho financeiro e pode comparar, a cada coleta de dados se o plano está sendo cumprido (previsto x realizado = eficiência)
+
+Acredito que podemos ir implementando o projeto de forma incremental relatório a relatório, para os quais eu lhe darei maiores detalhes a cada fase
+
+Os dados serão coletados de 3 formas:
+1 - Quando os testes de leitura dos relatórios pela IA não se mostrarem confiáveis: 
+Por meio de um formulário onde o Cliente apura as informações e insere no formulário manualmente (o cliente deverá subir os relatórios que serviram fontes para as informações digitadas e na medida do possível nosso SaaS deverá checar se houve erro de digitação e neste caso solicitar que a pessoa revise a informação)
+2 - Quando os testes de leitura dos relatórios forem confiáveis:
+Por meio dos relatórios que serão subidos pelo cliente. Neste caso a IA deverá certificar-se os relatórios estão sendo upados para o campo correto. 
+3 – Quando o sistema do cliente permitir integração por maio de API.
+Por meio da consulta aos dados do cliente via API
+
+
+Não sei se fui claro, então me diga o que entendeu da minha solicitação
