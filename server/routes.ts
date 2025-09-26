@@ -80,8 +80,8 @@ function requireRole(...allowedRoles: string[]) {
 const registerSchema = z.object({
   // Dados da empresa
   company: insertTenantSchema,
-  // Dados do usuário
-  user: insertUserSchema.omit({ tenantId: true })
+  // Dados do usuário (SEM role - sempre será "admin" para primeiro usuário)
+  user: insertUserSchema.omit({ tenantId: true, role: true })
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -101,15 +101,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Criar tenant primeiro
-      const tenant = await storage.createTenant(validatedData.company);
-      
-      // Criar usuário vinculado ao tenant
-      const user = await storage.createUser({
-        ...validatedData.user,
-        tenantId: tenant.id,
-        role: "admin" // Primeiro usuário sempre é admin
-      });
+      // Criar tenant e usuário em transação atômica
+      const { tenant, user } = await storage.createTenantWithUser(
+        validatedData.company,
+        validatedData.user
+      );
       
       // Criar sessão
       const session = await storage.createSession({
@@ -286,6 +282,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error) {
       console.error('Erro ao verificar usuário:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // === ADMINISTRAÇÃO MULTI-TENANT ===
+  
+  // GET /api/admin/users - Listar usuários do tenant (somente admin)
+  app.get("/api/admin/users", requireAuth, requireRole("admin"), async (req: AuthenticatedRequest, res) => {
+    try {
+      const tenantUsers = await storage.getUsersInTenant(req.tenant!.id);
+      
+      // Remover senhas dos dados retornados
+      const safeUsers = tenantUsers.map(user => ({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        isActive: user.isActive,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+      }));
+      
+      res.json({ users: safeUsers });
+    } catch (error) {
+      console.error('Erro ao listar usuários:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // POST /api/admin/cleanup-sessions - Limpar sessões expiradas (somente admin)
+  app.post("/api/admin/cleanup-sessions", requireAuth, requireRole("admin"), async (req: AuthenticatedRequest, res) => {
+    try {
+      const removedCount = await storage.cleanExpiredSessions();
+      res.json({ 
+        message: `${removedCount} sessões expiradas removidas`,
+        removedCount 
+      });
+    } catch (error) {
+      console.error('Erro ao limpar sessões:', error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });

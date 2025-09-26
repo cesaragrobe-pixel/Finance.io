@@ -3,14 +3,17 @@ import {
   users, 
   tenants, 
   sessions,
+  USER_ROLES,
+  userRoleSchema,
   type User, 
   type InsertUser,
   type Tenant,
   type InsertTenant,
   type Session,
-  type InsertSession
+  type InsertSession,
+  type UserRole
 } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, lt } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 
@@ -32,13 +35,34 @@ export interface IStorage {
   getSession(sessionId: string): Promise<Session | undefined>;
   deleteSession(sessionId: string): Promise<void>;
   deleteUserSessions(userId: string): Promise<void>;
+  cleanExpiredSessions(): Promise<number>;
   
   // Autenticação
   validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean>;
   hashPassword(password: string): Promise<string>;
+  
+  // Multi-tenant - Registro atômico
+  createTenantWithUser(tenantData: InsertTenant, userData: Omit<InsertUser, 'tenantId'>): Promise<{tenant: Tenant, user: User}>;
+  
+  // Multi-tenant - Operações com isolamento
+  getUsersInTenant(tenantId: string): Promise<User[]>;
 }
 
 export class DatabaseStorage implements IStorage {
+  
+  // === VALIDAÇÃO DE SEGURANÇA ===
+  
+  /**
+   * Valida se o role é permitido
+   * Lança erro se role inválido for fornecido
+   */
+  private validateUserRole(role: string): UserRole {
+    const result = userRoleSchema.safeParse(role);
+    if (!result.success) {
+      throw new Error(`Role inválido: ${role}. Roles permitidos: ${USER_ROLES.join(', ')}`);
+    }
+    return result.data;
+  }
   
   // === USUÁRIOS ===
   async getUser(id: string): Promise<User | undefined> {
@@ -62,6 +86,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
+    // Validar role antes de prosseguir
+    const validRole = this.validateUserRole(insertUser.role || "user");
+    
     // Hash da senha antes de salvar
     const hashedPassword = await this.hashPassword(insertUser.password);
     
@@ -70,7 +97,7 @@ export class DatabaseStorage implements IStorage {
       .values({
         ...insertUser,
         password: hashedPassword,
-        role: insertUser.role || "user"
+        role: validRole
       })
       .returning();
     
@@ -78,9 +105,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    // Validar role se estiver sendo atualizado (verificar presença da chave, não truthiness)
+    let processedUpdates = { ...updates };
+    if ('role' in updates && updates.role !== undefined) {
+      processedUpdates.role = this.validateUserRole(updates.role);
+    }
+    
     const result = await db
       .update(users)
-      .set({ ...updates, updatedAt: new Date() })
+      .set({ ...processedUpdates, updatedAt: new Date() })
       .where(eq(users.id, id))
       .returning();
     
@@ -176,6 +209,65 @@ export class DatabaseStorage implements IStorage {
   async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
     return bcrypt.compare(plainPassword, hashedPassword);
   }
+
+  // === MULTI-TENANT MELHORADO ===
+  
+  /**
+   * Cria tenant e usuário em uma transação atômica
+   * Evita dados órfãos em caso de falha
+   */
+  async createTenantWithUser(
+    tenantData: InsertTenant, 
+    userData: Omit<InsertUser, 'tenantId'>
+  ): Promise<{tenant: Tenant, user: User}> {
+    return await db.transaction(async (tx) => {
+      // Primeiro criar o tenant
+      const [tenant] = await tx
+        .insert(tenants)
+        .values(tenantData)
+        .returning();
+      
+      // Hash da senha antes de salvar
+      const hashedPassword = await this.hashPassword(userData.password);
+      
+      // Criar usuário vinculado ao tenant (SEMPRE admin - primeiro usuário)
+      const [user] = await tx
+        .insert(users)
+        .values({
+          ...userData,
+          password: hashedPassword,
+          tenantId: tenant.id,
+          role: "admin" // SEMPRE admin para primeiro usuário - não aceita role do cliente
+        })
+        .returning();
+      
+      return { tenant, user };
+    });
+  }
+
+  /**
+   * Busca usuários de um tenant específico
+   * Garante isolamento multi-tenant
+   */
+  async getUsersInTenant(tenantId: string): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(eq(users.tenantId, tenantId));
+  }
+
+  /**
+   * Limpa sessões expiradas do banco
+   * Retorna número de sessões removidas
+   */
+  async cleanExpiredSessions(): Promise<number> {
+    const result = await db
+      .delete(sessions)
+      .where(lt(sessions.expiresAt, new Date()))
+      .returning({ id: sessions.id });
+    
+    return result.length;
+  }
 }
 
 // Para compatibilidade com MemStorage durante desenvolvimento
@@ -190,6 +282,20 @@ export class MemStorage implements IStorage {
     this.sessions = new Map();
   }
 
+  // === VALIDAÇÃO DE SEGURANÇA ===
+  
+  /**
+   * Valida se o role é permitido
+   * Lança erro se role inválido for fornecido
+   */
+  private validateUserRole(role: string): UserRole {
+    const result = userRoleSchema.safeParse(role);
+    if (!result.success) {
+      throw new Error(`Role inválido: ${role}. Roles permitidos: ${USER_ROLES.join(', ')}`);
+    }
+    return result.data;
+  }
+
   async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
   }
@@ -201,6 +307,9 @@ export class MemStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
+    // Validar role antes de prosseguir
+    const validRole = this.validateUserRole(insertUser.role || "user");
+    
     const id = randomUUID();
     const hashedPassword = await this.hashPassword(insertUser.password);
     
@@ -209,7 +318,7 @@ export class MemStorage implements IStorage {
       email: insertUser.email,
       password: hashedPassword,
       name: insertUser.name,
-      role: insertUser.role || "user",
+      role: validRole,
       tenantId: insertUser.tenantId,
       isActive: true,
       createdAt: new Date(),
@@ -224,7 +333,13 @@ export class MemStorage implements IStorage {
     const user = this.users.get(id);
     if (!user) return undefined;
     
-    const updatedUser = { ...user, ...updates, updatedAt: new Date() };
+    // Validar role se estiver sendo atualizado (verificar presença da chave, não truthiness)
+    let processedUpdates = { ...updates };
+    if ('role' in updates && updates.role !== undefined) {
+      processedUpdates.role = this.validateUserRole(updates.role);
+    }
+    
+    const updatedUser = { ...user, ...processedUpdates, updatedAt: new Date() };
     this.users.set(id, updatedUser);
     return updatedUser;
   }
@@ -293,6 +408,41 @@ export class MemStorage implements IStorage {
   async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
     const bcrypt = await import("bcrypt");
     return bcrypt.compare(plainPassword, hashedPassword);
+  }
+
+  // === MULTI-TENANT MELHORADO ===
+  
+  async createTenantWithUser(
+    tenantData: InsertTenant, 
+    userData: Omit<InsertUser, 'tenantId'>
+  ): Promise<{tenant: Tenant, user: User}> {
+    // Em memória não há transações reais, mas simula comportamento atômico
+    try {
+      const tenant = await this.createTenant(tenantData);
+      const user = await this.createUser({
+        ...userData,
+        tenantId: tenant.id,
+        role: "admin" // SEMPRE admin para primeiro usuário - não aceita role do cliente
+      });
+      return { tenant, user };
+    } catch (error) {
+      throw new Error("Falha ao criar tenant e usuário");
+    }
+  }
+
+  async getUsersInTenant(tenantId: string): Promise<User[]> {
+    return Array.from(this.users.values()).filter(
+      user => user.tenantId === tenantId
+    );
+  }
+
+  async cleanExpiredSessions(): Promise<number> {
+    const now = new Date();
+    const expiredSessions = Array.from(this.sessions.entries())
+      .filter(([_, session]) => session.expiresAt < now);
+    
+    expiredSessions.forEach(([id, _]) => this.sessions.delete(id));
+    return expiredSessions.length;
   }
 }
 

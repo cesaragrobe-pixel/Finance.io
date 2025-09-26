@@ -3,6 +3,11 @@ import { pgTable, text, varchar, timestamp, boolean } from "drizzle-orm/pg-core"
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Enums seguros para validação
+export const USER_ROLES = ["user", "admin", "developer"] as const;
+export const userRoleSchema = z.enum(USER_ROLES);
+export type UserRole = z.infer<typeof userRoleSchema>;
+
 // Tabela de empresas/tenants
 export const tenants = pgTable("tenants", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -54,7 +59,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
 }).extend({
   email: z.string().email("Email inválido"),
   password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
-  role: z.enum(["user", "admin", "developer"]).optional(),
+  role: userRoleSchema, // Obrigatório e validado contra enum seguro
 });
 
 export const insertSessionSchema = createInsertSchema(sessions).omit({
