@@ -12,16 +12,27 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { ThemeToggle } from "./ThemeToggle"
+import { useAuth } from "@/contexts/AuthContext"
 
 export function DashboardHeader() {
+  const { user, tenant, logout } = useAuth();
+
   const handleNotificationClick = () => {
     console.log("Abrindo notificações")
     // TODO: Implementar modal de notificações
   }
 
-  const handleProfileAction = (action: string) => {
-    console.log(`Ação do perfil: ${action}`)
-    // TODO: Implementar ações do perfil
+  const handleProfileAction = async (action: string) => {
+    if (action === "logout") {
+      try {
+        await logout();
+      } catch (error) {
+        console.error("Erro ao fazer logout:", error);
+      }
+    } else {
+      console.log(`Ação do perfil: ${action}`)
+      // TODO: Implementar outras ações do perfil
+    }
   }
 
   return (
@@ -65,16 +76,18 @@ export function DashboardHeader() {
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
               <Avatar className="h-8 w-8">
                 <AvatarImage src="/avatars/user.png" alt="Usuário" />
-                <AvatarFallback data-testid="avatar-fallback">US</AvatarFallback>
+                <AvatarFallback data-testid="avatar-fallback">
+                  {user?.name ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'US'}
+                </AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">João Silva</p>
+                <p className="text-sm font-medium leading-none">{user?.name || "Usuário"}</p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  joao@empresa.com
+                  {user?.email || "email@empresa.com"}
                 </p>
               </div>
             </DropdownMenuLabel>
