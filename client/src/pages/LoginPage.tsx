@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Building2, TrendingUp } from "lucide-react";
+import { PageTransition, FadeIn, ScaleOnHover } from "@/components/PageTransition";
 
 export default function LoginPage() {
   const [, setLocation] = useLocation();
@@ -43,23 +44,23 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-secondary/20 p-4">
+    <PageTransition className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-secondary/20 p-4">
       <div className="w-full max-w-md space-y-8">
         {/* Logo e Header */}
-        <div className="text-center space-y-4">
-          <div className="flex items-center justify-center space-x-2">
+        <FadeIn className="text-center space-y-4">
+          <ScaleOnHover className="flex items-center justify-center space-x-2">
             <div className="flex items-center justify-center w-12 h-12 bg-primary rounded-xl">
               <TrendingUp className="w-6 h-6 text-primary-foreground" />
             </div>
             <span className="text-2xl font-bold text-foreground">FinanceIA</span>
-          </div>
+          </ScaleOnHover>
           <div className="space-y-2">
             <h1 className="text-2xl font-semibold text-foreground">Bem-vindo de volta</h1>
             <p className="text-muted-foreground">
               Entre em sua conta para acessar suas análises financeiras
             </p>
           </div>
-        </div>
+        </FadeIn>
 
         {/* Formulário de Login */}
         <Card className="w-full">
@@ -141,6 +142,6 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }
