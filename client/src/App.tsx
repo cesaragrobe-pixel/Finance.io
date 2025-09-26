@@ -10,7 +10,10 @@ import { DashboardHeader } from "./components/DashboardHeader";
 import { Dashboard } from "./components/Dashboard";
 import { ReportUpload } from "./components/ReportUpload";
 import DREPage from "./pages/DREPage";
-import CashFlowPage from "./pages/CashFlowPage";
+import CostCenterPage from "./pages/CostCenterPage";
+import CashFlowDirectPage from "./pages/CashFlowDirectPage";
+import CashFlowIndirectPage from "./pages/CashFlowIndirectPage";
+import CashFlowProjectedPage from "./pages/CashFlowProjectedPage";
 import BalanceSheetPage from "./pages/BalanceSheetPage";
 import KPIsPage from "./pages/KPIsPage";
 import BenchmarkPage from "./pages/BenchmarkPage";
@@ -29,10 +32,10 @@ function Router() {
       
       {/* Páginas de Relatórios */}
       <Route path="/reports/dre" component={() => <DREPage />} />
-      <Route path="/reports/cost-center" component={() => <DREPage />} />
-      <Route path="/reports/direct-cashflow" component={() => <CashFlowPage />} />
-      <Route path="/reports/indirect-cashflow" component={() => <CashFlowPage />} />
-      <Route path="/reports/projected-cashflow" component={() => <CashFlowPage />} />
+      <Route path="/reports/cost-center" component={() => <CostCenterPage />} />
+      <Route path="/reports/direct-cashflow" component={() => <CashFlowDirectPage />} />
+      <Route path="/reports/indirect-cashflow" component={() => <CashFlowIndirectPage />} />
+      <Route path="/reports/projected-cashflow" component={() => <CashFlowProjectedPage />} />
       <Route path="/reports/balance-sheet" component={() => <BalanceSheetPage />} />
       <Route path="/reports/kpis" component={() => <KPIsPage />} />
       

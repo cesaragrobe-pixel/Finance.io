@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
+import { canUserAccessBenchmark } from "@/lib/permissions"
 
 // Menu items for navigation
 const menuItems = [
@@ -113,6 +114,7 @@ const configItems = [
 
 export function AppSidebar() {
   const [location] = useLocation()
+  const canAccessBenchmark = canUserAccessBenchmark()
 
   const isActive = (url: string) => {
     return location === url || (url !== "/" && location.startsWith(url))
@@ -175,32 +177,38 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Benchmark</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {benchmarkItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild
-                    isActive={isActive(item.url)}
-                    data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                      {item.badge && (
-                        <div className="ml-auto px-1.5 py-0.5 text-xs bg-chart-2 text-foreground rounded">
-                          {item.badge}
-                        </div>
-                      )}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {/* Seção Benchmark - Visível apenas para desenvolvedores */}
+        {canAccessBenchmark && (
+          <SidebarGroup>
+            <SidebarGroupLabel>
+              Benchmark
+              <span className="ml-2 text-xs text-muted-foreground">(Dev Only)</span>
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {benchmarkItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton 
+                      asChild
+                      isActive={isActive(item.url)}
+                      data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      <Link href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                        {item.badge && (
+                          <div className="ml-auto px-1.5 py-0.5 text-xs bg-chart-2 text-foreground rounded">
+                            {item.badge}
+                          </div>
+                        )}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
