@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 interface ChartData {
   name: string
-  value: number
+  value?: number
   [key: string]: any
 }
 
@@ -58,6 +58,51 @@ export function FinancialChart({
   const renderChart = () => {
     switch (type) {
       case "line":
+        // Check if data has multiple series
+        const hasMultipleSeries = data.length > 0 && Object.keys(data[0]).length > 2
+        
+        if (hasMultipleSeries) {
+          // Render multiple lines for different data series
+          const seriesKeys = Object.keys(data[0]).filter(key => key !== xAxisKey)
+          
+          return (
+            <ResponsiveContainer width="100%" height={height}>
+              <LineChart data={data}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis 
+                  dataKey={xAxisKey} 
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                />
+                <YAxis 
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickFormatter={formatNumber}
+                />
+                <Tooltip 
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px',
+                  }}
+                  formatter={(value: number, name: string) => [formatCurrency(value), name]}
+                />
+                {seriesKeys.map((key, index) => (
+                  <Line 
+                    key={key}
+                    type="monotone" 
+                    dataKey={key} 
+                    stroke={CHART_COLORS[index % CHART_COLORS.length]} 
+                    strokeWidth={2}
+                    dot={{ strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6 }}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          )
+        }
+        
         return (
           <ResponsiveContainer width="100%" height={height}>
             <LineChart data={data}>
@@ -134,6 +179,48 @@ export function FinancialChart({
         )
       
       case "bar":
+        // Check if data has multiple series
+        const hasMultipleSeriesBar = data.length > 0 && Object.keys(data[0]).length > 2
+        
+        if (hasMultipleSeriesBar) {
+          // Render multiple bars for different data series
+          const seriesKeys = Object.keys(data[0]).filter(key => key !== xAxisKey)
+          
+          return (
+            <ResponsiveContainer width="100%" height={height}>
+              <BarChart data={data}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis 
+                  dataKey={xAxisKey} 
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                />
+                <YAxis 
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickFormatter={formatNumber}
+                />
+                <Tooltip 
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px',
+                  }}
+                  formatter={(value: number, name: string) => [formatCurrency(value), name]}
+                />
+                {seriesKeys.map((key, index) => (
+                  <Bar 
+                    key={key}
+                    dataKey={key} 
+                    fill={CHART_COLORS[index % CHART_COLORS.length]} 
+                    radius={[4, 4, 0, 0]}
+                  />
+                ))}
+              </BarChart>
+            </ResponsiveContainer>
+          )
+        }
+        
         return (
           <ResponsiveContainer width="100%" height={height}>
             <BarChart data={data}>

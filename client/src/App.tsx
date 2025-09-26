@@ -9,6 +9,12 @@ import { AppSidebar } from "./components/AppSidebar";
 import { DashboardHeader } from "./components/DashboardHeader";
 import { Dashboard } from "./components/Dashboard";
 import { ReportUpload } from "./components/ReportUpload";
+import DREPage from "./pages/DREPage";
+import CashFlowPage from "./pages/CashFlowPage";
+import BalanceSheetPage from "./pages/BalanceSheetPage";
+import KPIsPage from "./pages/KPIsPage";
+import BenchmarkPage from "./pages/BenchmarkPage";
+import SettingsPage from "./pages/SettingsPage";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,37 +26,23 @@ function Router() {
           <ReportUpload />
         </div>
       } />
-      {/* TODO: Adicionar outras páginas de relatórios */}
-      <Route path="/reports/*" component={() => 
-        <div className="p-6">
-          <div className="text-center py-12">
-            <h2 className="text-2xl font-semibold mb-2">Relatório em Desenvolvimento</h2>
-            <p className="text-muted-foreground">
-              Esta página será implementada na próxima fase do desenvolvimento.
-            </p>
-          </div>
-        </div>
-      } />
-      <Route path="/benchmark/*" component={() => 
-        <div className="p-6">
-          <div className="text-center py-12">
-            <h2 className="text-2xl font-semibold mb-2">Benchmark Setorial</h2>
-            <p className="text-muted-foreground">
-              Funcionalidade de benchmark será implementada na próxima fase.
-            </p>
-          </div>
-        </div>
-      } />
-      <Route path="/settings" component={() => 
-        <div className="p-6">
-          <div className="text-center py-12">
-            <h2 className="text-2xl font-semibold mb-2">Configurações</h2>
-            <p className="text-muted-foreground">
-              Página de configurações será implementada na próxima fase.
-            </p>
-          </div>
-        </div>
-      } />
+      
+      {/* Páginas de Relatórios */}
+      <Route path="/reports/dre" component={() => <DREPage />} />
+      <Route path="/reports/cost-center" component={() => <DREPage />} />
+      <Route path="/reports/direct-cashflow" component={() => <CashFlowPage />} />
+      <Route path="/reports/indirect-cashflow" component={() => <CashFlowPage />} />
+      <Route path="/reports/projected-cashflow" component={() => <CashFlowPage />} />
+      <Route path="/reports/balance-sheet" component={() => <BalanceSheetPage />} />
+      <Route path="/reports/kpis" component={() => <KPIsPage />} />
+      
+      {/* Páginas de Benchmark */}
+      <Route path="/benchmark/sector" component={() => <BenchmarkPage />} />
+      <Route path="/benchmark/regional" component={() => <BenchmarkPage />} />
+      
+      {/* Configurações */}
+      <Route path="/settings" component={() => <SettingsPage />} />
+      
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

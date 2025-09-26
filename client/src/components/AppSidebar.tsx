@@ -12,6 +12,7 @@ import {
   Upload,
   Users
 } from "lucide-react"
+import { Link, useLocation } from "wouter"
 
 import {
   Sidebar,
@@ -111,9 +112,10 @@ const configItems = [
 ]
 
 export function AppSidebar() {
-  const handleNavigation = (url: string) => {
-    console.log(`Navegando para: ${url}`)
-    // TODO: Implementar navegação real com wouter
+  const [location] = useLocation()
+
+  const isActive = (url: string) => {
+    return location === url || (url !== "/" && location.startsWith(url))
   }
 
   return (
@@ -126,16 +128,19 @@ export function AppSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
-                    onClick={() => handleNavigation(item.url)}
+                    asChild
+                    isActive={isActive(item.url)}
                     data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
                   >
-                    <item.icon />
-                    <span>{item.title}</span>
-                    {item.badge && (
-                      <div className="ml-auto px-1.5 py-0.5 text-xs bg-primary text-primary-foreground rounded">
-                        {item.badge}
-                      </div>
-                    )}
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                      {item.badge && (
+                        <div className="ml-auto px-1.5 py-0.5 text-xs bg-primary text-primary-foreground rounded">
+                          {item.badge}
+                        </div>
+                      )}
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -150,16 +155,19 @@ export function AppSidebar() {
               {reportItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
-                    onClick={() => handleNavigation(item.url)}
+                    asChild
+                    isActive={isActive(item.url)}
                     data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
                   >
-                    <item.icon />
-                    <span>{item.title}</span>
-                    {item.badge && (
-                      <div className="ml-auto px-1.5 py-0.5 text-xs bg-chart-3 text-foreground rounded">
-                        {item.badge}
-                      </div>
-                    )}
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                      {item.badge && (
+                        <div className="ml-auto px-1.5 py-0.5 text-xs bg-chart-3 text-foreground rounded">
+                          {item.badge}
+                        </div>
+                      )}
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -174,16 +182,19 @@ export function AppSidebar() {
               {benchmarkItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
-                    onClick={() => handleNavigation(item.url)}
+                    asChild
+                    isActive={isActive(item.url)}
                     data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
                   >
-                    <item.icon />
-                    <span>{item.title}</span>
-                    {item.badge && (
-                      <div className="ml-auto px-1.5 py-0.5 text-xs bg-chart-2 text-foreground rounded">
-                        {item.badge}
-                      </div>
-                    )}
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                      {item.badge && (
+                        <div className="ml-auto px-1.5 py-0.5 text-xs bg-chart-2 text-foreground rounded">
+                          {item.badge}
+                        </div>
+                      )}
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -197,11 +208,14 @@ export function AppSidebar() {
               {configItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
-                    onClick={() => handleNavigation(item.url)}
+                    asChild
+                    isActive={isActive(item.url)}
                     data-testid={`nav-${item.title.toLowerCase()}`}
                   >
-                    <item.icon />
-                    <span>{item.title}</span>
+                    <Link href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
