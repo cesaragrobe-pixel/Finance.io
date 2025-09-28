@@ -851,6 +851,48 @@ export default function ManualEntryPage() {
                             {...form.register("cashFlowData.pagamentoSalarios", { valueAsNumber: true })}
                           />
                         </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Pagamento de Impostos (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-pagamento-impostos"
+                            {...form.register("cashFlowData.pagamentoImpostos", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Outras Receitas Operacionais (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-outras-receitas-operacionais"
+                            {...form.register("cashFlowData.outrasReceitasOperacionais", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Outras Despesas Operacionais (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-outras-despesas-operacionais"
+                            {...form.register("cashFlowData.outrasDespesasOperacionais", { valueAsNumber: true })}
+                          />
+                        </div>
                       </div>
                     </div>
                     
@@ -871,6 +913,34 @@ export default function ManualEntryPage() {
                             placeholder="0,00"
                             data-testid="input-aquisicao-ativos"
                             {...form.register("cashFlowData.aquisicaoAtivos", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Venda de Ativos (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-venda-ativos"
+                            {...form.register("cashFlowData.vendaAtivos", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Investimentos Financeiros (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-investimentos-financeiros"
+                            {...form.register("cashFlowData.investimentosFinanceiros", { valueAsNumber: true })}
                           />
                         </div>
                       </div>
@@ -897,6 +967,56 @@ export default function ManualEntryPage() {
                         </div>
                         <div>
                           <label className="text-sm font-medium text-foreground mb-2 block">
+                            Pagamento de Empréstimos (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-pagamento-emprestimos"
+                            {...form.register("cashFlowData.pagamentoEmprestimos", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Aporte de Capital (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-aporte-capital"
+                            {...form.register("cashFlowData.aporteCapital", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Distribuição de Lucros (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-distribuicao-lucros"
+                            {...form.register("cashFlowData.distribuicaoLucros", { valueAsNumber: true })}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <Separator />
+                    
+                    <div>
+                      <h3 className="text-lg font-medium text-foreground mb-4">Saldos de Caixa</h3>
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
                             Saldo Inicial de Caixa (R$)
                           </label>
                           <input
@@ -906,6 +1026,32 @@ export default function ManualEntryPage() {
                             placeholder="0,00"
                             data-testid="input-saldo-inicial"
                             {...form.register("cashFlowData.saldoInicialCaixa", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Saldo Final de Caixa (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-saldo-final"
+                            {...form.register("cashFlowData.saldoFinalCaixa", { valueAsNumber: true })}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">
+                            Variação Líquida (R$)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="0,00"
+                            data-testid="input-variacao-liquida"
+                            {...form.register("cashFlowData.variacaoLiquida", { valueAsNumber: true })}
                           />
                         </div>
                       </div>
