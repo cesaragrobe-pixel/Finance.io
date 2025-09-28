@@ -104,8 +104,8 @@ const REPORT_TYPES = [
 ];
 
 const STEPS = [
-  { id: 1, title: "Tipo de Relatório", description: "Escolha o tipo de análise" },
-  { id: 2, title: "Informações da Empresa", description: "Dados básicos e período" },
+  { id: 1, title: "Informações da Empresa", description: "Dados básicos e período" },
+  { id: 2, title: "Tipo de Relatório", description: "Escolha o tipo de análise" },
   { id: 3, title: "Entrada de Dados", description: "Valores financeiros" },
   { id: 4, title: "Revisão", description: "Confirmar informações" },
 ];
@@ -178,10 +178,7 @@ export default function ManualEntryPage() {
     let isValid = true;
     
     if (currentStep === 1) {
-      // Step 1: Verificar se tipo de relatório foi selecionado
-      isValid = !!selectedReportType;
-    } else if (currentStep === 2) {
-      // Step 2: Validar informações da empresa
+      // Step 1: Validar informações da empresa
       const companyData = form.getValues("company");
       isValid = !!companyData.name && !!companyData.period;
       
@@ -190,6 +187,9 @@ export default function ManualEntryPage() {
         await form.trigger(["company.name", "company.period"]);
         return;
       }
+    } else if (currentStep === 2) {
+      // Step 2: Verificar se tipo de relatório foi selecionado
+      isValid = !!selectedReportType;
     } else if (currentStep === 3) {
       // Step 3: Validar dados financeiros (pelo menos um campo preenchido)
       const reportType = form.getValues("reportType");
@@ -231,7 +231,7 @@ export default function ManualEntryPage() {
     form.setValue("reportType", reportType.id);
     // Avançar automaticamente após seleção
     setTimeout(() => {
-      setCurrentStep(2);
+      setCurrentStep(3);
     }, 300); // Pequeno delay para UX suave
   };
 
@@ -243,48 +243,6 @@ export default function ManualEntryPage() {
   const renderStepContent = () => {
     switch (currentStep) {
       case 1:
-        return (
-          <StaggerContainer>
-            <div className="space-y-6">
-              <FadeIn>
-                <div className="text-center mb-8">
-                  <h2 className="text-2xl font-semibold text-foreground mb-3">
-                    Selecione o Tipo de Relatório
-                  </h2>
-                  <p className="text-muted-foreground">
-                    Escolha o tipo de análise financeira que deseja criar manualmente
-                  </p>
-                </div>
-              </FadeIn>
-
-              <div className="grid gap-6 md:grid-cols-3">
-                {REPORT_TYPES.map((type) => (
-                  <StaggerItem key={type.id}>
-                    <Card 
-                      className="cursor-pointer transition-all duration-200 hover-elevate border-2 hover:border-primary/20"
-                      onClick={() => handleReportTypeSelect(type)}
-                      data-testid={`card-report-type-${type.id}`}
-                    >
-                      <CardContent className="p-6 text-center">
-                        <div className={`inline-flex items-center justify-center w-16 h-16 rounded-lg ${type.color} mb-4`}>
-                          <type.icon className="w-8 h-8 text-white" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          {type.title}
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                          {type.description}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </StaggerItem>
-                ))}
-              </div>
-            </div>
-          </StaggerContainer>
-        );
-
-      case 2:
         return (
           <FadeIn>
             <div className="space-y-6">
@@ -329,7 +287,7 @@ export default function ManualEntryPage() {
                     Moeda
                   </label>
                   <select
-                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
                     data-testid="select-currency"
                     {...form.register("company.currency")}
                   >
@@ -341,6 +299,48 @@ export default function ManualEntryPage() {
               </div>
             </div>
           </FadeIn>
+        );
+
+      case 2:
+        return (
+          <StaggerContainer>
+            <div className="space-y-6">
+              <FadeIn>
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-semibold text-foreground mb-3">
+                    Selecione o Tipo de Relatório
+                  </h2>
+                  <p className="text-muted-foreground">
+                    Escolha o tipo de análise financeira que deseja criar manualmente
+                  </p>
+                </div>
+              </FadeIn>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                {REPORT_TYPES.map((type) => (
+                  <StaggerItem key={type.id}>
+                    <Card 
+                      className="cursor-pointer transition-all duration-200 hover-elevate border-2 hover:border-primary/20"
+                      onClick={() => handleReportTypeSelect(type)}
+                      data-testid={`card-report-type-${type.id}`}
+                    >
+                      <CardContent className="p-6 text-center">
+                        <div className={`inline-flex items-center justify-center w-16 h-16 rounded-lg ${type.color} mb-4`}>
+                          <type.icon className="w-8 h-8 text-white" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-foreground mb-2">
+                          {type.title}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          {type.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </StaggerItem>
+                ))}
+              </div>
+            </div>
+          </StaggerContainer>
         );
 
       case 3:
@@ -1301,7 +1301,7 @@ export default function ManualEntryPage() {
                       <Button
                         type="button"
                         onClick={handleNext}
-                        disabled={currentStep === 1 && !selectedReportType}
+                        disabled={currentStep === 2 && !selectedReportType}
                         data-testid="button-next"
                       >
                         Próximo
