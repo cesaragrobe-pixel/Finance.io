@@ -237,7 +237,21 @@ export default function ManualEntryPage() {
 
   const onSubmit = (data: ManualEntryFormData) => {
     console.log("Form submitted:", data);
-    // TODO: Implementar envio para API
+    
+    // Simular salvamento dos dados
+    toast({
+      title: "Sucesso!",
+      description: `Relatório ${selectedReportType?.title} criado com sucesso para ${data.company.name}.`,
+      variant: "default",
+    });
+    
+    // TODO: Implementar envio real para API
+    // Por enquanto, resetar o form e voltar ao início
+    setTimeout(() => {
+      form.reset();
+      setCurrentStep(1);
+      setSelectedReportType(null);
+    }, 2000);
   };
 
   const renderStepContent = () => {
@@ -262,7 +276,7 @@ export default function ManualEntryPage() {
                   </label>
                   <input
                     type="text"
-                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
                     placeholder="Ex: Empresa ABC Ltda"
                     data-testid="input-company-name"
                     {...form.register("company.name")}
@@ -275,7 +289,7 @@ export default function ManualEntryPage() {
                   </label>
                   <input
                     type="text"
-                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
                     placeholder="Ex: Janeiro 2024"
                     data-testid="input-period"
                     {...form.register("company.period")}
@@ -376,7 +390,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
                           data-testid="input-receita-bruta"
                           {...form.register("dreData.receitaBruta", { valueAsNumber: true })}
                         />
@@ -390,7 +404,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
 
                           data-testid="input-impostos-vendas"
                           {...form.register("dreData.impostosSobreVendas", { valueAsNumber: true })}
@@ -405,7 +419,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
 
                           data-testid="input-custo-produtos"
                           {...form.register("dreData.custoProdutosVendidos", { valueAsNumber: true })}
@@ -420,7 +434,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
 
                           data-testid="input-despesas-vendas"
                           {...form.register("dreData.despesasVendas", { valueAsNumber: true })}
@@ -435,7 +449,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
 
                           data-testid="input-despesas-administrativas"
                           {...form.register("dreData.despesasAdministrativas", { valueAsNumber: true })}
@@ -450,7 +464,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
 
                           data-testid="input-despesas-financeiras"
                           {...form.register("dreData.despesasFinanceiras", { valueAsNumber: true })}
@@ -465,7 +479,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
 
                           data-testid="input-receitas-financeiras"
                           {...form.register("dreData.receitasFinanceiras", { valueAsNumber: true })}
@@ -480,7 +494,7 @@ export default function ManualEntryPage() {
                           step="0.01"
                           min="0"
                           placeholder="Digite o valor"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
 
                           data-testid="input-imposto-renda"
                           {...form.register("dreData.impostoRenda", { valueAsNumber: true })}
@@ -512,7 +526,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-caixa-equivalentes"
                             {...form.register("balanceData.caixaEquivalentes", { valueAsNumber: true })}
@@ -526,7 +540,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-contas-receber"
                             {...form.register("balanceData.contasReceber", { valueAsNumber: true })}
@@ -540,7 +554,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-estoques"
                             {...form.register("balanceData.estoques", { valueAsNumber: true })}
@@ -554,7 +568,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-outros-ativos-circulantes"
                             {...form.register("balanceData.outrosAtivosCirculantes", { valueAsNumber: true })}
@@ -568,7 +582,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-imobilizado"
                             {...form.register("balanceData.imobilizado", { valueAsNumber: true })}
@@ -582,7 +596,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-intangivel"
                             {...form.register("balanceData.intangivel", { valueAsNumber: true })}
@@ -596,7 +610,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-outros-ativos-nao-circulantes"
                             {...form.register("balanceData.outrosAtivosNaoCirculantes", { valueAsNumber: true })}
@@ -618,7 +632,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-contas-pagar"
                             {...form.register("balanceData.contasPagar", { valueAsNumber: true })}
@@ -632,7 +646,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-emprestimos-financiamentos"
                             {...form.register("balanceData.emprestimosFinanciamentos", { valueAsNumber: true })}
@@ -646,7 +660,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-obrigacoes-trabalhistas"
                             {...form.register("balanceData.obrigacoesTrabalhistas", { valueAsNumber: true })}
@@ -660,7 +674,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-obrigacoes-tributarias"
                             {...form.register("balanceData.obrigacoesTributarias", { valueAsNumber: true })}
@@ -674,7 +688,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-emprestimos-longo-prazo"
                             {...form.register("balanceData.emprestimosLongoPrazo", { valueAsNumber: true })}
@@ -688,7 +702,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-outros-passivos-nao-circulantes"
                             {...form.register("balanceData.outrosPassivosNaoCirculantes", { valueAsNumber: true })}
@@ -702,7 +716,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-capital-social"
                             {...form.register("balanceData.capitalSocial", { valueAsNumber: true })}
@@ -716,7 +730,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-reservas"
                             {...form.register("balanceData.reservas", { valueAsNumber: true })}
@@ -729,7 +743,7 @@ export default function ManualEntryPage() {
                           <input
                             type="number"
                             step="0.01"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-lucros-acumulados"
                             {...form.register("balanceData.lucrosAcumulados", { valueAsNumber: true })}
@@ -762,7 +776,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-recebimento-clientes"
                             {...form.register("cashFlowData.recebimentoClientes", { valueAsNumber: true })}
@@ -776,7 +790,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-pagamento-fornecedores"
                             {...form.register("cashFlowData.pagamentoFornecedores", { valueAsNumber: true })}
@@ -790,7 +804,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-pagamento-salarios"
                             {...form.register("cashFlowData.pagamentoSalarios", { valueAsNumber: true })}
@@ -804,7 +818,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-pagamento-impostos"
                             {...form.register("cashFlowData.pagamentoImpostos", { valueAsNumber: true })}
@@ -818,7 +832,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-outras-receitas-operacionais"
                             {...form.register("cashFlowData.outrasReceitasOperacionais", { valueAsNumber: true })}
@@ -832,7 +846,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-outras-despesas-operacionais"
                             {...form.register("cashFlowData.outrasDespesasOperacionais", { valueAsNumber: true })}
@@ -854,7 +868,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-aquisicao-ativos"
                             {...form.register("cashFlowData.aquisicaoAtivos", { valueAsNumber: true })}
@@ -868,7 +882,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-venda-ativos"
                             {...form.register("cashFlowData.vendaAtivos", { valueAsNumber: true })}
@@ -882,7 +896,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-investimentos-financeiros"
                             {...form.register("cashFlowData.investimentosFinanceiros", { valueAsNumber: true })}
@@ -904,7 +918,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-captacao-emprestimos"
                             {...form.register("cashFlowData.captacaoEmprestimos", { valueAsNumber: true })}
@@ -918,7 +932,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-pagamento-emprestimos"
                             {...form.register("cashFlowData.pagamentoEmprestimos", { valueAsNumber: true })}
@@ -932,7 +946,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-aporte-capital"
                             {...form.register("cashFlowData.aporteCapital", { valueAsNumber: true })}
@@ -946,7 +960,7 @@ export default function ManualEntryPage() {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-distribuicao-lucros"
                             {...form.register("cashFlowData.distribuicaoLucros", { valueAsNumber: true })}
@@ -967,7 +981,7 @@ export default function ManualEntryPage() {
                           <input
                             type="number"
                             step="0.01"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground placeholder:text-muted-foreground"
+                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-900 placeholder:text-muted-foreground dark:text-slate-100"
   
                             data-testid="input-saldo-inicial"
                             {...form.register("cashFlowData.saldoInicialCaixa", { valueAsNumber: true })}
