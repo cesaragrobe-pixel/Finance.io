@@ -74,8 +74,6 @@ const ManualEntrySchema = z.object({
     distribuicaoLucros: z.number().min(0, "Valor deve ser positivo").optional(),
     // SALDOS
     saldoInicialCaixa: z.number().optional(),
-    saldoFinalCaixa: z.number().optional(),
-    variacaoLiquida: z.number().optional(),
   }).optional(),
 });
 
@@ -169,8 +167,6 @@ export default function ManualEntryPage() {
         aporteCapital: 0,
         distribuicaoLucros: 0,
         saldoInicialCaixa: 0,
-        saldoFinalCaixa: 0,
-        variacaoLiquida: 0,
       },
     },
   });
@@ -967,32 +963,6 @@ export default function ManualEntryPage() {
   
                             data-testid="input-saldo-inicial"
                             {...form.register("cashFlowData.saldoInicialCaixa", { valueAsNumber: true })}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Saldo Final de Caixa (R$)
-                          </label>
-                          <input
-                            type="number"
-                            step="0.01"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-  
-                            data-testid="input-saldo-final"
-                            {...form.register("cashFlowData.saldoFinalCaixa", { valueAsNumber: true })}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Variação Líquida (R$)
-                          </label>
-                          <input
-                            type="number"
-                            step="0.01"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-  
-                            data-testid="input-variacao-liquida"
-                            {...form.register("cashFlowData.variacaoLiquida", { valueAsNumber: true })}
                           />
                         </div>
                       </div>
