@@ -241,7 +241,10 @@ export default function ManualEntryPage() {
   const handleReportTypeSelect = (reportType: typeof REPORT_TYPES[0]) => {
     setSelectedReportType(reportType);
     form.setValue("reportType", reportType.id);
-    handleNext();
+    // Avançar automaticamente após seleção
+    setTimeout(() => {
+      setCurrentStep(2);
+    }, 300); // Pequeno delay para UX suave
   };
 
   const onSubmit = (data: ManualEntryFormData) => {
