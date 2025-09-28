@@ -10,7 +10,8 @@ import {
   Target,
   TrendingUp,
   Upload,
-  Users
+  Users,
+  Edit3
 } from "lucide-react"
 import { Link, useLocation } from "wouter"
 
@@ -39,6 +40,12 @@ const menuItems = [
     title: "Upload de Relatórios",
     url: "/upload",
     icon: Upload,
+    badge: null,
+  },
+  {
+    title: "Entrada Manual",
+    url: "/entrada-manual",
+    icon: Edit3,
     badge: null,
   },
 ]
