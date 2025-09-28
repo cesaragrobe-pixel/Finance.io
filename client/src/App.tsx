@@ -20,6 +20,7 @@ import BalanceSheetPage from "./pages/BalanceSheetPage";
 import KPIsPage from "./pages/KPIsPage";
 import BenchmarkPage from "./pages/BenchmarkPage";
 import SettingsPage from "./pages/SettingsPage";
+import ManualEntryPage from "./pages/ManualEntryPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import NotFound from "@/pages/not-found";
@@ -40,6 +41,7 @@ function ProtectedRouter() {
                     <ReportUpload />
                   </div>
                 } />
+                <Route path="/entrada-manual" component={() => <ManualEntryPage />} />
                 
                 {/* Páginas de Relatórios */}
                 <Route path="/reports/dre" component={() => <DREPage />} />
