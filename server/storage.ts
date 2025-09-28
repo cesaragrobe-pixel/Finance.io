@@ -3,6 +3,13 @@ import {
   users, 
   tenants, 
   sessions,
+  financialPeriods,
+  financialDocuments,
+  dreAccounts,
+  balanceSheetAccounts,
+  cashFlowAccounts,
+  costCenters,
+  costCenterExpenses,
   USER_ROLES,
   userRoleSchema,
   type User, 
@@ -11,7 +18,21 @@ import {
   type InsertTenant,
   type Session,
   type InsertSession,
-  type UserRole
+  type UserRole,
+  type FinancialPeriodType,
+  type InsertFinancialPeriod,
+  type FinancialDocument,
+  type InsertFinancialDocument,
+  type DreAccount,
+  type InsertDreAccount,
+  type BalanceSheetAccount,
+  type InsertBalanceSheetAccount,
+  type CashFlowAccount,
+  type InsertCashFlowAccount,
+  type CostCenter,
+  type InsertCostCenter,
+  type CostCenterExpense,
+  type InsertCostCenterExpense
 } from "@shared/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -46,6 +67,62 @@ export interface IStorage {
   
   // Multi-tenant - Operações com isolamento
   getUsersInTenant(tenantId: string): Promise<User[]>;
+  
+  // === DADOS FINANCEIROS ===
+  
+  // Períodos Financeiros
+  createFinancialPeriod(period: InsertFinancialPeriod): Promise<FinancialPeriodType>;
+  getFinancialPeriod(id: string, tenantId: string): Promise<FinancialPeriodType | undefined>;
+  getFinancialPeriodsForTenant(tenantId: string): Promise<FinancialPeriodType[]>;
+  updateFinancialPeriod(id: string, tenantId: string, updates: Partial<FinancialPeriodType>): Promise<FinancialPeriodType | undefined>;
+  deleteFinancialPeriod(id: string, tenantId: string): Promise<void>;
+  
+  // Documentos Financeiros
+  createFinancialDocument(document: InsertFinancialDocument): Promise<FinancialDocument>;
+  getFinancialDocument(id: string, tenantId: string): Promise<FinancialDocument | undefined>;
+  getFinancialDocumentsForTenant(tenantId: string): Promise<FinancialDocument[]>;
+  updateFinancialDocument(id: string, tenantId: string, updates: Partial<FinancialDocument>): Promise<FinancialDocument | undefined>;
+  deleteFinancialDocument(id: string, tenantId: string): Promise<void>;
+  
+  // DRE (Demonstração do Resultado do Exercício)
+  createDreAccount(dre: InsertDreAccount): Promise<DreAccount>;
+  getDreAccount(id: string, tenantId: string): Promise<DreAccount | undefined>;
+  getDreAccountsForTenant(tenantId: string): Promise<DreAccount[]>;
+  getDreAccountsForPeriod(periodId: string, tenantId: string): Promise<DreAccount[]>;
+  updateDreAccount(id: string, tenantId: string, updates: Partial<DreAccount>): Promise<DreAccount | undefined>;
+  deleteDreAccount(id: string, tenantId: string): Promise<void>;
+  
+  // Balanço Patrimonial
+  createBalanceSheetAccount(balance: InsertBalanceSheetAccount): Promise<BalanceSheetAccount>;
+  getBalanceSheetAccount(id: string, tenantId: string): Promise<BalanceSheetAccount | undefined>;
+  getBalanceSheetAccountsForTenant(tenantId: string): Promise<BalanceSheetAccount[]>;
+  getBalanceSheetAccountsForPeriod(periodId: string, tenantId: string): Promise<BalanceSheetAccount[]>;
+  updateBalanceSheetAccount(id: string, tenantId: string, updates: Partial<BalanceSheetAccount>): Promise<BalanceSheetAccount | undefined>;
+  deleteBalanceSheetAccount(id: string, tenantId: string): Promise<void>;
+  
+  // Fluxo de Caixa
+  createCashFlowAccount(cashFlow: InsertCashFlowAccount): Promise<CashFlowAccount>;
+  getCashFlowAccount(id: string, tenantId: string): Promise<CashFlowAccount | undefined>;
+  getCashFlowAccountsForTenant(tenantId: string): Promise<CashFlowAccount[]>;
+  getCashFlowAccountsForPeriod(periodId: string, tenantId: string): Promise<CashFlowAccount[]>;
+  updateCashFlowAccount(id: string, tenantId: string, updates: Partial<CashFlowAccount>): Promise<CashFlowAccount | undefined>;
+  deleteCashFlowAccount(id: string, tenantId: string): Promise<void>;
+  
+  // Centro de Custos
+  createCostCenter(costCenter: InsertCostCenter): Promise<CostCenter>;
+  getCostCenter(id: string, tenantId: string): Promise<CostCenter | undefined>;
+  getCostCentersForTenant(tenantId: string): Promise<CostCenter[]>;
+  updateCostCenter(id: string, tenantId: string, updates: Partial<CostCenter>): Promise<CostCenter | undefined>;
+  deleteCostCenter(id: string, tenantId: string): Promise<void>;
+  
+  // Despesas por Centro de Custo
+  createCostCenterExpense(expense: InsertCostCenterExpense): Promise<CostCenterExpense>;
+  getCostCenterExpense(id: string, tenantId: string): Promise<CostCenterExpense | undefined>;
+  getCostCenterExpensesForTenant(tenantId: string): Promise<CostCenterExpense[]>;
+  getCostCenterExpensesForPeriod(periodId: string, tenantId: string): Promise<CostCenterExpense[]>;
+  getCostCenterExpensesForCostCenter(costCenterId: string, tenantId: string): Promise<CostCenterExpense[]>;
+  updateCostCenterExpense(id: string, tenantId: string, updates: Partial<CostCenterExpense>): Promise<CostCenterExpense | undefined>;
+  deleteCostCenterExpense(id: string, tenantId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -268,6 +345,344 @@ export class DatabaseStorage implements IStorage {
     
     return result.length;
   }
+
+  // === DADOS FINANCEIROS ===
+
+  // Períodos Financeiros
+  async createFinancialPeriod(period: InsertFinancialPeriod): Promise<FinancialPeriodType> {
+    const result = await db
+      .insert(financialPeriods)
+      .values(period)
+      .returning();
+    
+    return result[0];
+  }
+
+  async getFinancialPeriod(id: string, tenantId: string): Promise<FinancialPeriodType | undefined> {
+    const result = await db
+      .select()
+      .from(financialPeriods)
+      .where(and(eq(financialPeriods.id, id), eq(financialPeriods.tenantId, tenantId)))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getFinancialPeriodsForTenant(tenantId: string): Promise<FinancialPeriodType[]> {
+    return await db
+      .select()
+      .from(financialPeriods)
+      .where(eq(financialPeriods.tenantId, tenantId));
+  }
+
+  async updateFinancialPeriod(id: string, tenantId: string, updates: Partial<FinancialPeriodType>): Promise<FinancialPeriodType | undefined> {
+    const result = await db
+      .update(financialPeriods)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(financialPeriods.id, id), eq(financialPeriods.tenantId, tenantId)))
+      .returning();
+    
+    return result[0];
+  }
+
+  async deleteFinancialPeriod(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(financialPeriods)
+      .where(and(eq(financialPeriods.id, id), eq(financialPeriods.tenantId, tenantId)));
+  }
+
+  // Documentos Financeiros
+  async createFinancialDocument(document: InsertFinancialDocument): Promise<FinancialDocument> {
+    const result = await db
+      .insert(financialDocuments)
+      .values(document)
+      .returning();
+    
+    return result[0];
+  }
+
+  async getFinancialDocument(id: string, tenantId: string): Promise<FinancialDocument | undefined> {
+    const result = await db
+      .select()
+      .from(financialDocuments)
+      .where(and(eq(financialDocuments.id, id), eq(financialDocuments.tenantId, tenantId)))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getFinancialDocumentsForTenant(tenantId: string): Promise<FinancialDocument[]> {
+    return await db
+      .select()
+      .from(financialDocuments)
+      .where(eq(financialDocuments.tenantId, tenantId));
+  }
+
+  async updateFinancialDocument(id: string, tenantId: string, updates: Partial<FinancialDocument>): Promise<FinancialDocument | undefined> {
+    const result = await db
+      .update(financialDocuments)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(financialDocuments.id, id), eq(financialDocuments.tenantId, tenantId)))
+      .returning();
+    
+    return result[0];
+  }
+
+  async deleteFinancialDocument(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(financialDocuments)
+      .where(and(eq(financialDocuments.id, id), eq(financialDocuments.tenantId, tenantId)));
+  }
+
+  // DRE (Demonstração do Resultado do Exercício)
+  async createDreAccount(dre: InsertDreAccount): Promise<DreAccount> {
+    const result = await db
+      .insert(dreAccounts)
+      .values(dre)
+      .returning();
+    
+    return result[0];
+  }
+
+  async getDreAccount(id: string, tenantId: string): Promise<DreAccount | undefined> {
+    const result = await db
+      .select()
+      .from(dreAccounts)
+      .where(and(eq(dreAccounts.id, id), eq(dreAccounts.tenantId, tenantId)))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getDreAccountsForTenant(tenantId: string): Promise<DreAccount[]> {
+    return await db
+      .select()
+      .from(dreAccounts)
+      .where(eq(dreAccounts.tenantId, tenantId));
+  }
+
+  async getDreAccountsForPeriod(periodId: string, tenantId: string): Promise<DreAccount[]> {
+    return await db
+      .select()
+      .from(dreAccounts)
+      .where(and(eq(dreAccounts.periodId, periodId), eq(dreAccounts.tenantId, tenantId)));
+  }
+
+  async updateDreAccount(id: string, tenantId: string, updates: Partial<DreAccount>): Promise<DreAccount | undefined> {
+    const result = await db
+      .update(dreAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(dreAccounts.id, id), eq(dreAccounts.tenantId, tenantId)))
+      .returning();
+    
+    return result[0];
+  }
+
+  async deleteDreAccount(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(dreAccounts)
+      .where(and(eq(dreAccounts.id, id), eq(dreAccounts.tenantId, tenantId)));
+  }
+
+  // Balanço Patrimonial
+  async createBalanceSheetAccount(balance: InsertBalanceSheetAccount): Promise<BalanceSheetAccount> {
+    const result = await db
+      .insert(balanceSheetAccounts)
+      .values(balance)
+      .returning();
+    
+    return result[0];
+  }
+
+  async getBalanceSheetAccount(id: string, tenantId: string): Promise<BalanceSheetAccount | undefined> {
+    const result = await db
+      .select()
+      .from(balanceSheetAccounts)
+      .where(and(eq(balanceSheetAccounts.id, id), eq(balanceSheetAccounts.tenantId, tenantId)))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getBalanceSheetAccountsForTenant(tenantId: string): Promise<BalanceSheetAccount[]> {
+    return await db
+      .select()
+      .from(balanceSheetAccounts)
+      .where(eq(balanceSheetAccounts.tenantId, tenantId));
+  }
+
+  async getBalanceSheetAccountsForPeriod(periodId: string, tenantId: string): Promise<BalanceSheetAccount[]> {
+    return await db
+      .select()
+      .from(balanceSheetAccounts)
+      .where(and(eq(balanceSheetAccounts.periodId, periodId), eq(balanceSheetAccounts.tenantId, tenantId)));
+  }
+
+  async updateBalanceSheetAccount(id: string, tenantId: string, updates: Partial<BalanceSheetAccount>): Promise<BalanceSheetAccount | undefined> {
+    const result = await db
+      .update(balanceSheetAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(balanceSheetAccounts.id, id), eq(balanceSheetAccounts.tenantId, tenantId)))
+      .returning();
+    
+    return result[0];
+  }
+
+  async deleteBalanceSheetAccount(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(balanceSheetAccounts)
+      .where(and(eq(balanceSheetAccounts.id, id), eq(balanceSheetAccounts.tenantId, tenantId)));
+  }
+
+  // Fluxo de Caixa
+  async createCashFlowAccount(cashFlow: InsertCashFlowAccount): Promise<CashFlowAccount> {
+    const result = await db
+      .insert(cashFlowAccounts)
+      .values(cashFlow)
+      .returning();
+    
+    return result[0];
+  }
+
+  async getCashFlowAccount(id: string, tenantId: string): Promise<CashFlowAccount | undefined> {
+    const result = await db
+      .select()
+      .from(cashFlowAccounts)
+      .where(and(eq(cashFlowAccounts.id, id), eq(cashFlowAccounts.tenantId, tenantId)))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getCashFlowAccountsForTenant(tenantId: string): Promise<CashFlowAccount[]> {
+    return await db
+      .select()
+      .from(cashFlowAccounts)
+      .where(eq(cashFlowAccounts.tenantId, tenantId));
+  }
+
+  async getCashFlowAccountsForPeriod(periodId: string, tenantId: string): Promise<CashFlowAccount[]> {
+    return await db
+      .select()
+      .from(cashFlowAccounts)
+      .where(and(eq(cashFlowAccounts.periodId, periodId), eq(cashFlowAccounts.tenantId, tenantId)));
+  }
+
+  async updateCashFlowAccount(id: string, tenantId: string, updates: Partial<CashFlowAccount>): Promise<CashFlowAccount | undefined> {
+    const result = await db
+      .update(cashFlowAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(cashFlowAccounts.id, id), eq(cashFlowAccounts.tenantId, tenantId)))
+      .returning();
+    
+    return result[0];
+  }
+
+  async deleteCashFlowAccount(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(cashFlowAccounts)
+      .where(and(eq(cashFlowAccounts.id, id), eq(cashFlowAccounts.tenantId, tenantId)));
+  }
+
+  // Centro de Custos
+  async createCostCenter(costCenter: InsertCostCenter): Promise<CostCenter> {
+    const result = await db
+      .insert(costCenters)
+      .values(costCenter)
+      .returning();
+    
+    return result[0];
+  }
+
+  async getCostCenter(id: string, tenantId: string): Promise<CostCenter | undefined> {
+    const result = await db
+      .select()
+      .from(costCenters)
+      .where(and(eq(costCenters.id, id), eq(costCenters.tenantId, tenantId)))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getCostCentersForTenant(tenantId: string): Promise<CostCenter[]> {
+    return await db
+      .select()
+      .from(costCenters)
+      .where(eq(costCenters.tenantId, tenantId));
+  }
+
+  async updateCostCenter(id: string, tenantId: string, updates: Partial<CostCenter>): Promise<CostCenter | undefined> {
+    const result = await db
+      .update(costCenters)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(costCenters.id, id), eq(costCenters.tenantId, tenantId)))
+      .returning();
+    
+    return result[0];
+  }
+
+  async deleteCostCenter(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(costCenters)
+      .where(and(eq(costCenters.id, id), eq(costCenters.tenantId, tenantId)));
+  }
+
+  // Despesas por Centro de Custo
+  async createCostCenterExpense(expense: InsertCostCenterExpense): Promise<CostCenterExpense> {
+    const result = await db
+      .insert(costCenterExpenses)
+      .values(expense)
+      .returning();
+    
+    return result[0];
+  }
+
+  async getCostCenterExpense(id: string, tenantId: string): Promise<CostCenterExpense | undefined> {
+    const result = await db
+      .select()
+      .from(costCenterExpenses)
+      .where(and(eq(costCenterExpenses.id, id), eq(costCenterExpenses.tenantId, tenantId)))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getCostCenterExpensesForTenant(tenantId: string): Promise<CostCenterExpense[]> {
+    return await db
+      .select()
+      .from(costCenterExpenses)
+      .where(eq(costCenterExpenses.tenantId, tenantId));
+  }
+
+  async getCostCenterExpensesForPeriod(periodId: string, tenantId: string): Promise<CostCenterExpense[]> {
+    return await db
+      .select()
+      .from(costCenterExpenses)
+      .where(and(eq(costCenterExpenses.periodId, periodId), eq(costCenterExpenses.tenantId, tenantId)));
+  }
+
+  async getCostCenterExpensesForCostCenter(costCenterId: string, tenantId: string): Promise<CostCenterExpense[]> {
+    return await db
+      .select()
+      .from(costCenterExpenses)
+      .where(and(eq(costCenterExpenses.costCenterId, costCenterId), eq(costCenterExpenses.tenantId, tenantId)));
+  }
+
+  async updateCostCenterExpense(id: string, tenantId: string, updates: Partial<CostCenterExpense>): Promise<CostCenterExpense | undefined> {
+    const result = await db
+      .update(costCenterExpenses)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(costCenterExpenses.id, id), eq(costCenterExpenses.tenantId, tenantId)))
+      .returning();
+    
+    return result[0];
+  }
+
+  async deleteCostCenterExpense(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(costCenterExpenses)
+      .where(and(eq(costCenterExpenses.id, id), eq(costCenterExpenses.tenantId, tenantId)));
+  }
 }
 
 // Para compatibilidade com MemStorage durante desenvolvimento
@@ -275,11 +690,25 @@ export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private tenants: Map<string, Tenant>;
   private sessions: Map<string, Session>;
+  private financialPeriods: Map<string, FinancialPeriodType>;
+  private financialDocuments: Map<string, FinancialDocument>;
+  private dreAccounts: Map<string, DreAccount>;
+  private balanceSheetAccounts: Map<string, BalanceSheetAccount>;
+  private cashFlowAccounts: Map<string, CashFlowAccount>;
+  private costCenters: Map<string, CostCenter>;
+  private costCenterExpenses: Map<string, CostCenterExpense>;
 
   constructor() {
     this.users = new Map();
     this.tenants = new Map();
     this.sessions = new Map();
+    this.financialPeriods = new Map();
+    this.financialDocuments = new Map();
+    this.dreAccounts = new Map();
+    this.balanceSheetAccounts = new Map();
+    this.cashFlowAccounts = new Map();
+    this.costCenters = new Map();
+    this.costCenterExpenses = new Map();
   }
 
   // === VALIDAÇÃO DE SEGURANÇA ===
@@ -443,6 +872,395 @@ export class MemStorage implements IStorage {
     
     expiredSessions.forEach(([id, _]) => this.sessions.delete(id));
     return expiredSessions.length;
+  }
+
+  // === DADOS FINANCEIROS ===
+
+  // Períodos Financeiros
+  async createFinancialPeriod(period: InsertFinancialPeriod): Promise<FinancialPeriodType> {
+    const id = randomUUID();
+    const financialPeriod: FinancialPeriodType = {
+      id,
+      ...period,
+      isActive: period.isActive ?? true,
+      month: period.month ?? null,
+      quarter: period.quarter ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.financialPeriods.set(id, financialPeriod);
+    return financialPeriod;
+  }
+
+  async getFinancialPeriod(id: string, tenantId: string): Promise<FinancialPeriodType | undefined> {
+    const period = this.financialPeriods.get(id);
+    return period?.tenantId === tenantId ? period : undefined;
+  }
+
+  async getFinancialPeriodsForTenant(tenantId: string): Promise<FinancialPeriodType[]> {
+    return Array.from(this.financialPeriods.values()).filter(
+      period => period.tenantId === tenantId
+    );
+  }
+
+  async updateFinancialPeriod(id: string, tenantId: string, updates: Partial<FinancialPeriodType>): Promise<FinancialPeriodType | undefined> {
+    const period = this.financialPeriods.get(id);
+    if (!period || period.tenantId !== tenantId) return undefined;
+    
+    const updatedPeriod = { ...period, ...updates, updatedAt: new Date() };
+    this.financialPeriods.set(id, updatedPeriod);
+    return updatedPeriod;
+  }
+
+  async deleteFinancialPeriod(id: string, tenantId: string): Promise<void> {
+    const period = this.financialPeriods.get(id);
+    if (period?.tenantId === tenantId) {
+      this.financialPeriods.delete(id);
+    }
+  }
+
+  // Documentos Financeiros
+  async createFinancialDocument(document: InsertFinancialDocument): Promise<FinancialDocument> {
+    const id = randomUUID();
+    const financialDocument: FinancialDocument = {
+      id,
+      ...document,
+      status: "PENDING",
+      aiExtractedData: null,
+      processingError: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.financialDocuments.set(id, financialDocument);
+    return financialDocument;
+  }
+
+  async getFinancialDocument(id: string, tenantId: string): Promise<FinancialDocument | undefined> {
+    const doc = this.financialDocuments.get(id);
+    return doc?.tenantId === tenantId ? doc : undefined;
+  }
+
+  async getFinancialDocumentsForTenant(tenantId: string): Promise<FinancialDocument[]> {
+    return Array.from(this.financialDocuments.values()).filter(
+      doc => doc.tenantId === tenantId
+    );
+  }
+
+  async updateFinancialDocument(id: string, tenantId: string, updates: Partial<FinancialDocument>): Promise<FinancialDocument | undefined> {
+    const document = this.financialDocuments.get(id);
+    if (!document || document.tenantId !== tenantId) return undefined;
+    
+    const updatedDocument = { ...document, ...updates, updatedAt: new Date() };
+    this.financialDocuments.set(id, updatedDocument);
+    return updatedDocument;
+  }
+
+  async deleteFinancialDocument(id: string, tenantId: string): Promise<void> {
+    const document = this.financialDocuments.get(id);
+    if (document?.tenantId === tenantId) {
+      this.financialDocuments.delete(id);
+    }
+  }
+
+  // DRE (Demonstração do Resultado do Exercício)
+  async createDreAccount(dre: InsertDreAccount): Promise<DreAccount> {
+    const id = randomUUID();
+    const dreAccount: DreAccount = {
+      id,
+      tenantId: dre.tenantId,
+      periodId: dre.periodId,
+      documentId: dre.documentId ?? null,
+      receitaBruta: dre.receitaBruta ?? "0",
+      impostosSobreVendas: dre.impostosSobreVendas ?? "0",
+      receitaLiquida: dre.receitaLiquida ?? "0",
+      custoProdutosVendidos: dre.custoProdutosVendidos ?? "0",
+      lucroBruto: dre.lucroBruto ?? "0",
+      despesasVendas: dre.despesasVendas ?? "0",
+      despesasAdministrativas: dre.despesasAdministrativas ?? "0",
+      despesasFinanceiras: dre.despesasFinanceiras ?? "0",
+      receitasFinanceiras: dre.receitasFinanceiras ?? "0",
+      resultadoOperacional: dre.resultadoOperacional ?? "0",
+      impostoRenda: dre.impostoRenda ?? "0",
+      lucroLiquido: dre.lucroLiquido ?? "0",
+      isManualEntry: dre.isManualEntry ?? false,
+      notes: dre.notes ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.dreAccounts.set(id, dreAccount);
+    return dreAccount;
+  }
+
+  async getDreAccount(id: string, tenantId: string): Promise<DreAccount | undefined> {
+    const dre = this.dreAccounts.get(id);
+    return dre?.tenantId === tenantId ? dre : undefined;
+  }
+
+  async getDreAccountsForTenant(tenantId: string): Promise<DreAccount[]> {
+    return Array.from(this.dreAccounts.values()).filter(
+      dre => dre.tenantId === tenantId
+    );
+  }
+
+  async getDreAccountsForPeriod(periodId: string, tenantId: string): Promise<DreAccount[]> {
+    return Array.from(this.dreAccounts.values()).filter(
+      dre => dre.periodId === periodId && dre.tenantId === tenantId
+    );
+  }
+
+  async updateDreAccount(id: string, tenantId: string, updates: Partial<DreAccount>): Promise<DreAccount | undefined> {
+    const dre = this.dreAccounts.get(id);
+    if (!dre || dre.tenantId !== tenantId) return undefined;
+    
+    const updatedDre = { ...dre, ...updates, updatedAt: new Date() };
+    this.dreAccounts.set(id, updatedDre);
+    return updatedDre;
+  }
+
+  async deleteDreAccount(id: string, tenantId: string): Promise<void> {
+    const dre = this.dreAccounts.get(id);
+    if (dre?.tenantId === tenantId) {
+      this.dreAccounts.delete(id);
+    }
+  }
+
+  // Balanço Patrimonial
+  async createBalanceSheetAccount(balance: InsertBalanceSheetAccount): Promise<BalanceSheetAccount> {
+    const id = randomUUID();
+    const balanceSheet: BalanceSheetAccount = {
+      id,
+      tenantId: balance.tenantId,
+      periodId: balance.periodId,
+      documentId: balance.documentId ?? null,
+      caixaEquivalentes: balance.caixaEquivalentes ?? "0",
+      contasReceber: balance.contasReceber ?? "0",
+      estoques: balance.estoques ?? "0",
+      outrosAtivosCirculantes: balance.outrosAtivosCirculantes ?? "0",
+      imobilizado: balance.imobilizado ?? "0",
+      intangivel: balance.intangivel ?? "0",
+      outrosAtivosNaoCirculantes: balance.outrosAtivosNaoCirculantes ?? "0",
+      contasPagar: balance.contasPagar ?? "0",
+      emprestimosFinanciamentos: balance.emprestimosFinanciamentos ?? "0",
+      obrigacoesTrabalhistas: balance.obrigacoesTrabalhistas ?? "0",
+      obrigacoesTributarias: balance.obrigacoesTributarias ?? "0",
+      emprestimosLongoPrazo: balance.emprestimosLongoPrazo ?? "0",
+      outrosPassivosNaoCirculantes: balance.outrosPassivosNaoCirculantes ?? "0",
+      capitalSocial: balance.capitalSocial ?? "0",
+      reservas: balance.reservas ?? "0",
+      lucrosAcumulados: balance.lucrosAcumulados ?? "0",
+      isManualEntry: balance.isManualEntry ?? false,
+      notes: balance.notes ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.balanceSheetAccounts.set(id, balanceSheet);
+    return balanceSheet;
+  }
+
+  async getBalanceSheetAccount(id: string, tenantId: string): Promise<BalanceSheetAccount | undefined> {
+    const balance = this.balanceSheetAccounts.get(id);
+    return balance?.tenantId === tenantId ? balance : undefined;
+  }
+
+  async getBalanceSheetAccountsForTenant(tenantId: string): Promise<BalanceSheetAccount[]> {
+    return Array.from(this.balanceSheetAccounts.values()).filter(
+      balance => balance.tenantId === tenantId
+    );
+  }
+
+  async getBalanceSheetAccountsForPeriod(periodId: string): Promise<BalanceSheetAccount[]> {
+    return Array.from(this.balanceSheetAccounts.values()).filter(
+      balance => balance.periodId === periodId
+    );
+  }
+
+  async updateBalanceSheetAccount(id: string, updates: Partial<BalanceSheetAccount>): Promise<BalanceSheetAccount | undefined> {
+    const balance = this.balanceSheetAccounts.get(id);
+    if (!balance) return undefined;
+    
+    const updatedBalance = { ...balance, ...updates, updatedAt: new Date() };
+    this.balanceSheetAccounts.set(id, updatedBalance);
+    return updatedBalance;
+  }
+
+  async deleteBalanceSheetAccount(id: string): Promise<void> {
+    this.balanceSheetAccounts.delete(id);
+  }
+
+  // Fluxo de Caixa
+  async createCashFlowAccount(cashFlow: InsertCashFlowAccount): Promise<CashFlowAccount> {
+    const id = randomUUID();
+    const cashFlowAccount: CashFlowAccount = {
+      id,
+      tenantId: cashFlow.tenantId,
+      periodId: cashFlow.periodId,
+      documentId: cashFlow.documentId ?? null,
+      recebimentoClientes: cashFlow.recebimentoClientes ?? "0",
+      pagamentoFornecedores: cashFlow.pagamentoFornecedores ?? "0",
+      pagamentoSalarios: cashFlow.pagamentoSalarios ?? "0",
+      pagamentoImpostos: cashFlow.pagamentoImpostos ?? "0",
+      outrasReceitasOperacionais: cashFlow.outrasReceitasOperacionais ?? "0",
+      outrasDespesasOperacionais: cashFlow.outrasDespesasOperacionais ?? "0",
+      aquisicaoAtivos: cashFlow.aquisicaoAtivos ?? "0",
+      vendaAtivos: cashFlow.vendaAtivos ?? "0",
+      investimentosFinanceiros: cashFlow.investimentosFinanceiros ?? "0",
+      captacaoEmprestimos: cashFlow.captacaoEmprestimos ?? "0",
+      pagamentoEmprestimos: cashFlow.pagamentoEmprestimos ?? "0",
+      aporteCapital: cashFlow.aporteCapital ?? "0",
+      distribuicaoLucros: cashFlow.distribuicaoLucros ?? "0",
+      saldoInicialCaixa: cashFlow.saldoInicialCaixa ?? "0",
+      saldoFinalCaixa: cashFlow.saldoFinalCaixa ?? "0",
+      variacaoLiquida: cashFlow.variacaoLiquida ?? "0",
+      flowType: cashFlow.flowType ?? "DIRECT",
+      isManualEntry: cashFlow.isManualEntry ?? false,
+      notes: cashFlow.notes ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.cashFlowAccounts.set(id, cashFlowAccount);
+    return cashFlowAccount;
+  }
+
+  async getCashFlowAccount(id: string, tenantId: string): Promise<CashFlowAccount | undefined> {
+    const cashFlow = this.cashFlowAccounts.get(id);
+    return cashFlow?.tenantId === tenantId ? cashFlow : undefined;
+  }
+
+  async getCashFlowAccountsForTenant(tenantId: string): Promise<CashFlowAccount[]> {
+    return Array.from(this.cashFlowAccounts.values()).filter(
+      flow => flow.tenantId === tenantId
+    );
+  }
+
+  async getCashFlowAccountsForPeriod(periodId: string): Promise<CashFlowAccount[]> {
+    return Array.from(this.cashFlowAccounts.values()).filter(
+      flow => flow.periodId === periodId
+    );
+  }
+
+  async updateCashFlowAccount(id: string, updates: Partial<CashFlowAccount>): Promise<CashFlowAccount | undefined> {
+    const flow = this.cashFlowAccounts.get(id);
+    if (!flow) return undefined;
+    
+    const updatedFlow = { ...flow, ...updates, updatedAt: new Date() };
+    this.cashFlowAccounts.set(id, updatedFlow);
+    return updatedFlow;
+  }
+
+  async deleteCashFlowAccount(id: string): Promise<void> {
+    this.cashFlowAccounts.delete(id);
+  }
+
+  // Centro de Custos
+  async createCostCenter(costCenter: InsertCostCenter): Promise<CostCenter> {
+    const id = randomUUID();
+    const center: CostCenter = {
+      id,
+      ...costCenter,
+      isActive: costCenter.isActive ?? true,
+      description: costCenter.description ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.costCenters.set(id, center);
+    return center;
+  }
+
+  async getCostCenter(id: string, tenantId: string): Promise<CostCenter | undefined> {
+    const costCenter = this.costCenters.get(id);
+    return costCenter?.tenantId === tenantId ? costCenter : undefined;
+  }
+
+  async getCostCentersForTenant(tenantId: string): Promise<CostCenter[]> {
+    return Array.from(this.costCenters.values()).filter(
+      center => center.tenantId === tenantId
+    );
+  }
+
+  async updateCostCenter(id: string, updates: Partial<CostCenter>): Promise<CostCenter | undefined> {
+    const center = this.costCenters.get(id);
+    if (!center) return undefined;
+    
+    const updatedCenter = { ...center, ...updates, updatedAt: new Date() };
+    this.costCenters.set(id, updatedCenter);
+    return updatedCenter;
+  }
+
+  async deleteCostCenter(id: string): Promise<void> {
+    this.costCenters.delete(id);
+  }
+
+  // Despesas por Centro de Custo
+  async createCostCenterExpense(expense: InsertCostCenterExpense): Promise<CostCenterExpense> {
+    const id = randomUUID();
+    const costExpense: CostCenterExpense = {
+      id,
+      tenantId: expense.tenantId,
+      costCenterId: expense.costCenterId,
+      periodId: expense.periodId,
+      documentId: expense.documentId ?? null,
+      custosDirectos: expense.custosDirectos ?? "0",
+      custosIndiretos: expense.custosIndiretos ?? "0",
+      despesasAdministrativas: expense.despesasAdministrativas ?? "0",
+      despesasComerciais: expense.despesasComerciais ?? "0",
+      despesasFinanceiras: expense.despesasFinanceiras ?? "0",
+      salarios: expense.salarios ?? "0",
+      beneficios: expense.beneficios ?? "0",
+      aluguel: expense.aluguel ?? "0",
+      utilidades: expense.utilidades ?? "0",
+      marketing: expense.marketing ?? "0",
+      tecnologia: expense.tecnologia ?? "0",
+      outros: expense.outros ?? "0",
+      isManualEntry: expense.isManualEntry ?? false,
+      notes: expense.notes ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.costCenterExpenses.set(id, costExpense);
+    return costExpense;
+  }
+
+  async getCostCenterExpense(id: string, tenantId: string): Promise<CostCenterExpense | undefined> {
+    const expense = this.costCenterExpenses.get(id);
+    return expense?.tenantId === tenantId ? expense : undefined;
+  }
+
+  async getCostCenterExpensesForTenant(tenantId: string): Promise<CostCenterExpense[]> {
+    return Array.from(this.costCenterExpenses.values()).filter(
+      expense => expense.tenantId === tenantId
+    );
+  }
+
+  async getCostCenterExpensesForPeriod(periodId: string): Promise<CostCenterExpense[]> {
+    return Array.from(this.costCenterExpenses.values()).filter(
+      expense => expense.periodId === periodId
+    );
+  }
+
+  async getCostCenterExpensesForCostCenter(costCenterId: string): Promise<CostCenterExpense[]> {
+    return Array.from(this.costCenterExpenses.values()).filter(
+      expense => expense.costCenterId === costCenterId
+    );
+  }
+
+  async updateCostCenterExpense(id: string, updates: Partial<CostCenterExpense>): Promise<CostCenterExpense | undefined> {
+    const expense = this.costCenterExpenses.get(id);
+    if (!expense) return undefined;
+    
+    const updatedExpense = { ...expense, ...updates, updatedAt: new Date() };
+    this.costCenterExpenses.set(id, updatedExpense);
+    return updatedExpense;
+  }
+
+  async deleteCostCenterExpense(id: string): Promise<void> {
+    this.costCenterExpenses.delete(id);
   }
 }
 
