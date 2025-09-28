@@ -229,10 +229,8 @@ export default function ManualEntryPage() {
   const handleReportTypeSelect = (reportType: typeof REPORT_TYPES[0]) => {
     setSelectedReportType(reportType);
     form.setValue("reportType", reportType.id);
-    // Avançar automaticamente após seleção
-    setTimeout(() => {
-      setCurrentStep(3);
-    }, 300); // Pequeno delay para UX suave
+    // Avançar para o próximo step (dados) após seleção
+    setCurrentStep(3);
   };
 
   const onSubmit = (data: ManualEntryFormData) => {
@@ -246,12 +244,12 @@ export default function ManualEntryPage() {
     });
     
     // TODO: Implementar envio real para API
-    // Por enquanto, resetar o form e voltar ao início
-    setTimeout(() => {
-      form.reset();
-      setCurrentStep(1);
-      setSelectedReportType(null);
-    }, 2000);
+    // Voltar para seleção de relatórios para criar novo relatório
+    form.reset({
+      company: data.company, // Manter dados da empresa
+    });
+    setCurrentStep(2); // Voltar para seleção de tipo de relatório
+    setSelectedReportType(null);
   };
 
   const renderStepContent = () => {
