@@ -11,6 +11,34 @@ import { FileText, Calculator, TrendingUp, DollarSign, ChevronLeft, ChevronRight
 import { PageTransition, FadeIn, StaggerContainer, StaggerItem } from "@/components/PageTransition";
 import { useToast } from "@/hooks/use-toast";
 
+// Funções utilitárias para formatação de moeda
+const formatCurrency = (value: number | undefined): string => {
+  if (!value && value !== 0) return "";
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 2,
+  }).format(value);
+};
+
+const parseCurrency = (value: string): number | undefined => {
+  if (!value || value.trim() === "") return undefined;
+  // Remove R$, espaços, pontos e substitui vírgula por ponto
+  const cleaned = value
+    .replace(/[R$\s]/g, "")
+    .replace(/\./g, "")
+    .replace(/,/g, ".");
+  const parsed = parseFloat(cleaned);
+  return isNaN(parsed) ? undefined : parsed;
+};
+
+const formatCurrencyInput = (value: string): string => {
+  if (!value || value.trim() === "") return "";
+  const numericValue = parseCurrency(value);
+  if (numericValue === undefined) return "";
+  return formatCurrency(numericValue);
+};
+
 // Schema para o wizard de entrada manual
 const ManualEntrySchema = z.object({
   reportType: z.enum(["dre", "balance_sheet", "cash_flow"]),
@@ -384,13 +412,21 @@ export default function ManualEntryPage() {
                           Receita Bruta (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
                           data-testid="input-receita-bruta"
-                          {...form.register("dreData.receitaBruta", { valueAsNumber: true })}
+                          {...form.register("dreData.receitaBruta", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                       <div>
@@ -398,14 +434,22 @@ export default function ManualEntryPage() {
                           Impostos sobre Vendas (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-impostos-vendas"
-                          {...form.register("dreData.impostosSobreVendas", { valueAsNumber: true })}
+                          {...form.register("dreData.impostosSobreVendas", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                       <div>
@@ -413,14 +457,22 @@ export default function ManualEntryPage() {
                           Custo dos Produtos Vendidos (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-custo-produtos"
-                          {...form.register("dreData.custoProdutosVendidos", { valueAsNumber: true })}
+                          {...form.register("dreData.custoProdutosVendidos", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                       <div>
@@ -428,14 +480,22 @@ export default function ManualEntryPage() {
                           Despesas de Vendas (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-despesas-vendas"
-                          {...form.register("dreData.despesasVendas", { valueAsNumber: true })}
+                          {...form.register("dreData.despesasVendas", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                       <div>
@@ -443,14 +503,22 @@ export default function ManualEntryPage() {
                           Despesas Administrativas (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-despesas-administrativas"
-                          {...form.register("dreData.despesasAdministrativas", { valueAsNumber: true })}
+                          {...form.register("dreData.despesasAdministrativas", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                       <div>
@@ -458,14 +526,22 @@ export default function ManualEntryPage() {
                           Despesas Financeiras (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-despesas-financeiras"
-                          {...form.register("dreData.despesasFinanceiras", { valueAsNumber: true })}
+                          {...form.register("dreData.despesasFinanceiras", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                       <div>
@@ -473,14 +549,22 @@ export default function ManualEntryPage() {
                           Receitas Financeiras (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-receitas-financeiras"
-                          {...form.register("dreData.receitasFinanceiras", { valueAsNumber: true })}
+                          {...form.register("dreData.receitasFinanceiras", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                       <div>
@@ -488,14 +572,22 @@ export default function ManualEntryPage() {
                           Imposto de Renda (R$)
                         </label>
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Digite o valor"
+                          type="text"
+                          placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-imposto-renda"
-                          {...form.register("dreData.impostoRenda", { valueAsNumber: true })}
+                          {...form.register("dreData.impostoRenda", {
+                            setValueAs: (value: string) => parseCurrency(value),
+                            onChange: (e) => {
+                              const inputValue = e.target.value;
+                              // Só formatar se não estiver vazio
+                              if (inputValue.trim() !== "") {
+                                const formatted = formatCurrencyInput(inputValue);
+                                e.target.value = formatted;
+                              }
+                            }
+                          })}
                         />
                       </div>
                     </div>
@@ -521,13 +613,17 @@ export default function ManualEntryPage() {
                             Caixa e Equivalentes (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-caixa-equivalentes"
-                            {...form.register("balanceData.caixaEquivalentes", { valueAsNumber: true })}
+                            {...form.register("balanceData.caixaEquivalentes", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -535,13 +631,17 @@ export default function ManualEntryPage() {
                             Contas a Receber (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-contas-receber"
-                            {...form.register("balanceData.contasReceber", { valueAsNumber: true })}
+                            {...form.register("balanceData.contasReceber", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -549,13 +649,17 @@ export default function ManualEntryPage() {
                             Estoques (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-estoques"
-                            {...form.register("balanceData.estoques", { valueAsNumber: true })}
+                            {...form.register("balanceData.estoques", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -563,13 +667,17 @@ export default function ManualEntryPage() {
                             Outros Ativos Circulantes (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outros-ativos-circulantes"
-                            {...form.register("balanceData.outrosAtivosCirculantes", { valueAsNumber: true })}
+                            {...form.register("balanceData.outrosAtivosCirculantes", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -577,13 +685,17 @@ export default function ManualEntryPage() {
                             Imobilizado (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-imobilizado"
-                            {...form.register("balanceData.imobilizado", { valueAsNumber: true })}
+                            {...form.register("balanceData.imobilizado", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -591,13 +703,17 @@ export default function ManualEntryPage() {
                             Intangível (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-intangivel"
-                            {...form.register("balanceData.intangivel", { valueAsNumber: true })}
+                            {...form.register("balanceData.intangivel", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -605,13 +721,17 @@ export default function ManualEntryPage() {
                             Outros Ativos Não Circulantes (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outros-ativos-nao-circulantes"
-                            {...form.register("balanceData.outrosAtivosNaoCirculantes", { valueAsNumber: true })}
+                            {...form.register("balanceData.outrosAtivosNaoCirculantes", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                       </div>
@@ -627,13 +747,17 @@ export default function ManualEntryPage() {
                             Contas a Pagar (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-contas-pagar"
-                            {...form.register("balanceData.contasPagar", { valueAsNumber: true })}
+                            {...form.register("balanceData.contasPagar", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -641,13 +765,17 @@ export default function ManualEntryPage() {
                             Empréstimos e Financiamentos (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-emprestimos-financiamentos"
-                            {...form.register("balanceData.emprestimosFinanciamentos", { valueAsNumber: true })}
+                            {...form.register("balanceData.emprestimosFinanciamentos", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -655,13 +783,17 @@ export default function ManualEntryPage() {
                             Obrigações Trabalhistas (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-obrigacoes-trabalhistas"
-                            {...form.register("balanceData.obrigacoesTrabalhistas", { valueAsNumber: true })}
+                            {...form.register("balanceData.obrigacoesTrabalhistas", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -669,13 +801,17 @@ export default function ManualEntryPage() {
                             Obrigações Tributárias (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-obrigacoes-tributarias"
-                            {...form.register("balanceData.obrigacoesTributarias", { valueAsNumber: true })}
+                            {...form.register("balanceData.obrigacoesTributarias", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -683,13 +819,17 @@ export default function ManualEntryPage() {
                             Empréstimos de Longo Prazo (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-emprestimos-longo-prazo"
-                            {...form.register("balanceData.emprestimosLongoPrazo", { valueAsNumber: true })}
+                            {...form.register("balanceData.emprestimosLongoPrazo", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -697,13 +837,17 @@ export default function ManualEntryPage() {
                             Outros Passivos Não Circulantes (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outros-passivos-nao-circulantes"
-                            {...form.register("balanceData.outrosPassivosNaoCirculantes", { valueAsNumber: true })}
+                            {...form.register("balanceData.outrosPassivosNaoCirculantes", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -711,13 +855,17 @@ export default function ManualEntryPage() {
                             Capital Social (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-capital-social"
-                            {...form.register("balanceData.capitalSocial", { valueAsNumber: true })}
+                            {...form.register("balanceData.capitalSocial", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -725,13 +873,17 @@ export default function ManualEntryPage() {
                             Reservas (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-reservas"
-                            {...form.register("balanceData.reservas", { valueAsNumber: true })}
+                            {...form.register("balanceData.reservas", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -744,7 +896,13 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-lucros-acumulados"
-                            {...form.register("balanceData.lucrosAcumulados", { valueAsNumber: true })}
+                            {...form.register("balanceData.lucrosAcumulados", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                       </div>
@@ -771,13 +929,17 @@ export default function ManualEntryPage() {
                             Recebimento de Clientes (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-recebimento-clientes"
-                            {...form.register("cashFlowData.recebimentoClientes", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.recebimentoClientes", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -785,13 +947,17 @@ export default function ManualEntryPage() {
                             Pagamento a Fornecedores (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-fornecedores"
-                            {...form.register("cashFlowData.pagamentoFornecedores", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.pagamentoFornecedores", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -799,13 +965,17 @@ export default function ManualEntryPage() {
                             Pagamento de Salários (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-salarios"
-                            {...form.register("cashFlowData.pagamentoSalarios", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.pagamentoSalarios", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -813,13 +983,17 @@ export default function ManualEntryPage() {
                             Pagamento de Impostos (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-impostos"
-                            {...form.register("cashFlowData.pagamentoImpostos", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.pagamentoImpostos", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -827,13 +1001,17 @@ export default function ManualEntryPage() {
                             Outras Receitas Operacionais (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outras-receitas-operacionais"
-                            {...form.register("cashFlowData.outrasReceitasOperacionais", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.outrasReceitasOperacionais", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -841,13 +1019,17 @@ export default function ManualEntryPage() {
                             Outras Despesas Operacionais (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outras-despesas-operacionais"
-                            {...form.register("cashFlowData.outrasDespesasOperacionais", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.outrasDespesasOperacionais", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                       </div>
@@ -863,13 +1045,17 @@ export default function ManualEntryPage() {
                             Aquisição de Ativos (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-aquisicao-ativos"
-                            {...form.register("cashFlowData.aquisicaoAtivos", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.aquisicaoAtivos", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -877,13 +1063,17 @@ export default function ManualEntryPage() {
                             Venda de Ativos (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-venda-ativos"
-                            {...form.register("cashFlowData.vendaAtivos", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.vendaAtivos", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -891,13 +1081,17 @@ export default function ManualEntryPage() {
                             Investimentos Financeiros (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-investimentos-financeiros"
-                            {...form.register("cashFlowData.investimentosFinanceiros", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.investimentosFinanceiros", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                       </div>
@@ -913,13 +1107,17 @@ export default function ManualEntryPage() {
                             Captação de Empréstimos (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-captacao-emprestimos"
-                            {...form.register("cashFlowData.captacaoEmprestimos", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.captacaoEmprestimos", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -927,13 +1125,17 @@ export default function ManualEntryPage() {
                             Pagamento de Empréstimos (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-emprestimos"
-                            {...form.register("cashFlowData.pagamentoEmprestimos", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.pagamentoEmprestimos", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -941,13 +1143,17 @@ export default function ManualEntryPage() {
                             Aporte de Capital (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-aporte-capital"
-                            {...form.register("cashFlowData.aporteCapital", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.aporteCapital", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                         <div>
@@ -955,13 +1161,17 @@ export default function ManualEntryPage() {
                             Distribuição de Lucros (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                            type="text"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-distribuicao-lucros"
-                            {...form.register("cashFlowData.distribuicaoLucros", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.distribuicaoLucros", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                       </div>
@@ -982,7 +1192,13 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-saldo-inicial"
-                            {...form.register("cashFlowData.saldoInicialCaixa", { valueAsNumber: true })}
+                            {...form.register("cashFlowData.saldoInicialCaixa", {
+                              setValueAs: (value: string) => parseCurrency(value),
+                              onChange: (e) => {
+                                const formatted = formatCurrencyInput(e.target.value);
+                                e.target.value = formatted;
+                              }
+                            })}
                           />
                         </div>
                       </div>
