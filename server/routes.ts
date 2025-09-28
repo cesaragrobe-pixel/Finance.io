@@ -10,6 +10,9 @@ import {
   type Session
 } from "@shared/schema";
 import { z } from "zod";
+import multer from "multer";
+import path from "path";
+import fs from "fs/promises";
 
 // Tipos auxiliares para APIs
 interface AuthenticatedRequest extends Request { 
@@ -84,6 +87,21 @@ const registerSchema = z.object({
   user: insertUserSchema.omit({ tenantId: true, role: true })
 });
 
+// Configuração do multer para upload de arquivos
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true)
+    } else {
+      cb(new Error('Apenas arquivos PDF são permitidos'))
+    }
+  }
+})
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // === AUTENTICAÇÃO ===
@@ -104,7 +122,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Criar tenant e usuário em transação atômica
       const { tenant, user } = await storage.createTenantWithUser(
         validatedData.company,
-        validatedData.user
+        { ...validatedData.user, role: "admin" } // Primeiro usuário sempre é admin
       );
       
       // Criar sessão
@@ -321,6 +339,150 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error('Erro ao limpar sessões:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // === UPLOAD DE DOCUMENTOS ===
+  
+  // POST /api/documents/upload - Upload REAL de documentos financeiros
+  app.post("/api/documents/upload", requireAuth, upload.single('file'), async (req: AuthenticatedRequest, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "Nenhum arquivo foi enviado" });
+      }
+      
+      const { reportType = "DRE" } = req.body;
+      const fileName = req.file.originalname;
+      const fileSize = req.file.size;
+      
+      // Salvar arquivo REAL no storage
+      const privateBucketDir = process.env.PRIVATE_OBJECT_DIR || "/tmp/uploads";
+      
+      // Criar diretório se não existir
+      const tenantDir = `${privateBucketDir}/${req.tenant!.id}`;
+      await fs.mkdir(tenantDir, { recursive: true });
+      
+      // Criar nome único para o arquivo
+      const timestamp = Date.now();
+      const sanitizedFileName = fileName.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const uniqueFileName = `${timestamp}_${sanitizedFileName}`;
+      const filePath = `${tenantDir}/${uniqueFileName}`;
+      
+      // SALVAR ARQUIVO REAL no disco
+      await fs.writeFile(filePath, req.file.buffer);
+      console.log(`Arquivo salvo: ${filePath}`);
+      
+      // Criar documento no banco
+      const document = await storage.createFinancialDocument({
+        tenantId: req.tenant!.id,
+        userId: req.user!.id,
+        fileName,
+        fileType: "PDF",
+        fileSize,
+        fileUrl: filePath, // Path real no Object Storage
+        reportType,
+      });
+      
+      console.log(`Documento criado: ${document.fileName} para tenant ${req.tenant!.id}`);
+      
+      res.status(201).json({ 
+        message: "Upload realizado com sucesso",
+        document: {
+          id: document.id,
+          fileName: document.fileName,
+          fileSize: document.fileSize,
+          fileUrl: document.fileUrl,
+          status: document.status,
+          createdAt: document.createdAt
+        }
+      });
+    } catch (error) {
+      console.error('Erro no upload:', error);
+      if (error instanceof multer.MulterError) {
+        if (error.code === 'LIMIT_FILE_SIZE') {
+          return res.status(400).json({ error: "Arquivo muito grande. Máximo 10MB." });
+        }
+      }
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // GET /api/documents - Listar documentos do tenant
+  app.get("/api/documents", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const documents = await storage.getFinancialDocumentsForTenant(req.tenant!.id);
+      res.json({ documents });
+    } catch (error) {
+      console.error('Erro ao listar documentos:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // GET /api/documents/:id - Obter documento específico
+  app.get("/api/documents/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const document = await storage.getFinancialDocument(id, req.tenant!.id);
+      
+      if (!document) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      
+      res.json({ document });
+    } catch (error) {
+      console.error('Erro ao obter documento:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // GET /api/documents/:id/download - Stream arquivo REAL do documento
+  app.get("/api/documents/:id/download", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const document = await storage.getFinancialDocument(id, req.tenant!.id);
+      
+      if (!document) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      
+      // Verificar se arquivo existe no disco
+      const filePath = document.fileUrl;
+      try {
+        await fs.access(filePath);
+      } catch {
+        return res.status(404).json({ error: "Arquivo não encontrado no storage" });
+      }
+      
+      // Stream arquivo REAL para o cliente
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${document.fileName}"`);
+      res.setHeader('Content-Length', document.fileSize.toString());
+      
+      // Ler e enviar arquivo
+      const fileBuffer = await fs.readFile(filePath);
+      res.send(fileBuffer);
+      
+    } catch (error) {
+      console.error('Erro ao baixar documento:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // DELETE /api/documents/:id - Remover documento
+  app.delete("/api/documents/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const document = await storage.getFinancialDocument(id, req.tenant!.id);
+      
+      if (!document) {
+        return res.status(404).json({ error: "Documento não encontrado" });
+      }
+      
+      await storage.deleteFinancialDocument(id, req.tenant!.id);
+      res.json({ message: "Documento removido com sucesso" });
+    } catch (error) {
+      console.error('Erro ao remover documento:', error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });

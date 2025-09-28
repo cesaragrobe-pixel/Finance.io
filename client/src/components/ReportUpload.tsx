@@ -1,10 +1,38 @@
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { useDropzone } from "react-dropzone"
-import { Upload, File, X, CheckCircle, AlertCircle, Loader2 } from "lucide-react"
+import { Upload, File, X, CheckCircle, AlertCircle, Loader2, Eye, Download } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { apiRequest } from "@/lib/queryClient"
+import { useToast } from "@/hooks/use-toast"
+
+// Componente simples para preview de PDF (substituir por react-pdf quando implementar upload real)
+function PDFPreview({ file }: { file: File }) {
+  const [previewUrl, setPreviewUrl] = useState<string>("")
+  
+  useEffect(() => {
+    const url = URL.createObjectURL(file)
+    setPreviewUrl(url)
+    
+    return () => {
+      URL.revokeObjectURL(url)
+    }
+  }, [file])
+  
+  return (
+    <div className="w-full h-96 border rounded-lg overflow-hidden bg-muted">
+      <iframe
+        src={previewUrl}
+        className="w-full h-full"
+        title={`Preview de ${file.name}`}
+      />
+    </div>
+  )
+}
 
 interface UploadedFile {
   id: string
@@ -12,10 +40,53 @@ interface UploadedFile {
   status: "uploading" | "processing" | "success" | "error"
   progress: number
   error?: string
+  document?: {
+    id: string
+    fileName: string
+    fileSize: number
+    status: string
+    createdAt: string
+  }
 }
 
 export function ReportUpload() {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
+  const { toast } = useToast()
+  const queryClient = useQueryClient()
+  
+  // Query para buscar documentos existentes
+  const { data: documentsData, isLoading: documentsLoading } = useQuery({
+    queryKey: ['/api/documents'],
+    enabled: true
+  })
+  
+  // Mutation para deletar documentos
+  const deleteDocumentMutation = useMutation({
+    mutationFn: async (documentId: string) => {
+      const response = await fetch(`/api/documents/${documentId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      })
+      if (!response.ok) {
+        throw new Error('Erro ao deletar documento')
+      }
+      return response.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/documents'] })
+      toast({
+        title: "Documento removido",
+        description: "O documento foi removido com sucesso.",
+      })
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Erro ao remover documento",
+        description: error?.message || "Erro interno do servidor",
+      })
+    }
+  })
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const newFiles = acceptedFiles.map(file => ({
@@ -27,73 +98,117 @@ export function ReportUpload() {
     
     setUploadedFiles(prev => [...prev, ...newFiles])
     
-    // Simular upload e processamento
+    // Upload real para cada arquivo
     newFiles.forEach(uploadedFile => {
-      simulateUpload(uploadedFile.id)
+      uploadFileToServer(uploadedFile)
     })
     
-    console.log("Arquivos enviados:", acceptedFiles.map(f => f.name))
-  }, [])
+    toast({
+      title: "Upload iniciado",
+      description: `${acceptedFiles.length} arquivo(s) enviado(s) para processamento.`,
+    })
+  }, [toast])
 
-  const simulateUpload = (fileId: string) => {
-    // Simular progresso de upload
-    const interval = setInterval(() => {
-      setUploadedFiles(prev => 
-        prev.map(f => {
-          if (f.id === fileId && f.status === "uploading") {
-            const newProgress = Math.min(f.progress + 10, 100)
-            if (newProgress === 100) {
-              clearInterval(interval)
-              // Simular processamento IA
-              setTimeout(() => {
-                setUploadedFiles(prevFiles => 
-                  prevFiles.map(file => 
-                    file.id === fileId 
-                      ? { ...file, status: "processing", progress: 0 }
-                      : file
-                  )
-                )
-                simulateProcessing(fileId)
-              }, 500)
-              return { ...f, status: "processing" as const, progress: 0 }
+  // Upload real para o servidor
+  const uploadFileToServer = async (uploadedFile: UploadedFile) => {
+    try {
+      // Progresso de upload
+      const progressInterval = setInterval(() => {
+        setUploadedFiles(prev => 
+          prev.map(f => {
+            if (f.id === uploadedFile.id && f.status === "uploading") {
+              const newProgress = Math.min(f.progress + 20, 90) // Parar em 90% para aguardar resposta
+              return { ...f, progress: newProgress }
             }
-            return { ...f, progress: newProgress }
-          }
-          return f
-        })
-      )
-    }, 200)
-  }
-
-  const simulateProcessing = (fileId: string) => {
-    // Simular processamento da IA
-    const interval = setInterval(() => {
+            return f
+          })
+        )
+      }, 200)
+      
+      // Upload real para o backend com FormData
+      const formData = new FormData();
+      formData.append('file', uploadedFile.file);
+      formData.append('reportType', 'DRE'); // TODO: Permitir seleção pelo usuário
+      
+      const response = await fetch('/api/documents/upload', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData // Enviar arquivo binário real
+      })
+      
+      clearInterval(progressInterval)
+      
+      if (!response.ok) {
+        throw new Error('Erro no upload')
+      }
+      
+      const result = await response.json()
+      
+      // Upload concluído com sucesso
       setUploadedFiles(prev => 
-        prev.map(f => {
-          if (f.id === fileId && f.status === "processing") {
-            const newProgress = Math.min(f.progress + 15, 100)
-            if (newProgress === 100) {
-              clearInterval(interval)
-              // Simular resultado (90% sucesso, 10% erro para demonstração)
-              const isSuccess = Math.random() > 0.1
-              return { 
+        prev.map(f => 
+          f.id === uploadedFile.id 
+            ? { 
                 ...f, 
-                status: isSuccess ? "success" as const : "error" as const,
+                status: "success", 
                 progress: 100,
-                error: isSuccess ? undefined : "Não foi possível extrair dados do PDF"
+                document: result.document 
               }
-            }
-            return { ...f, progress: newProgress }
-          }
-          return f
-        })
+            : f
+        )
       )
-    }, 300)
+      
+      // Invalidar query de documentos para atualizar lista
+      queryClient.invalidateQueries({ queryKey: ['/api/documents'] })
+      
+      toast({
+        title: "Upload concluído",
+        description: `${uploadedFile.file.name} foi enviado com sucesso.`,
+      })
+      
+    } catch (error) {
+      setUploadedFiles(prev => 
+        prev.map(f => 
+          f.id === uploadedFile.id 
+            ? { ...f, status: "error", error: "Erro no upload", progress: 0 }
+            : f
+        )
+      )
+      
+      toast({
+        variant: "destructive",
+        title: "Erro no upload",
+        description: `Falha ao enviar ${uploadedFile.file.name}`,
+      })
+    }
   }
+
+  // Remover arquivos da lista local após upload bem-sucedido
+  const clearCompletedUploads = () => {
+    setUploadedFiles(prev => 
+      prev.filter(f => f.status === "uploading" || f.status === "processing")
+    )
+  }
+  
+  // Executar limpeza após 5 segundos do último upload bem-sucedido
+  useEffect(() => {
+    const completedFiles = uploadedFiles.filter(f => f.status === "success")
+    if (completedFiles.length > 0) {
+      const timer = setTimeout(clearCompletedUploads, 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [uploadedFiles])
 
   const removeFile = (fileId: string) => {
+    const file = uploadedFiles.find(f => f.id === fileId)
+    
+    if (file?.document?.id) {
+      // Se o arquivo já foi processado e salvo, remover do servidor
+      deleteDocumentMutation.mutate(file.document.id)
+    }
+    
+    // Remover da lista local
     setUploadedFiles(prev => prev.filter(f => f.id !== fileId))
-    console.log("Arquivo removido:", fileId)
   }
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -203,6 +318,28 @@ export function ReportUpload() {
                           {getStatusIcon(uploadedFile.status)}
                           {getStatusText(uploadedFile.status)}
                         </Badge>
+                        
+                        {/* Botão de Preview */}
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              data-testid={`button-preview-${uploadedFile.id}`}
+                              title="Visualizar PDF"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-4xl max-h-[80vh]">
+                            <DialogHeader>
+                              <DialogTitle>Preview: {uploadedFile.file.name}</DialogTitle>
+                            </DialogHeader>
+                            <PDFPreview file={uploadedFile.file} />
+                          </DialogContent>
+                        </Dialog>
+                        
                         <Button
                           variant="ghost"
                           size="icon"
