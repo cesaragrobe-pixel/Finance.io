@@ -23,16 +23,12 @@ const ManualEntrySchema = z.object({
   dreData: z.object({
     receitaBruta: z.number().min(0, "Valor deve ser positivo").optional(),
     impostosSobreVendas: z.number().min(0, "Valor deve ser positivo").optional(),
-    receitaLiquida: z.number().min(0, "Valor deve ser positivo").optional(),
     custoProdutosVendidos: z.number().min(0, "Valor deve ser positivo").optional(),
-    lucroBruto: z.number().optional(),
     despesasVendas: z.number().min(0, "Valor deve ser positivo").optional(),
     despesasAdministrativas: z.number().min(0, "Valor deve ser positivo").optional(),
     despesasFinanceiras: z.number().min(0, "Valor deve ser positivo").optional(),
     receitasFinanceiras: z.number().min(0, "Valor deve ser positivo").optional(),
-    resultadoOperacional: z.number().optional(),
     impostoRenda: z.number().min(0, "Valor deve ser positivo").optional(),
-    lucroLiquido: z.number().optional(),
   }).optional(),
   // Dados Balanço Patrimonial
   balanceData: z.object({
@@ -133,16 +129,12 @@ export default function ManualEntryPage() {
       dreData: {
         receitaBruta: 0,
         impostosSobreVendas: 0,
-        receitaLiquida: 0,
         custoProdutosVendidos: 0,
-        lucroBruto: 0,
         despesasVendas: 0,
         despesasAdministrativas: 0,
         despesasFinanceiras: 0,
         receitasFinanceiras: 0,
-        resultadoOperacional: 0,
         impostoRenda: 0,
-        lucroLiquido: 0,
       },
       balanceData: {
         caixaEquivalentes: 0,
@@ -450,33 +442,6 @@ export default function ManualEntryPage() {
                       </div>
                       <div>
                         <label className="text-sm font-medium text-foreground mb-2 block">
-                          Receita Líquida (R$)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-
-                          data-testid="input-receita-liquida"
-                          {...form.register("dreData.receitaLiquida", { valueAsNumber: true })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Lucro Bruto (R$)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-
-                          data-testid="input-lucro-bruto"
-                          {...form.register("dreData.lucroBruto", { valueAsNumber: true })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
                           Despesas Financeiras (R$)
                         </label>
                         <input
@@ -505,19 +470,6 @@ export default function ManualEntryPage() {
                       </div>
                       <div>
                         <label className="text-sm font-medium text-foreground mb-2 block">
-                          Resultado Operacional (R$)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-
-                          data-testid="input-resultado-operacional"
-                          {...form.register("dreData.resultadoOperacional", { valueAsNumber: true })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
                           Imposto de Renda (R$)
                         </label>
                         <input
@@ -528,19 +480,6 @@ export default function ManualEntryPage() {
 
                           data-testid="input-imposto-renda"
                           {...form.register("dreData.impostoRenda", { valueAsNumber: true })}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Lucro Líquido (R$)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-
-                          data-testid="input-lucro-liquido"
-                          {...form.register("dreData.lucroLiquido", { valueAsNumber: true })}
                         />
                       </div>
                     </div>
