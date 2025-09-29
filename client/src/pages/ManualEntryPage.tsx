@@ -185,6 +185,23 @@ const ManualEntrySchema = z.object({
 
 type ManualEntryFormData = z.infer<typeof ManualEntrySchema>;
 
+// Helper para criar handler onBlur que formata e valida campos monetários
+// Formatação ocorre apenas ao sair do campo, permitindo digitação livre
+const createCurrencyBlurHandler = (form: any, fieldPath: string) => {
+  return (e: React.FocusEvent<HTMLInputElement>) => {
+    const parsed = parseCurrency(e.target.value);
+    if (parsed) {
+      // Valor válido: atualizar form e mostrar formatado
+      form.setValue(fieldPath, parsed, { shouldDirty: true });
+      e.target.value = formatCurrencyFromString(parsed);
+    } else {
+      // Valor inválido ou vazio: limpar campo e form state
+      form.setValue(fieldPath, undefined, { shouldDirty: true });
+      e.target.value = "";
+    }
+  };
+};
+
 const REPORT_TYPES = [
   {
     id: "dre" as const,
@@ -504,17 +521,8 @@ export default function ManualEntryPage() {
                           placeholder="R$ 0,00"
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
                           data-testid="input-receita-bruta"
-                          {...form.register("dreData.receitaBruta", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.receitaBruta")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.receitaBruta")}
                         />
                       </div>
                       <div>
@@ -527,17 +535,8 @@ export default function ManualEntryPage() {
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-impostos-vendas"
-                          {...form.register("dreData.impostosSobreVendas", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.impostosSobreVendas")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.impostosSobreVendas")}
                         />
                       </div>
                       <div>
@@ -550,17 +549,8 @@ export default function ManualEntryPage() {
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-custo-produtos"
-                          {...form.register("dreData.custoProdutosVendidos", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.custoProdutosVendidos")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.custoProdutosVendidos")}
                         />
                       </div>
                       <div>
@@ -573,17 +563,8 @@ export default function ManualEntryPage() {
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-despesas-vendas"
-                          {...form.register("dreData.despesasVendas", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.despesasVendas")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.despesasVendas")}
                         />
                       </div>
                       <div>
@@ -596,17 +577,8 @@ export default function ManualEntryPage() {
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-despesas-administrativas"
-                          {...form.register("dreData.despesasAdministrativas", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.despesasAdministrativas")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.despesasAdministrativas")}
                         />
                       </div>
                       <div>
@@ -619,17 +591,8 @@ export default function ManualEntryPage() {
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-despesas-financeiras"
-                          {...form.register("dreData.despesasFinanceiras", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.despesasFinanceiras")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.despesasFinanceiras")}
                         />
                       </div>
                       <div>
@@ -642,17 +605,8 @@ export default function ManualEntryPage() {
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-receitas-financeiras"
-                          {...form.register("dreData.receitasFinanceiras", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.receitasFinanceiras")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.receitasFinanceiras")}
                         />
                       </div>
                       <div>
@@ -665,17 +619,8 @@ export default function ManualEntryPage() {
                           className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
 
                           data-testid="input-imposto-renda"
-                          {...form.register("dreData.impostoRenda", {
-                            setValueAs: (value: string) => parseCurrency(value),
-                            onChange: (e) => {
-                              const inputValue = e.target.value;
-                              // Só formatar se não estiver vazio
-                              if (inputValue.trim() !== "") {
-                                const formatted = formatCurrencyInput(inputValue);
-                                e.target.value = formatted;
-                              }
-                            }
-                          })}
+                          {...form.register("dreData.impostoRenda")}
+                          onBlur={createCurrencyBlurHandler(form, "dreData.impostoRenda")}
                         />
                       </div>
                     </div>
@@ -705,13 +650,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-caixa-equivalentes"
-                            {...form.register("balanceData.caixaEquivalentes", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.caixaEquivalentes")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.caixaEquivalentes")}
                           />
                         </div>
                         <div>
@@ -723,13 +663,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-contas-receber"
-                            {...form.register("balanceData.contasReceber", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.contasReceber")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.contasReceber")}
                           />
                         </div>
                         <div>
@@ -741,13 +676,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-estoques"
-                            {...form.register("balanceData.estoques", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.estoques")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.estoques")}
                           />
                         </div>
                         <div>
@@ -759,13 +689,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outros-ativos-circulantes"
-                            {...form.register("balanceData.outrosAtivosCirculantes", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.outrosAtivosCirculantes")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.outrosAtivosCirculantes")}
                           />
                         </div>
                         <div>
@@ -777,13 +702,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-imobilizado"
-                            {...form.register("balanceData.imobilizado", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.imobilizado")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.imobilizado")}
                           />
                         </div>
                         <div>
@@ -795,13 +715,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-intangivel"
-                            {...form.register("balanceData.intangivel", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.intangivel")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.intangivel")}
                           />
                         </div>
                         <div>
@@ -813,13 +728,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outros-ativos-nao-circulantes"
-                            {...form.register("balanceData.outrosAtivosNaoCirculantes", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.outrosAtivosNaoCirculantes")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.outrosAtivosNaoCirculantes")}
                           />
                         </div>
                       </div>
@@ -839,13 +749,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-contas-pagar"
-                            {...form.register("balanceData.contasPagar", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.contasPagar")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.contasPagar")}
                           />
                         </div>
                         <div>
@@ -857,13 +762,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-emprestimos-financiamentos"
-                            {...form.register("balanceData.emprestimosFinanciamentos", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.emprestimosFinanciamentos")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.emprestimosFinanciamentos")}
                           />
                         </div>
                         <div>
@@ -875,13 +775,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-obrigacoes-trabalhistas"
-                            {...form.register("balanceData.obrigacoesTrabalhistas", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.obrigacoesTrabalhistas")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.obrigacoesTrabalhistas")}
                           />
                         </div>
                         <div>
@@ -893,13 +788,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-obrigacoes-tributarias"
-                            {...form.register("balanceData.obrigacoesTributarias", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.obrigacoesTributarias")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.obrigacoesTributarias")}
                           />
                         </div>
                         <div>
@@ -911,13 +801,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-emprestimos-longo-prazo"
-                            {...form.register("balanceData.emprestimosLongoPrazo", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.emprestimosLongoPrazo")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.emprestimosLongoPrazo")}
                           />
                         </div>
                         <div>
@@ -929,13 +814,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outros-passivos-nao-circulantes"
-                            {...form.register("balanceData.outrosPassivosNaoCirculantes", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.outrosPassivosNaoCirculantes")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.outrosPassivosNaoCirculantes")}
                           />
                         </div>
                         <div>
@@ -947,13 +827,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-capital-social"
-                            {...form.register("balanceData.capitalSocial", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.capitalSocial")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.capitalSocial")}
                           />
                         </div>
                         <div>
@@ -965,13 +840,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-reservas"
-                            {...form.register("balanceData.reservas", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.reservas")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.reservas")}
                           />
                         </div>
                         <div>
@@ -979,18 +849,13 @@ export default function ManualEntryPage() {
                             Lucros Acumulados (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
+                            type="text"
+                            placeholder="R$ 0,00"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-lucros-acumulados"
-                            {...form.register("balanceData.lucrosAcumulados", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("balanceData.lucrosAcumulados")}
+                            onBlur={createCurrencyBlurHandler(form, "balanceData.lucrosAcumulados")}
                           />
                         </div>
                       </div>
@@ -1021,13 +886,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-recebimento-clientes"
-                            {...form.register("cashFlowData.recebimentoClientes", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.recebimentoClientes")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.recebimentoClientes")}
                           />
                         </div>
                         <div>
@@ -1039,13 +899,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-fornecedores"
-                            {...form.register("cashFlowData.pagamentoFornecedores", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.pagamentoFornecedores")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoFornecedores")}
                           />
                         </div>
                         <div>
@@ -1057,13 +912,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-salarios"
-                            {...form.register("cashFlowData.pagamentoSalarios", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.pagamentoSalarios")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoSalarios")}
                           />
                         </div>
                         <div>
@@ -1075,13 +925,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-impostos"
-                            {...form.register("cashFlowData.pagamentoImpostos", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.pagamentoImpostos")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoImpostos")}
                           />
                         </div>
                         <div>
@@ -1093,13 +938,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outras-receitas-operacionais"
-                            {...form.register("cashFlowData.outrasReceitasOperacionais", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.outrasReceitasOperacionais")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.outrasReceitasOperacionais")}
                           />
                         </div>
                         <div>
@@ -1111,13 +951,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-outras-despesas-operacionais"
-                            {...form.register("cashFlowData.outrasDespesasOperacionais", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.outrasDespesasOperacionais")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.outrasDespesasOperacionais")}
                           />
                         </div>
                       </div>
@@ -1137,13 +972,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-aquisicao-ativos"
-                            {...form.register("cashFlowData.aquisicaoAtivos", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.aquisicaoAtivos")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.aquisicaoAtivos")}
                           />
                         </div>
                         <div>
@@ -1155,13 +985,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-venda-ativos"
-                            {...form.register("cashFlowData.vendaAtivos", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.vendaAtivos")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.vendaAtivos")}
                           />
                         </div>
                         <div>
@@ -1173,13 +998,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-investimentos-financeiros"
-                            {...form.register("cashFlowData.investimentosFinanceiros", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.investimentosFinanceiros")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.investimentosFinanceiros")}
                           />
                         </div>
                       </div>
@@ -1199,13 +1019,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-captacao-emprestimos"
-                            {...form.register("cashFlowData.captacaoEmprestimos", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.captacaoEmprestimos")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.captacaoEmprestimos")}
                           />
                         </div>
                         <div>
@@ -1217,13 +1032,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-pagamento-emprestimos"
-                            {...form.register("cashFlowData.pagamentoEmprestimos", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.pagamentoEmprestimos")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoEmprestimos")}
                           />
                         </div>
                         <div>
@@ -1235,13 +1045,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-aporte-capital"
-                            {...form.register("cashFlowData.aporteCapital", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.aporteCapital")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.aporteCapital")}
                           />
                         </div>
                         <div>
@@ -1253,13 +1058,8 @@ export default function ManualEntryPage() {
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-distribuicao-lucros"
-                            {...form.register("cashFlowData.distribuicaoLucros", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.distribuicaoLucros")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.distribuicaoLucros")}
                           />
                         </div>
                       </div>
@@ -1275,18 +1075,13 @@ export default function ManualEntryPage() {
                             Saldo Inicial de Caixa (R$)
                           </label>
                           <input
-                            type="number"
-                            step="0.01"
+                            type="text"
+                            placeholder="R$ 0,00"
                             className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
   
                             data-testid="input-saldo-inicial"
-                            {...form.register("cashFlowData.saldoInicialCaixa", {
-                              setValueAs: (value: string) => parseCurrency(value),
-                              onChange: (e) => {
-                                const formatted = formatCurrencyInput(e.target.value);
-                                e.target.value = formatted;
-                              }
-                            })}
+                            {...form.register("cashFlowData.saldoInicialCaixa")}
+                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.saldoInicialCaixa")}
                           />
                         </div>
                       </div>
@@ -1299,11 +1094,9 @@ export default function ManualEntryPage() {
         );
 
       case 4:
-        const formatCurrency = (value: number | undefined) => {
-          return new Intl.NumberFormat('pt-BR', {
-            style: 'currency',
-            currency: form.watch("company.currency") || 'BRL'
-          }).format(value || 0);
+        const formatCurrencyForDisplay = (value: string | undefined) => {
+          if (!value || value === "0") return "R$ 0,00";
+          return formatCurrencyFromString(value);
         };
 
         const reportType = form.watch("reportType");
@@ -1362,37 +1155,37 @@ export default function ManualEntryPage() {
                       {isValidValue(dreData.receitaBruta) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Receita Bruta</h3>
-                          <p className="text-xl font-semibold text-green-600">{formatCurrency(dreData.receitaBruta)}</p>
+                          <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(dreData.receitaBruta)}</p>
                         </div>
                       )}
                       {isValidValue(dreData.impostosSobreVendas) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Impostos sobre Vendas</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.impostosSobreVendas)}</p>
+                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.impostosSobreVendas)}</p>
                         </div>
                       )}
                       {isValidValue(dreData.custoProdutosVendidos) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Custo dos Produtos Vendidos</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.custoProdutosVendidos)}</p>
+                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.custoProdutosVendidos)}</p>
                         </div>
                       )}
                       {isValidValue(dreData.despesasVendas) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Despesas de Vendas</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.despesasVendas)}</p>
+                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.despesasVendas)}</p>
                         </div>
                       )}
                       {isValidValue(dreData.despesasAdministrativas) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Despesas Administrativas</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.despesasAdministrativas)}</p>
+                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.despesasAdministrativas)}</p>
                         </div>
                       )}
                       {isValidValue(dreData.despesasFinanceiras) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Despesas Financeiras</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.despesasFinanceiras)}</p>
+                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.despesasFinanceiras)}</p>
                         </div>
                       )}
                     </div>
@@ -1415,25 +1208,25 @@ export default function ManualEntryPage() {
                           {isValidValue(balanceData.caixaEquivalentes) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Caixa e Equivalentes</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.caixaEquivalentes)}</p>
+                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.caixaEquivalentes)}</p>
                             </div>
                           )}
                           {isValidValue(balanceData.contasReceber) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Contas a Receber</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.contasReceber)}</p>
+                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.contasReceber)}</p>
                             </div>
                           )}
                           {isValidValue(balanceData.estoques) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Estoques</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.estoques)}</p>
+                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.estoques)}</p>
                             </div>
                           )}
                           {isValidValue(balanceData.imobilizado) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Imobilizado</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.imobilizado)}</p>
+                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.imobilizado)}</p>
                             </div>
                           )}
                         </div>
@@ -1446,19 +1239,19 @@ export default function ManualEntryPage() {
                           {isValidValue(balanceData.contasPagar) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Contas a Pagar</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrency(balanceData.contasPagar)}</p>
+                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(balanceData.contasPagar)}</p>
                             </div>
                           )}
                           {isValidValue(balanceData.emprestimosFinanciamentos) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Empréstimos e Financiamentos</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrency(balanceData.emprestimosFinanciamentos)}</p>
+                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(balanceData.emprestimosFinanciamentos)}</p>
                             </div>
                           )}
                           {isValidValue(balanceData.capitalSocial) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Capital Social</h4>
-                              <p className="text-xl font-semibold text-green-600">{formatCurrency(balanceData.capitalSocial)}</p>
+                              <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(balanceData.capitalSocial)}</p>
                             </div>
                           )}
                         </div>
@@ -1483,19 +1276,19 @@ export default function ManualEntryPage() {
                           {isValidValue(cashFlowData.recebimentoClientes) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Recebimento de Clientes</h4>
-                              <p className="text-xl font-semibold text-green-600">{formatCurrency(cashFlowData.recebimentoClientes)}</p>
+                              <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(cashFlowData.recebimentoClientes)}</p>
                             </div>
                           )}
                           {isValidValue(cashFlowData.pagamentoFornecedores) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Pagamento a Fornecedores</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrency(cashFlowData.pagamentoFornecedores)}</p>
+                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(cashFlowData.pagamentoFornecedores)}</p>
                             </div>
                           )}
                           {isValidValue(cashFlowData.pagamentoSalarios) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Pagamento de Salários</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrency(cashFlowData.pagamentoSalarios)}</p>
+                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(cashFlowData.pagamentoSalarios)}</p>
                             </div>
                           )}
                         </div>
@@ -1508,19 +1301,19 @@ export default function ManualEntryPage() {
                           {isValidValue(cashFlowData.aquisicaoAtivos) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Aquisição de Ativos</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrency(cashFlowData.aquisicaoAtivos)}</p>
+                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(cashFlowData.aquisicaoAtivos)}</p>
                             </div>
                           )}
                           {isValidValue(cashFlowData.captacaoEmprestimos) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Captação de Empréstimos</h4>
-                              <p className="text-xl font-semibold text-green-600">{formatCurrency(cashFlowData.captacaoEmprestimos)}</p>
+                              <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(cashFlowData.captacaoEmprestimos)}</p>
                             </div>
                           )}
                           {cashFlowData.saldoInicialCaixa !== undefined && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Saldo Inicial de Caixa</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrency(cashFlowData.saldoInicialCaixa)}</p>
+                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(cashFlowData.saldoInicialCaixa)}</p>
                             </div>
                           )}
                         </div>
