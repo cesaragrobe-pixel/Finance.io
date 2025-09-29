@@ -125,61 +125,61 @@ const ManualEntrySchema = z.object({
     period: z.string().min(1, "Período é obrigatório"),
     currency: z.enum(["BRL", "USD", "EUR"]).default("BRL"),
   }),
-  // Dados DRE
+  // Dados DRE (usando strings para preservar precisão)
   dreData: z.object({
-    receitaBruta: z.number().min(0, "Valor deve ser positivo").optional(),
-    impostosSobreVendas: z.number().min(0, "Valor deve ser positivo").optional(),
-    custoProdutosVendidos: z.number().min(0, "Valor deve ser positivo").optional(),
-    despesasVendas: z.number().min(0, "Valor deve ser positivo").optional(),
-    despesasAdministrativas: z.number().min(0, "Valor deve ser positivo").optional(),
-    despesasFinanceiras: z.number().min(0, "Valor deve ser positivo").optional(),
-    receitasFinanceiras: z.number().min(0, "Valor deve ser positivo").optional(),
-    impostoRenda: z.number().min(0, "Valor deve ser positivo").optional(),
+    receitaBruta: z.string().optional(),
+    impostosSobreVendas: z.string().optional(),
+    custoProdutosVendidos: z.string().optional(),
+    despesasVendas: z.string().optional(),
+    despesasAdministrativas: z.string().optional(),
+    despesasFinanceiras: z.string().optional(),
+    receitasFinanceiras: z.string().optional(),
+    impostoRenda: z.string().optional(),
   }).optional(),
-  // Dados Balanço Patrimonial
+  // Dados Balanço Patrimonial (usando strings para preservar precisão)
   balanceData: z.object({
     // ATIVO CIRCULANTE
-    caixaEquivalentes: z.number().min(0, "Valor deve ser positivo").optional(),
-    contasReceber: z.number().min(0, "Valor deve ser positivo").optional(),
-    estoques: z.number().min(0, "Valor deve ser positivo").optional(),
-    outrosAtivosCirculantes: z.number().min(0, "Valor deve ser positivo").optional(),
+    caixaEquivalentes: z.string().optional(),
+    contasReceber: z.string().optional(),
+    estoques: z.string().optional(),
+    outrosAtivosCirculantes: z.string().optional(),
     // ATIVO NÃO CIRCULANTE
-    imobilizado: z.number().min(0, "Valor deve ser positivo").optional(),
-    intangivel: z.number().min(0, "Valor deve ser positivo").optional(),
-    outrosAtivosNaoCirculantes: z.number().min(0, "Valor deve ser positivo").optional(),
+    imobilizado: z.string().optional(),
+    intangivel: z.string().optional(),
+    outrosAtivosNaoCirculantes: z.string().optional(),
     // PASSIVO CIRCULANTE
-    contasPagar: z.number().min(0, "Valor deve ser positivo").optional(),
-    emprestimosFinanciamentos: z.number().min(0, "Valor deve ser positivo").optional(),
-    obrigacoesTrabalhistas: z.number().min(0, "Valor deve ser positivo").optional(),
-    obrigacoesTributarias: z.number().min(0, "Valor deve ser positivo").optional(),
+    contasPagar: z.string().optional(),
+    emprestimosFinanciamentos: z.string().optional(),
+    obrigacoesTrabalhistas: z.string().optional(),
+    obrigacoesTributarias: z.string().optional(),
     // PASSIVO NÃO CIRCULANTE
-    emprestimosLongoPrazo: z.number().min(0, "Valor deve ser positivo").optional(),
-    outrosPassivosNaoCirculantes: z.number().min(0, "Valor deve ser positivo").optional(),
+    emprestimosLongoPrazo: z.string().optional(),
+    outrosPassivosNaoCirculantes: z.string().optional(),
     // PATRIMÔNIO LÍQUIDO
-    capitalSocial: z.number().min(0, "Valor deve ser positivo").optional(),
-    reservas: z.number().min(0, "Valor deve ser positivo").optional(),
-    lucrosAcumulados: z.number().optional(),
+    capitalSocial: z.string().optional(),
+    reservas: z.string().optional(),
+    lucrosAcumulados: z.string().optional(),
   }).optional(),
-  // Dados Fluxo de Caixa
+  // Dados Fluxo de Caixa (usando strings para preservar precisão)
   cashFlowData: z.object({
     // ATIVIDADES OPERACIONAIS
-    recebimentoClientes: z.number().min(0, "Valor deve ser positivo").optional(),
-    pagamentoFornecedores: z.number().min(0, "Valor deve ser positivo").optional(),
-    pagamentoSalarios: z.number().min(0, "Valor deve ser positivo").optional(),
-    pagamentoImpostos: z.number().min(0, "Valor deve ser positivo").optional(),
-    outrasReceitasOperacionais: z.number().min(0, "Valor deve ser positivo").optional(),
-    outrasDespesasOperacionais: z.number().min(0, "Valor deve ser positivo").optional(),
+    recebimentoClientes: z.string().optional(),
+    pagamentoFornecedores: z.string().optional(),
+    pagamentoSalarios: z.string().optional(),
+    pagamentoImpostos: z.string().optional(),
+    outrasReceitasOperacionais: z.string().optional(),
+    outrasDespesasOperacionais: z.string().optional(),
     // ATIVIDADES DE INVESTIMENTO
-    aquisicaoAtivos: z.number().min(0, "Valor deve ser positivo").optional(),
-    vendaAtivos: z.number().min(0, "Valor deve ser positivo").optional(),
-    investimentosFinanceiros: z.number().min(0, "Valor deve ser positivo").optional(),
+    aquisicaoAtivos: z.string().optional(),
+    vendaAtivos: z.string().optional(),
+    investimentosFinanceiros: z.string().optional(),
     // ATIVIDADES DE FINANCIAMENTO
-    captacaoEmprestimos: z.number().min(0, "Valor deve ser positivo").optional(),
-    pagamentoEmprestimos: z.number().min(0, "Valor deve ser positivo").optional(),
-    aporteCapital: z.number().min(0, "Valor deve ser positivo").optional(),
-    distribuicaoLucros: z.number().min(0, "Valor deve ser positivo").optional(),
+    captacaoEmprestimos: z.string().optional(),
+    pagamentoEmprestimos: z.string().optional(),
+    aporteCapital: z.string().optional(),
+    distribuicaoLucros: z.string().optional(),
     // SALDOS
-    saldoInicialCaixa: z.number().optional(),
+    saldoInicialCaixa: z.string().optional(),
   }).optional(),
 });
 
@@ -361,6 +361,11 @@ export default function ManualEntryPage() {
     });
     setCurrentStep(2); // Voltar para seleção de tipo de relatório
     setSelectedReportType(null);
+  };
+
+  // Função auxiliar para verificar se string é um valor válido (não vazio ou "0")
+  const isValidValue = (value: any): boolean => {
+    return value && value !== "0" && value.toString().trim() !== "";
   };
 
   const renderStepContent = () => {
@@ -1347,44 +1352,44 @@ export default function ManualEntryPage() {
               </Card>
 
               {/* Dados Financeiros - DRE */}
-              {reportType === "dre" && dreData && Object.values(dreData).some(value => (value || 0) > 0) && (
+              {reportType === "dre" && dreData && Object.values(dreData).some(isValidValue) && (
                 <Card>
                   <CardHeader>
                     <CardTitle>Dados da DRE</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="grid gap-4 md:grid-cols-2">
-                      {dreData.receitaBruta !== undefined && dreData.receitaBruta > 0 && (
+                      {isValidValue(dreData.receitaBruta) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Receita Bruta</h3>
                           <p className="text-xl font-semibold text-green-600">{formatCurrency(dreData.receitaBruta)}</p>
                         </div>
                       )}
-                      {dreData.impostosSobreVendas !== undefined && dreData.impostosSobreVendas > 0 && (
+                      {isValidValue(dreData.impostosSobreVendas) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Impostos sobre Vendas</h3>
                           <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.impostosSobreVendas)}</p>
                         </div>
                       )}
-                      {dreData.custoProdutosVendidos !== undefined && dreData.custoProdutosVendidos > 0 && (
+                      {isValidValue(dreData.custoProdutosVendidos) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Custo dos Produtos Vendidos</h3>
                           <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.custoProdutosVendidos)}</p>
                         </div>
                       )}
-                      {dreData.despesasVendas !== undefined && dreData.despesasVendas > 0 && (
+                      {isValidValue(dreData.despesasVendas) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Despesas de Vendas</h3>
                           <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.despesasVendas)}</p>
                         </div>
                       )}
-                      {dreData.despesasAdministrativas !== undefined && dreData.despesasAdministrativas > 0 && (
+                      {isValidValue(dreData.despesasAdministrativas) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Despesas Administrativas</h3>
                           <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.despesasAdministrativas)}</p>
                         </div>
                       )}
-                      {dreData.despesasFinanceiras !== undefined && dreData.despesasFinanceiras > 0 && (
+                      {isValidValue(dreData.despesasFinanceiras) && (
                         <div>
                           <h3 className="font-medium text-foreground mb-1">Despesas Financeiras</h3>
                           <p className="text-xl font-semibold text-red-600">{formatCurrency(dreData.despesasFinanceiras)}</p>
@@ -1396,7 +1401,7 @@ export default function ManualEntryPage() {
               )}
 
               {/* Dados Financeiros - Balanço */}
-              {reportType === "balance_sheet" && balanceData && Object.values(balanceData).some(value => (value || 0) > 0) && (
+              {reportType === "balance_sheet" && balanceData && Object.values(balanceData).some(isValidValue) && (
                 <Card>
                   <CardHeader>
                     <CardTitle>Dados do Balanço Patrimonial</CardTitle>
@@ -1407,25 +1412,25 @@ export default function ManualEntryPage() {
                       <div>
                         <h3 className="text-lg font-medium text-foreground mb-4">Ativo</h3>
                         <div className="grid gap-4 md:grid-cols-2">
-                          {balanceData.caixaEquivalentes !== undefined && balanceData.caixaEquivalentes > 0 && (
+                          {isValidValue(balanceData.caixaEquivalentes) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Caixa e Equivalentes</h4>
                               <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.caixaEquivalentes)}</p>
                             </div>
                           )}
-                          {balanceData.contasReceber !== undefined && balanceData.contasReceber > 0 && (
+                          {isValidValue(balanceData.contasReceber) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Contas a Receber</h4>
                               <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.contasReceber)}</p>
                             </div>
                           )}
-                          {balanceData.estoques !== undefined && balanceData.estoques > 0 && (
+                          {isValidValue(balanceData.estoques) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Estoques</h4>
                               <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.estoques)}</p>
                             </div>
                           )}
-                          {balanceData.imobilizado !== undefined && balanceData.imobilizado > 0 && (
+                          {isValidValue(balanceData.imobilizado) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Imobilizado</h4>
                               <p className="text-xl font-semibold text-blue-600">{formatCurrency(balanceData.imobilizado)}</p>
@@ -1438,19 +1443,19 @@ export default function ManualEntryPage() {
                       <div>
                         <h3 className="text-lg font-medium text-foreground mb-4">Passivo e Patrimônio Líquido</h3>
                         <div className="grid gap-4 md:grid-cols-2">
-                          {balanceData.contasPagar !== undefined && balanceData.contasPagar > 0 && (
+                          {isValidValue(balanceData.contasPagar) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Contas a Pagar</h4>
                               <p className="text-xl font-semibold text-red-600">{formatCurrency(balanceData.contasPagar)}</p>
                             </div>
                           )}
-                          {balanceData.emprestimosFinanciamentos !== undefined && balanceData.emprestimosFinanciamentos > 0 && (
+                          {isValidValue(balanceData.emprestimosFinanciamentos) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Empréstimos e Financiamentos</h4>
                               <p className="text-xl font-semibold text-red-600">{formatCurrency(balanceData.emprestimosFinanciamentos)}</p>
                             </div>
                           )}
-                          {balanceData.capitalSocial !== undefined && balanceData.capitalSocial > 0 && (
+                          {isValidValue(balanceData.capitalSocial) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Capital Social</h4>
                               <p className="text-xl font-semibold text-green-600">{formatCurrency(balanceData.capitalSocial)}</p>
@@ -1464,7 +1469,7 @@ export default function ManualEntryPage() {
               )}
 
               {/* Dados Financeiros - Fluxo de Caixa */}
-              {reportType === "cash_flow" && cashFlowData && Object.values(cashFlowData).some(value => (value || 0) !== 0) && (
+              {reportType === "cash_flow" && cashFlowData && Object.values(cashFlowData).some(isValidValue) && (
                 <Card>
                   <CardHeader>
                     <CardTitle>Dados do Fluxo de Caixa</CardTitle>
@@ -1475,19 +1480,19 @@ export default function ManualEntryPage() {
                       <div>
                         <h3 className="text-lg font-medium text-foreground mb-4">Atividades Operacionais</h3>
                         <div className="grid gap-4 md:grid-cols-2">
-                          {cashFlowData.recebimentoClientes !== undefined && cashFlowData.recebimentoClientes > 0 && (
+                          {isValidValue(cashFlowData.recebimentoClientes) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Recebimento de Clientes</h4>
                               <p className="text-xl font-semibold text-green-600">{formatCurrency(cashFlowData.recebimentoClientes)}</p>
                             </div>
                           )}
-                          {cashFlowData.pagamentoFornecedores !== undefined && cashFlowData.pagamentoFornecedores > 0 && (
+                          {isValidValue(cashFlowData.pagamentoFornecedores) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Pagamento a Fornecedores</h4>
                               <p className="text-xl font-semibold text-red-600">{formatCurrency(cashFlowData.pagamentoFornecedores)}</p>
                             </div>
                           )}
-                          {cashFlowData.pagamentoSalarios !== undefined && cashFlowData.pagamentoSalarios > 0 && (
+                          {isValidValue(cashFlowData.pagamentoSalarios) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Pagamento de Salários</h4>
                               <p className="text-xl font-semibold text-red-600">{formatCurrency(cashFlowData.pagamentoSalarios)}</p>
@@ -1500,13 +1505,13 @@ export default function ManualEntryPage() {
                       <div>
                         <h3 className="text-lg font-medium text-foreground mb-4">Investimento e Financiamento</h3>
                         <div className="grid gap-4 md:grid-cols-2">
-                          {cashFlowData.aquisicaoAtivos !== undefined && cashFlowData.aquisicaoAtivos > 0 && (
+                          {isValidValue(cashFlowData.aquisicaoAtivos) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Aquisição de Ativos</h4>
                               <p className="text-xl font-semibold text-red-600">{formatCurrency(cashFlowData.aquisicaoAtivos)}</p>
                             </div>
                           )}
-                          {cashFlowData.captacaoEmprestimos !== undefined && cashFlowData.captacaoEmprestimos > 0 && (
+                          {isValidValue(cashFlowData.captacaoEmprestimos) && (
                             <div>
                               <h4 className="font-medium text-foreground mb-1">Captação de Empréstimos</h4>
                               <p className="text-xl font-semibold text-green-600">{formatCurrency(cashFlowData.captacaoEmprestimos)}</p>
