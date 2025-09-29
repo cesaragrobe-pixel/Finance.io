@@ -11,17 +11,30 @@ import { FileText, Calculator, TrendingUp, DollarSign, ChevronLeft, ChevronRight
 import { PageTransition, FadeIn, StaggerContainer, StaggerItem } from "@/components/PageTransition";
 import { useToast } from "@/hooks/use-toast";
 
-// Funções utilitárias para formatação de moeda (compatível com schema numbers)
-const formatCurrency = (value: number | undefined): string => {
-  if (!value && value !== 0) return "";
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 2,
-  }).format(value);
+// Funções utilitárias para formatação de moeda (preservando precisão total com strings)
+const formatCurrency = (value: string | undefined): string => {
+  if (!value || value === "0") return "";
+  return formatCurrencyFromString(value);
 };
 
-const parseCurrency = (value: string): number | undefined => {
+// Função para formatar string numérica como moeda brasileira
+const formatCurrencyFromString = (numericStr: string): string => {
+  if (!numericStr || numericStr === "0") return "";
+  
+  const parts = numericStr.split(".");
+  const integerPart = parts[0];
+  const decimalPart = parts[1] || "00";
+  
+  // Formatar parte inteira com separadores de milhares
+  const formattedInteger = addThousandsSeparator(integerPart);
+  
+  // Garantir 2 casas decimais
+  const formattedDecimal = (decimalPart + "00").substring(0, 2);
+  
+  return `R$ ${formattedInteger},${formattedDecimal}`;
+};
+
+const parseCurrency = (value: string): string | undefined => {
   if (!value || value.trim() === "") return undefined;
   
   let cleaned = value.replace(/[R$\s]/g, "");
@@ -40,8 +53,10 @@ const parseCurrency = (value: string): number | undefined => {
     cleaned = cleaned.replace(/\./g, "");
   }
   
-  const parsed = parseFloat(cleaned);
-  return isNaN(parsed) ? undefined : parsed;
+  // Validar se é um número válido usando regex (sem conversão para Number)
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return undefined;
+  
+  return cleaned;
 };
 
 const formatCurrencyInput = (value: string): string => {
@@ -285,15 +300,20 @@ export default function ManualEntryPage() {
       // Step 3: Validar dados financeiros (pelo menos um campo preenchido)
       const reportType = form.getValues("reportType");
       
+      // Função auxiliar para verificar se string é um valor válido (não vazio ou "0")
+      const isValidValue = (value: any): boolean => {
+        return value && value !== "0" && value.toString().trim() !== "";
+      };
+      
       if (reportType === "dre") {
         const dreData = form.getValues("dreData");
-        isValid = Object.values(dreData || {}).some(value => (value || 0) > 0);
+        isValid = Object.values(dreData || {}).some(isValidValue);
       } else if (reportType === "balance_sheet") {
         const balanceData = form.getValues("balanceData");
-        isValid = Object.values(balanceData || {}).some(value => (value || 0) > 0);
+        isValid = Object.values(balanceData || {}).some(isValidValue);
       } else if (reportType === "cash_flow") {
         const cashFlowData = form.getValues("cashFlowData");
-        isValid = Object.values(cashFlowData || {}).some(value => (value || 0) !== 0);
+        isValid = Object.values(cashFlowData || {}).some(isValidValue);
       }
       
       if (!isValid) {

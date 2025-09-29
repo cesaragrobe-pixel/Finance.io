@@ -136,25 +136,25 @@ export const dreAccounts = pgTable("dre_accounts", {
   periodId: varchar("period_id").notNull().references(() => financialPeriods.id, { onDelete: "cascade" }),
   documentId: varchar("document_id").references(() => financialDocuments.id, { onDelete: "set null" }),
   
-  // Receitas
-  receitaBruta: decimal("receita_bruta", { precision: 15, scale: 2 }).notNull().default("0"),
-  impostosSobreVendas: decimal("impostos_sobre_vendas", { precision: 15, scale: 2 }).notNull().default("0"),
-  receitaLiquida: decimal("receita_liquida", { precision: 15, scale: 2 }).notNull().default("0"),
+  // Receitas (usando text para preservar precisão total)
+  receitaBruta: text("receita_bruta").notNull().default("0"),
+  impostosSobreVendas: text("impostos_sobre_vendas").notNull().default("0"),
+  receitaLiquida: text("receita_liquida").notNull().default("0"),
   
   // Custos
-  custoProdutosVendidos: decimal("custo_produtos_vendidos", { precision: 15, scale: 2 }).notNull().default("0"),
-  lucroBruto: decimal("lucro_bruto", { precision: 15, scale: 2 }).notNull().default("0"),
+  custoProdutosVendidos: text("custo_produtos_vendidos").notNull().default("0"),
+  lucroBruto: text("lucro_bruto").notNull().default("0"),
   
   // Despesas Operacionais
-  despesasVendas: decimal("despesas_vendas", { precision: 15, scale: 2 }).notNull().default("0"),
-  despesasAdministrativas: decimal("despesas_administrativas", { precision: 15, scale: 2 }).notNull().default("0"),
-  despesasFinanceiras: decimal("despesas_financeiras", { precision: 15, scale: 2 }).notNull().default("0"),
-  receitasFinanceiras: decimal("receitas_financeiras", { precision: 15, scale: 2 }).notNull().default("0"),
+  despesasVendas: text("despesas_vendas").notNull().default("0"),
+  despesasAdministrativas: text("despesas_administrativas").notNull().default("0"),
+  despesasFinanceiras: text("despesas_financeiras").notNull().default("0"),
+  receitasFinanceiras: text("receitas_financeiras").notNull().default("0"),
   
   // Resultados
-  resultadoOperacional: decimal("resultado_operacional", { precision: 15, scale: 2 }).notNull().default("0"),
-  impostoRenda: decimal("imposto_renda", { precision: 15, scale: 2 }).notNull().default("0"),
-  lucroLiquido: decimal("lucro_liquido", { precision: 15, scale: 2 }).notNull().default("0"),
+  resultadoOperacional: text("resultado_operacional").notNull().default("0"),
+  impostoRenda: text("imposto_renda").notNull().default("0"),
+  lucroLiquido: text("lucro_liquido").notNull().default("0"),
   
   // Campos de auditoria
   isManualEntry: boolean("is_manual_entry").notNull().default(false),
@@ -170,31 +170,31 @@ export const balanceSheetAccounts = pgTable("balance_sheet_accounts", {
   periodId: varchar("period_id").notNull().references(() => financialPeriods.id, { onDelete: "cascade" }),
   documentId: varchar("document_id").references(() => financialDocuments.id, { onDelete: "set null" }),
   
-  // ATIVO CIRCULANTE
-  caixaEquivalentes: decimal("caixa_equivalentes", { precision: 15, scale: 2 }).notNull().default("0"),
-  contasReceber: decimal("contas_receber", { precision: 15, scale: 2 }).notNull().default("0"),
-  estoques: decimal("estoques", { precision: 15, scale: 2 }).notNull().default("0"),
-  outrosAtivosCirculantes: decimal("outros_ativos_circulantes", { precision: 15, scale: 2 }).notNull().default("0"),
+  // ATIVO CIRCULANTE (usando text para preservar precisão total)
+  caixaEquivalentes: text("caixa_equivalentes").notNull().default("0"),
+  contasReceber: text("contas_receber").notNull().default("0"),
+  estoques: text("estoques").notNull().default("0"),
+  outrosAtivosCirculantes: text("outros_ativos_circulantes").notNull().default("0"),
   
   // ATIVO NÃO CIRCULANTE
-  imobilizado: decimal("imobilizado", { precision: 15, scale: 2 }).notNull().default("0"),
-  intangivel: decimal("intangivel", { precision: 15, scale: 2 }).notNull().default("0"),
-  outrosAtivosNaoCirculantes: decimal("outros_ativos_nao_circulantes", { precision: 15, scale: 2 }).notNull().default("0"),
+  imobilizado: text("imobilizado").notNull().default("0"),
+  intangivel: text("intangivel").notNull().default("0"),
+  outrosAtivosNaoCirculantes: text("outros_ativos_nao_circulantes").notNull().default("0"),
   
   // PASSIVO CIRCULANTE
-  contasPagar: decimal("contas_pagar", { precision: 15, scale: 2 }).notNull().default("0"),
-  emprestimosFinanciamentos: decimal("emprestimos_financiamentos", { precision: 15, scale: 2 }).notNull().default("0"),
-  obrigacoesTrabalhistas: decimal("obrigacoes_trabalhistas", { precision: 15, scale: 2 }).notNull().default("0"),
-  obrigacoesTributarias: decimal("obrigacoes_tributarias", { precision: 15, scale: 2 }).notNull().default("0"),
+  contasPagar: text("contas_pagar").notNull().default("0"),
+  emprestimosFinanciamentos: text("emprestimos_financiamentos").notNull().default("0"),
+  obrigacoesTrabalhistas: text("obrigacoes_trabalhistas").notNull().default("0"),
+  obrigacoesTributarias: text("obrigacoes_tributarias").notNull().default("0"),
   
   // PASSIVO NÃO CIRCULANTE
-  emprestimosLongoPrazo: decimal("emprestimos_longo_prazo", { precision: 15, scale: 2 }).notNull().default("0"),
-  outrosPassivosNaoCirculantes: decimal("outros_passivos_nao_circulantes", { precision: 15, scale: 2 }).notNull().default("0"),
+  emprestimosLongoPrazo: text("emprestimos_longo_prazo").notNull().default("0"),
+  outrosPassivosNaoCirculantes: text("outros_passivos_nao_circulantes").notNull().default("0"),
   
   // PATRIMÔNIO LÍQUIDO
-  capitalSocial: decimal("capital_social", { precision: 15, scale: 2 }).notNull().default("0"),
-  reservas: decimal("reservas", { precision: 15, scale: 2 }).notNull().default("0"),
-  lucrosAcumulados: decimal("lucros_acumulados", { precision: 15, scale: 2 }).notNull().default("0"),
+  capitalSocial: text("capital_social").notNull().default("0"),
+  reservas: text("reservas").notNull().default("0"),
+  lucrosAcumulados: text("lucros_acumulados").notNull().default("0"),
   
   // Campos de auditoria
   isManualEntry: boolean("is_manual_entry").notNull().default(false),
@@ -210,29 +210,29 @@ export const cashFlowAccounts = pgTable("cash_flow_accounts", {
   periodId: varchar("period_id").notNull().references(() => financialPeriods.id, { onDelete: "cascade" }),
   documentId: varchar("document_id").references(() => financialDocuments.id, { onDelete: "set null" }),
   
-  // ATIVIDADES OPERACIONAIS
-  recebimentoClientes: decimal("recebimento_clientes", { precision: 15, scale: 2 }).notNull().default("0"),
-  pagamentoFornecedores: decimal("pagamento_fornecedores", { precision: 15, scale: 2 }).notNull().default("0"),
-  pagamentoSalarios: decimal("pagamento_salarios", { precision: 15, scale: 2 }).notNull().default("0"),
-  pagamentoImpostos: decimal("pagamento_impostos", { precision: 15, scale: 2 }).notNull().default("0"),
-  outrasReceitasOperacionais: decimal("outras_receitas_operacionais", { precision: 15, scale: 2 }).notNull().default("0"),
-  outrasDespesasOperacionais: decimal("outras_despesas_operacionais", { precision: 15, scale: 2 }).notNull().default("0"),
+  // ATIVIDADES OPERACIONAIS (usando text para preservar precisão total)
+  recebimentoClientes: text("recebimento_clientes").notNull().default("0"),
+  pagamentoFornecedores: text("pagamento_fornecedores").notNull().default("0"),
+  pagamentoSalarios: text("pagamento_salarios").notNull().default("0"),
+  pagamentoImpostos: text("pagamento_impostos").notNull().default("0"),
+  outrasReceitasOperacionais: text("outras_receitas_operacionais").notNull().default("0"),
+  outrasDespesasOperacionais: text("outras_despesas_operacionais").notNull().default("0"),
   
   // ATIVIDADES DE INVESTIMENTO
-  aquisicaoAtivos: decimal("aquisicao_ativos", { precision: 15, scale: 2 }).notNull().default("0"),
-  vendaAtivos: decimal("venda_ativos", { precision: 15, scale: 2 }).notNull().default("0"),
-  investimentosFinanceiros: decimal("investimentos_financeiros", { precision: 15, scale: 2 }).notNull().default("0"),
+  aquisicaoAtivos: text("aquisicao_ativos").notNull().default("0"),
+  vendaAtivos: text("venda_ativos").notNull().default("0"),
+  investimentosFinanceiros: text("investimentos_financeiros").notNull().default("0"),
   
   // ATIVIDADES DE FINANCIAMENTO
-  captacaoEmprestimos: decimal("captacao_emprestimos", { precision: 15, scale: 2 }).notNull().default("0"),
-  pagamentoEmprestimos: decimal("pagamento_emprestimos", { precision: 15, scale: 2 }).notNull().default("0"),
-  aporteCapital: decimal("aporte_capital", { precision: 15, scale: 2 }).notNull().default("0"),
-  distribuicaoLucros: decimal("distribuicao_lucros", { precision: 15, scale: 2 }).notNull().default("0"),
+  captacaoEmprestimos: text("captacao_emprestimos").notNull().default("0"),
+  pagamentoEmprestimos: text("pagamento_emprestimos").notNull().default("0"),
+  aporteCapital: text("aporte_capital").notNull().default("0"),
+  distribuicaoLucros: text("distribuicao_lucros").notNull().default("0"),
   
   // SALDOS
-  saldoInicialCaixa: decimal("saldo_inicial_caixa", { precision: 15, scale: 2 }).notNull().default("0"),
-  saldoFinalCaixa: decimal("saldo_final_caixa", { precision: 15, scale: 2 }).notNull().default("0"),
-  variacaoLiquida: decimal("variacao_liquida", { precision: 15, scale: 2 }).notNull().default("0"),
+  saldoInicialCaixa: text("saldo_inicial_caixa").notNull().default("0"),
+  saldoFinalCaixa: text("saldo_final_caixa").notNull().default("0"),
+  variacaoLiquida: text("variacao_liquida").notNull().default("0"),
   
   // Tipo de fluxo: DIRECT (direto), INDIRECT (indireto), PROJECTED (projetado)
   flowType: text("flow_type").notNull().default("DIRECT"),
@@ -264,21 +264,21 @@ export const costCenterExpenses = pgTable("cost_center_expenses", {
   periodId: varchar("period_id").notNull().references(() => financialPeriods.id, { onDelete: "cascade" }),
   documentId: varchar("document_id").references(() => financialDocuments.id, { onDelete: "set null" }),
   
-  // Categorias de Custos
-  custosDirectos: decimal("custos_diretos", { precision: 15, scale: 2 }).notNull().default("0"),
-  custosIndiretos: decimal("custos_indiretos", { precision: 15, scale: 2 }).notNull().default("0"),
-  despesasAdministrativas: decimal("despesas_administrativas", { precision: 15, scale: 2 }).notNull().default("0"),
-  despesasComerciais: decimal("despesas_comerciais", { precision: 15, scale: 2 }).notNull().default("0"),
-  despesasFinanceiras: decimal("despesas_financeiras", { precision: 15, scale: 2 }).notNull().default("0"),
+  // Categorias de Custos (usando text para preservar precisão total)
+  custosDirectos: text("custos_diretos").notNull().default("0"),
+  custosIndiretos: text("custos_indiretos").notNull().default("0"),
+  despesasAdministrativas: text("despesas_administrativas").notNull().default("0"),
+  despesasComerciais: text("despesas_comerciais").notNull().default("0"),
+  despesasFinanceiras: text("despesas_financeiras").notNull().default("0"),
   
   // Detalhamento
-  salarios: decimal("salarios", { precision: 15, scale: 2 }).notNull().default("0"),
-  beneficios: decimal("beneficios", { precision: 15, scale: 2 }).notNull().default("0"),
-  aluguel: decimal("aluguel", { precision: 15, scale: 2 }).notNull().default("0"),
-  utilidades: decimal("utilidades", { precision: 15, scale: 2 }).notNull().default("0"),
-  marketing: decimal("marketing", { precision: 15, scale: 2 }).notNull().default("0"),
-  tecnologia: decimal("tecnologia", { precision: 15, scale: 2 }).notNull().default("0"),
-  outros: decimal("outros", { precision: 15, scale: 2 }).notNull().default("0"),
+  salarios: text("salarios").notNull().default("0"),
+  beneficios: text("beneficios").notNull().default("0"),
+  aluguel: text("aluguel").notNull().default("0"),
+  utilidades: text("utilidades").notNull().default("0"),
+  marketing: text("marketing").notNull().default("0"),
+  tecnologia: text("tecnologia").notNull().default("0"),
+  outros: text("outros").notNull().default("0"),
   
   // Campos de auditoria
   isManualEntry: boolean("is_manual_entry").notNull().default(false),
