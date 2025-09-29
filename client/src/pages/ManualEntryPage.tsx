@@ -11,7 +11,7 @@ import { FileText, Calculator, TrendingUp, DollarSign, ChevronLeft, ChevronRight
 import { PageTransition, FadeIn, StaggerContainer, StaggerItem } from "@/components/PageTransition";
 import { useToast } from "@/hooks/use-toast";
 
-// Funções utilitárias para formatação de moeda
+// Funções utilitárias para formatação de moeda (compatível com schema numbers)
 const formatCurrency = (value: number | undefined): string => {
   if (!value && value !== 0) return "";
   return new Intl.NumberFormat("pt-BR", {
@@ -23,20 +23,83 @@ const formatCurrency = (value: number | undefined): string => {
 
 const parseCurrency = (value: string): number | undefined => {
   if (!value || value.trim() === "") return undefined;
-  // Remove R$, espaços, pontos e substitui vírgula por ponto
-  const cleaned = value
-    .replace(/[R$\s]/g, "")
-    .replace(/\./g, "")
-    .replace(/,/g, ".");
+  
+  let cleaned = value.replace(/[R$\s]/g, "");
+  
+  // Se tem vírgula, assumir que é decimal
+  if (cleaned.includes(",")) {
+    const parts = cleaned.split(",");
+    if (parts.length === 2) {
+      // Remove pontos da parte inteira (separadores de milhares)
+      const integerPart = parts[0].replace(/\./g, "");
+      const decimalPart = parts[1];
+      cleaned = `${integerPart}.${decimalPart}`;
+    }
+  } else {
+    // Se não tem vírgula, tratar pontos como separadores de milhares
+    cleaned = cleaned.replace(/\./g, "");
+  }
+  
   const parsed = parseFloat(cleaned);
   return isNaN(parsed) ? undefined : parsed;
 };
 
 const formatCurrencyInput = (value: string): string => {
   if (!value || value.trim() === "") return "";
-  const numericValue = parseCurrency(value);
-  if (numericValue === undefined) return "";
-  return formatCurrency(numericValue);
+  
+  // Extrair apenas dígitos e vírgula
+  let digitsOnly = value.replace(/[^0-9,]/g, "");
+  
+  // Se está vazio após limpeza, retornar vazio
+  if (!digitsOnly) return "";
+  
+  // Se tem vírgula, separar parte inteira e decimal
+  let integerPart = "";
+  let decimalPart = "";
+  
+  if (digitsOnly.includes(",")) {
+    const parts = digitsOnly.split(",");
+    integerPart = parts[0];
+    decimalPart = parts[1] ? parts[1].substring(0, 2) : ""; // Máximo 2 casas decimais
+  } else {
+    integerPart = digitsOnly;
+  }
+  
+  // Se não tem dígitos, retornar vazio
+  if (!integerPart && !decimalPart) return "";
+  
+  // Formatar parte inteira com separadores de milhares (SEM conversão para Number)
+  const formattedInteger = addThousandsSeparator(integerPart || "0");
+  
+  // Construir valor final
+  let result = `R$ ${formattedInteger}`;
+  if (decimalPart || digitsOnly.includes(",")) {
+    result += `,${decimalPart.padEnd(2, "0")}`;
+  } else {
+    result += ",00";
+  }
+  
+  return result;
+};
+
+// Função auxiliar para adicionar separadores de milhares sem converter para Number
+const addThousandsSeparator = (numStr: string): string => {
+  if (!numStr || numStr === "0") return "0";
+  
+  // Remove zeros à esquerda, mas mantém pelo menos um dígito
+  const cleaned = numStr.replace(/^0+/, "") || "0";
+  
+  // Adicionar pontos como separadores de milhares de trás para frente
+  let result = "";
+  for (let i = cleaned.length - 1; i >= 0; i--) {
+    const position = cleaned.length - 1 - i;
+    if (position > 0 && position % 3 === 0) {
+      result = "." + result;
+    }
+    result = cleaned[i] + result;
+  }
+  
+  return result;
 };
 
 // Schema para o wizard de entrada manual
