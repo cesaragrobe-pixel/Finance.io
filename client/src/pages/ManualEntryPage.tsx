@@ -129,8 +129,10 @@ export default function ManualEntryPage() {
   
   // Mutation: create branch
   const createBranchMutation = useMutation({
-    mutationFn: (data: { name: string }) => 
-      apiRequest("/api/branches", { method: "POST", body: data }),
+    mutationFn: async (data: { name: string }) => {
+      const response = await apiRequest("POST", "/api/branches", data);
+      return await response.json();
+    },
     onSuccess: (newBranch: Branch) => {
       queryClient.invalidateQueries({ queryKey: ["/api/branches"] });
       setSelectedBranch(newBranch);
@@ -151,8 +153,10 @@ export default function ManualEntryPage() {
   
   // Mutation: create period
   const createPeriodMutation = useMutation({
-    mutationFn: (data: { branchId: string; month: number; year: number; currency: string }) => 
-      apiRequest("/api/manual-periods", { method: "POST", body: data }),
+    mutationFn: async (data: { branchId: string; month: number; year: number; currency: string }) => {
+      const response = await apiRequest("POST", "/api/manual-periods", data);
+      return await response.json();
+    },
     onSuccess: (newPeriod: ManualEntryPeriod) => {
       queryClient.invalidateQueries({ queryKey: ["/api/manual-periods", selectedBranch?.id] });
       setSelectedPeriod(newPeriod);
@@ -172,8 +176,10 @@ export default function ManualEntryPage() {
   
   // Mutation: create or get form
   const createFormMutation = useMutation({
-    mutationFn: (periodId: string) => 
-      apiRequest("/api/manual-forms", { method: "POST", body: { periodId, status: "DRAFT" } }),
+    mutationFn: async (periodId: string) => {
+      const response = await apiRequest("POST", "/api/manual-forms", { periodId, status: "DRAFT" });
+      return await response.json();
+    },
     onSuccess: (newForm: ManualForm) => {
       setCurrentForm(newForm);
       setStep("edit");
@@ -194,8 +200,9 @@ export default function ManualEntryPage() {
   // Auto-fetch form when period is selected
   useEffect(() => {
     if (selectedPeriod) {
-      apiRequest(`/api/manual-forms/period/${selectedPeriod.id}`)
-        .then((form: ManualForm) => {
+      apiRequest("GET", `/api/manual-forms/period/${selectedPeriod.id}`)
+        .then(async (response) => {
+          const form: ManualForm = await response.json();
           setCurrentForm(form);
         })
         .catch(() => {
@@ -541,8 +548,10 @@ function TabContent({
   
   // Mutation: create field
   const createFieldMutation = useMutation({
-    mutationFn: (data: any) => 
-      apiRequest("/api/manual-fields", { method: "POST", body: data }),
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/manual-fields", data);
+      return await response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ 
         queryKey: ["/api/manual-fields/form", formId, "tab", tabName] 
@@ -659,8 +668,10 @@ function FieldRenderer({
   
   // Mutation: delete field
   const deleteFieldMutation = useMutation({
-    mutationFn: (fieldId: string) =>
-      apiRequest(`/api/manual-fields/${fieldId}`, { method: "DELETE" }),
+    mutationFn: async (fieldId: string) => {
+      const response = await apiRequest("DELETE", `/api/manual-fields/${fieldId}`);
+      return await response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["/api/manual-fields/form", formId, "tab", tabName]
