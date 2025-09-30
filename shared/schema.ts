@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, boolean, decimal, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, decimal, integer, AnyPgColumn } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -421,7 +421,7 @@ export const manualForms = pgTable("manual_forms", {
 });
 
 // Tabela de Campos (dinâmicos e hierárquicos)
-// Nota: Para self-reference, declaramos parentFieldId sem .references() primeiro
+// Nota: Self-reference usando AnyPgColumn para manter type safety
 export const manualFields = pgTable("manual_fields", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   formId: varchar("form_id").notNull().references(() => manualForms.id, { onDelete: "cascade" }),
@@ -429,7 +429,7 @@ export const manualFields = pgTable("manual_fields", {
   fieldKey: text("field_key").notNull(), // Identificador único do campo (ex: "field_0", "field_1_1")
   label: text("label").notNull(), // Nome/label exibido (renomeável pelo usuário)
   fieldType: text("field_type").notNull(), // MONEY, COMPOSITE, PERCENTAGE, CALCULATED, TEXT, TABLE
-  parentFieldId: varchar("parent_field_id"), // Para hierarquia (subcampos) - FK configurada no banco via migration
+  parentFieldId: varchar("parent_field_id").references((): AnyPgColumn => manualFields.id, { onDelete: "cascade" }), // Para hierarquia (subcampos)
   displayOrder: integer("display_order").notNull().default(0), // Ordem de exibição
   isUserCreated: boolean("is_user_created").notNull().default(false), // Campo criado pelo usuário?
   isActive: boolean("is_active").notNull().default(true),
