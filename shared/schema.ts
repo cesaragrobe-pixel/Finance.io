@@ -350,7 +350,221 @@ export const insertCostCenterExpenseSchema = createInsertSchema(costCenterExpens
   updatedAt: true,
 });
 
-// ==== TIPOS TYPESCRIPT ====
+// ==== NOVO SISTEMA DE ENTRADA MANUAL: ABAS DINÂMICAS ====
+
+// Enums para moedas
+export const CURRENCIES = ["BRL", "USD", "EUR", "GBP", "JPY", "CNY"] as const;
+export const currencySchema = z.enum(CURRENCIES);
+export type Currency = z.infer<typeof currencySchema>;
+
+// Enums para nomes das 8 abas
+export const TAB_NAMES = [
+  "CAIXA_BANCOS",
+  "CONTAS_RECEBER",
+  "CONTAS_PAGAR",
+  "ESTOQUES",
+  "IMOBILIZADO",
+  "DESPESAS",
+  "VENDAS",
+  "CUSTOS_VARIAVEIS"
+] as const;
+export const tabNameSchema = z.enum(TAB_NAMES);
+export type TabName = z.infer<typeof tabNameSchema>;
+
+// Enums para tipos de campos
+export const FIELD_TYPES = [
+  "MONEY",           // Campo monetário simples
+  "COMPOSITE",       // Campo composto (ex: banco + conta + saldo)
+  "PERCENTAGE",      // Percentual decimal
+  "CALCULATED",      // Campo calculado automaticamente (soma)
+  "TEXT",            // Campo de texto livre
+  "TABLE"            // Tabela (ex: 15 maiores despesas)
+] as const;
+export const fieldTypeSchema = z.enum(FIELD_TYPES);
+export type FieldType = z.infer<typeof fieldTypeSchema>;
+
+// Enums para status do formulário
+export const FORM_STATUS = ["DRAFT", "SUBMITTED", "APPROVED", "REJECTED"] as const;
+export const formStatusSchema = z.enum(FORM_STATUS);
+export type FormStatus = z.infer<typeof formStatusSchema>;
+
+// Tabela de Filiais (Branches)
+export const branches = pgTable("branches", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+  name: text("name").notNull(), // Nome definido pelo usuário: "Matriz", "Filial Centro", etc.
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela de Períodos Financeiros (simplificada para mês/ano livre)
+export const manualEntryPeriods = pgTable("manual_entry_periods", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  branchId: varchar("branch_id").notNull().references(() => branches.id, { onDelete: "cascade" }),
+  month: integer("month").notNull(), // 1-12
+  year: integer("year").notNull(), // Ex: 2024, 2025
+  currency: text("currency").notNull().default("BRL"), // Moeda selecionada
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela de Formulários de Entrada Manual
+export const manualForms = pgTable("manual_forms", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  periodId: varchar("period_id").notNull().references(() => manualEntryPeriods.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("DRAFT"), // DRAFT, SUBMITTED, APPROVED, REJECTED
+  submittedAt: timestamp("submitted_at"),
+  submittedBy: varchar("submitted_by").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela de Campos (dinâmicos e hierárquicos)
+export const manualFields: any = pgTable("manual_fields", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  formId: varchar("form_id").notNull().references(() => manualForms.id, { onDelete: "cascade" }),
+  tabName: text("tab_name").notNull(), // CAIXA_BANCOS, CONTAS_RECEBER, etc.
+  fieldKey: text("field_key").notNull(), // Identificador único do campo (ex: "field_0", "field_1_1")
+  label: text("label").notNull(), // Nome/label exibido (renomeável pelo usuário)
+  fieldType: text("field_type").notNull(), // MONEY, COMPOSITE, PERCENTAGE, CALCULATED, TEXT, TABLE
+  parentFieldId: varchar("parent_field_id").references((): any => manualFields.id, { onDelete: "cascade" }), // Para hierarquia (subcampos)
+  displayOrder: integer("display_order").notNull().default(0), // Ordem de exibição
+  isUserCreated: boolean("is_user_created").notNull().default(false), // Campo criado pelo usuário?
+  isActive: boolean("is_active").notNull().default(true),
+  metadata: text("metadata"), // JSON com configurações adicionais do campo
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela de Valores dos Campos
+export const manualFieldValues = pgTable("manual_field_values", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fieldId: varchar("field_id").notNull().references(() => manualFields.id, { onDelete: "cascade" }),
+  value: text("value").notNull(), // String para preservar precisão de números grandes
+  valueType: text("value_type").notNull().default("MONEY"), // MONEY, PERCENTAGE, TEXT
+  componentKey: text("component_key"), // Para campos compostos: "bank_name", "account_number", "balance"
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela de Arquivos Anexados aos Campos
+export const manualFieldFiles = pgTable("manual_field_files", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fieldId: varchar("field_id").notNull().references(() => manualFields.id, { onDelete: "cascade" }),
+  fileName: text("file_name").notNull(),
+  fileUrl: text("file_url").notNull(), // URL do object storage
+  fileSize: integer("file_size").notNull(), // Bytes
+  uploadedBy: varchar("uploaded_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Tabela para Linhas de Tabelas (ex: 15 maiores despesas)
+export const manualTableRows = pgTable("manual_table_rows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fieldId: varchar("field_id").notNull().references(() => manualFields.id, { onDelete: "cascade" }),
+  rowIndex: integer("row_index").notNull(), // Ordem da linha
+  columns: text("columns").notNull(), // JSON com colunas: {name: "Despesa X", value: "10000.50"}
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// ==== SCHEMAS DE VALIDAÇÃO PARA NOVO SISTEMA ====
+
+// Schema para Filiais
+export const insertBranchSchema = createInsertSchema(branches).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  name: z.string().min(1, "Nome da filial é obrigatório"),
+});
+
+// Schema para Períodos de Entrada Manual
+export const insertManualEntryPeriodSchema = createInsertSchema(manualEntryPeriods).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  month: z.number().int().min(1).max(12),
+  year: z.number().int().min(2000).max(2100),
+  currency: currencySchema,
+});
+
+// Schema para Formulários
+export const insertManualFormSchema = createInsertSchema(manualForms).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  submittedAt: true,
+}).extend({
+  status: formStatusSchema,
+});
+
+// Schema para Campos
+export const insertManualFieldSchema = createInsertSchema(manualFields).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  tabName: tabNameSchema,
+  fieldType: fieldTypeSchema,
+  label: z.string().min(1, "Label do campo é obrigatório"),
+});
+
+// Schema para Valores de Campos
+export const insertManualFieldValueSchema = createInsertSchema(manualFieldValues).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  value: z.string(), // String para preservar precisão
+});
+
+// Schema para Arquivos
+export const insertManualFieldFileSchema = createInsertSchema(manualFieldFiles).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Schema para Linhas de Tabela
+export const insertManualTableRowSchema = createInsertSchema(manualTableRows).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// ==== TIPOS TYPESCRIPT PARA NOVO SISTEMA ====
+
+// Tipos para Filiais
+export type InsertBranch = z.infer<typeof insertBranchSchema>;
+export type Branch = typeof branches.$inferSelect;
+
+// Tipos para Períodos
+export type InsertManualEntryPeriod = z.infer<typeof insertManualEntryPeriodSchema>;
+export type ManualEntryPeriod = typeof manualEntryPeriods.$inferSelect;
+
+// Tipos para Formulários
+export type InsertManualForm = z.infer<typeof insertManualFormSchema>;
+export type ManualForm = typeof manualForms.$inferSelect;
+
+// Tipos para Campos
+export type InsertManualField = z.infer<typeof insertManualFieldSchema>;
+export type ManualField = typeof manualFields.$inferSelect;
+
+// Tipos para Valores
+export type InsertManualFieldValue = z.infer<typeof insertManualFieldValueSchema>;
+export type ManualFieldValue = typeof manualFieldValues.$inferSelect;
+
+// Tipos para Arquivos
+export type InsertManualFieldFile = z.infer<typeof insertManualFieldFileSchema>;
+export type ManualFieldFile = typeof manualFieldFiles.$inferSelect;
+
+// Tipos para Linhas de Tabela
+export type InsertManualTableRow = z.infer<typeof insertManualTableRowSchema>;
+export type ManualTableRow = typeof manualTableRows.$inferSelect;
+
+// ==== TIPOS TYPESCRIPT (SISTEMA ANTIGO - MANTER POR COMPATIBILIDADE) ====
 
 // Tipos para períodos
 export type InsertFinancialPeriod = z.infer<typeof insertFinancialPeriodSchema>;
