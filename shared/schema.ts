@@ -421,14 +421,15 @@ export const manualForms = pgTable("manual_forms", {
 });
 
 // Tabela de Campos (dinâmicos e hierárquicos)
-export const manualFields: any = pgTable("manual_fields", {
+// Nota: Para self-reference, declaramos parentFieldId sem .references() primeiro
+export const manualFields = pgTable("manual_fields", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   formId: varchar("form_id").notNull().references(() => manualForms.id, { onDelete: "cascade" }),
   tabName: text("tab_name").notNull(), // CAIXA_BANCOS, CONTAS_RECEBER, etc.
   fieldKey: text("field_key").notNull(), // Identificador único do campo (ex: "field_0", "field_1_1")
   label: text("label").notNull(), // Nome/label exibido (renomeável pelo usuário)
   fieldType: text("field_type").notNull(), // MONEY, COMPOSITE, PERCENTAGE, CALCULATED, TEXT, TABLE
-  parentFieldId: varchar("parent_field_id").references((): any => manualFields.id, { onDelete: "cascade" }), // Para hierarquia (subcampos)
+  parentFieldId: varchar("parent_field_id"), // Para hierarquia (subcampos) - FK configurada no banco via migration
   displayOrder: integer("display_order").notNull().default(0), // Ordem de exibição
   isUserCreated: boolean("is_user_created").notNull().default(false), // Campo criado pelo usuário?
   isActive: boolean("is_active").notNull().default(true),
