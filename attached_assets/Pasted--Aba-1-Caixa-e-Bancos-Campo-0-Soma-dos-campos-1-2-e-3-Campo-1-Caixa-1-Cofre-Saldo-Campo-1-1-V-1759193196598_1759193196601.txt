@@ -1,0 +1,92 @@
+
+Aba 1: Caixa e Bancos
+Campo 0: Soma dos campos 1, 2 e 3
+Campo 1: Caixa 1, Cofre, Saldo
+Campo 1.1: Vales
+Campo 1.2: Cheques pré datados.
+Campo 2: Caixa 2, Nome, Saldo
+Campo 3: Caixa 3, Nome, Saldo
+Campo 4: Soma dos campos 5, 6 e 7
+Campo 5: Nome do banco, Nº Conta, Saldo
+Campo 6: Nome do banco, Nº Conta, Saldo
+Campo 7: Nome do banco, Nº Conta, Saldo
+**Função inserir novos campos
+**Função upload de documentos (pdf) em cada campo 
+
+Aba 2: Contas a Receber
+Campo 0: Soma campos 1 e 5
+Campo 1: Total Curto prazo: (até 365 dias) soma dos campos 2, 3 e 4.
+Campo 2: Clientes
+Campo 3: Venda de Imobilizado 
+Campo 4: Empréstimos Concedidos
+Campo 5:  Total Longo prazo: (mais de 365 dias) soma dos campos 6, 7 e 8.
+Campo 6: Clientes
+Campo 7: Venda de Imobilizado
+Campo 8: Empréstimos Concedidos
+**Função inserir novos campos
+**Função upload de documentos (pdf) em cada campo
+
+Aba 3: Contas a Pagar
+Campo 0: Soma campos 1 e 5
+Campo 1: Total Curto prazo: (menos de 365 dias) soma dos campos 2, 3 e 4.
+Campo 2: Fornecedores e Folha de Pgto
+Campo 3: Impostos 
+Campo 4: Empréstimos, Financiamentos e Parcelamentos
+Campo 5:  Total Longo prazo: (mais de 365 dias) soma dos campos 6, 7 e 8.
+Campo 6: Fornecedores e Folha de Pgto
+Campo 7: Impostos 
+Campo 8: Empréstimos, Financiamentos e Parcelamentos
+**Função inserir novos campos
+**Função upload de documentos (pdf) em cada campo
+
+Aba 4: Estoques
+Campo 0: Soma das categorias
+Campo 1: Categoria A
+Campo 2: Categoria B
+Campo 3: Categoria C
+Campo 4: Categoria D
+Campo 5: Categoria E
+**Função inserir novos campos
+**Função upload de documentos (pdf) em cada campo
+
+Aba 5: Imobilizado
+Campo 1: Veículos
+Campo 2: Edificações
+Campo 3: Terrenos
+Campo 4: Instalações de escritório
+Campo 5: Máquinas e equipamentos
+Campo 6: Instalações industriais
+Campo 7: Ferramentas
+**Função inserir novos campos
+**Função upload de documentos (pdf) em cada campo
+
+Aba 6: Despesas
+Campo 1: Soma dos campos 2, 3, 4 e 5
+Campo 2: Grupo A
+Campo 3: Grupo B
+Campo 4: Grupo C
+Campo 5: Grupo D
+Campo 6: Lista 15 maiores Despesas
+**Função inserir novos campos
+**Função upload de documentos (pdf) em cada campo
+
+Aba 7: Vendas
+Campo 1: Soma de todas as categorias
+Campo 2: Categoria A
+Campo 3: Categoria B
+Campo 4: Categoria C
+Campo 5: Categoria D
+Campo 6: Categoria E
+Campo 7: Categoria F
+Campo 8: Categoria G
+**Função inserir novos campos
+**Função upload de documentos (pdf) em cada campo
+
+Aba 8: Custos variáveis
+Campo 1: % Comissão
+Campo 2: Impostos sobre Vendas (soma campos 2.1, 2.2 e 2.3)
+Campo 2.1: Imposto X
+Campo 2.2: Imposto Y
+Campo 2.3: Imposto Z
+Campo 3: CMV
+Campo 4: Devoluções
