@@ -61,19 +61,23 @@ export function HierarchicalField({
     .filter(f => f.parentFieldId === field.id)
     .sort((a, b) => a.displayOrder - b.displayOrder);
   
-  // Query: fetch all field values for subfields
+  // Query: fetch all field values for subfields (reactive - refetches when values change)
   const subfieldIds = subfields.map(sf => sf.id);
   const { data: allValues } = useQuery<Record<string, ManualFieldValue[]>>({
     queryKey: ["/api/manual-field-values", "multiple", subfieldIds.join(",")],
     queryFn: async () => {
       const results: Record<string, ManualFieldValue[]> = {};
       for (const id of subfieldIds) {
-        const values = await apiRequest(`/api/manual-field-values/${id}`);
+        const response = await apiRequest("GET", `/api/manual-field-values/${id}`);
+        const values = await response.json();
         results[id] = values || [];
       }
       return results;
     },
-    enabled: subfieldIds.length > 0
+    enabled: subfieldIds.length > 0,
+    // This query will automatically refetch when /api/manual-field-values cache is invalidated
+    refetchOnMount: true,
+    staleTime: 0
   });
   
   // Calculate sum of subfields
@@ -97,7 +101,7 @@ export function HierarchicalField({
   // Mutation: create subfield
   const createSubfieldMutation = useMutation({
     mutationFn: (data: any) =>
-      apiRequest("/api/manual-fields", { method: "POST", body: data }),
+      apiRequest("POST", "/api/manual-fields", data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["/api/manual-fields/form", formId, "tab", tabName]

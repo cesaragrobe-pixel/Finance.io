@@ -78,7 +78,11 @@ export function DynamicField({ field, onDelete }: DynamicFieldProps) {
   // Mutation: save field value
   const saveValueMutation = useMutation({
     mutationFn: (data: { fieldId: string; value: string; valueType: string; componentKey?: string }) =>
-      apiRequest("/api/manual-field-values", { method: "POST", body: data })
+      apiRequest("POST", "/api/manual-field-values", data),
+    onSuccess: () => {
+      // Invalidate ALL field value queries to trigger re-fetch in all components
+      queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values"] });
+    }
   });
   
   // Get current value
