@@ -5,9 +5,20 @@ import {
   insertUserSchema, 
   insertTenantSchema, 
   loginSchema,
+  insertBranchSchema,
+  insertManualEntryPeriodSchema,
+  insertManualFormSchema,
+  insertManualFieldSchema,
+  insertManualFieldValueSchema,
+  insertManualFieldFileSchema,
+  insertManualTableRowSchema,
   type User,
   type Tenant,
-  type Session
+  type Session,
+  type Branch,
+  type ManualEntryPeriod,
+  type ManualForm,
+  type ManualField
 } from "@shared/schema";
 import { z } from "zod";
 import multer from "multer";
@@ -484,6 +495,169 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Erro ao remover documento:', error);
       res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // === ENTRADA MANUAL: FILIAIS ===
+
+  // POST /api/branches - Criar nova filial
+  app.post("/api/branches", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const validatedData = insertBranchSchema.parse(req.body);
+      const branch = await storage.createBranch({
+        ...validatedData,
+        tenantId: req.tenant!.id
+      });
+      res.json(branch);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao criar filial" });
+    }
+  });
+
+  // GET /api/branches - Listar filiais do tenant
+  app.get("/api/branches", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const branches = await storage.getBranchesByTenant(req.tenant!.id);
+      res.json(branches);
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao buscar filiais" });
+    }
+  });
+
+  // === ENTRADA MANUAL: PERÍODOS ===
+
+  // POST /api/manual-periods - Criar período
+  app.post("/api/manual-periods", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const validatedData = insertManualEntryPeriodSchema.parse(req.body);
+      const period = await storage.createManualPeriod(validatedData);
+      res.json(period);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao criar período" });
+    }
+  });
+
+  // GET /api/manual-periods/:branchId - Listar períodos de uma filial
+  app.get("/api/manual-periods/:branchId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const periods = await storage.getManualPeriodsByBranch(req.params.branchId, req.tenant!.id);
+      res.json(periods);
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao buscar períodos" });
+    }
+  });
+
+  // === ENTRADA MANUAL: FORMULÁRIOS ===
+
+  // POST /api/manual-forms - Criar formulário
+  app.post("/api/manual-forms", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const validatedData = insertManualFormSchema.parse(req.body);
+      const form = await storage.createManualForm(validatedData);
+      res.json(form);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao criar formulário" });
+    }
+  });
+
+  // GET /api/manual-forms/period/:periodId - Buscar formulário por período
+  app.get("/api/manual-forms/period/:periodId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const form = await storage.getManualFormByPeriod(req.params.periodId, req.tenant!.id);
+      if (!form) {
+        return res.status(404).json({ error: "Formulário não encontrado" });
+      }
+      res.json(form);
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao buscar formulário" });
+    }
+  });
+
+  // PUT /api/manual-forms/:formId/status - Atualizar status do formulário
+  app.put("/api/manual-forms/:formId/status", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { status } = req.body;
+      const form = await storage.updateManualFormStatus(req.params.formId, req.tenant!.id, status, req.user!.id);
+      res.json(form);
+    } catch (error: any) {
+      res.status(400).json({ error: "Erro ao atualizar status" });
+    }
+  });
+
+  // === ENTRADA MANUAL: CAMPOS ===
+
+  // POST /api/manual-fields - Criar campo
+  app.post("/api/manual-fields", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const validatedData = insertManualFieldSchema.parse(req.body);
+      const field = await storage.createManualField(validatedData);
+      res.json(field);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao criar campo" });
+    }
+  });
+
+  // GET /api/manual-fields/form/:formId - Listar campos de um formulário
+  app.get("/api/manual-fields/form/:formId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const fields = await storage.getManualFieldsByForm(req.params.formId, req.tenant!.id);
+      res.json(fields);
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao buscar campos" });
+    }
+  });
+
+  // GET /api/manual-fields/form/:formId/tab/:tabName - Listar campos de uma aba
+  app.get("/api/manual-fields/form/:formId/tab/:tabName", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const fields = await storage.getManualFieldsByTab(req.params.formId, req.params.tabName, req.tenant!.id);
+      res.json(fields);
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao buscar campos da aba" });
+    }
+  });
+
+  // PUT /api/manual-fields/:fieldId/label - Renomear campo
+  app.put("/api/manual-fields/:fieldId/label", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { label } = req.body;
+      const field = await storage.updateManualFieldLabel(req.params.fieldId, req.tenant!.id, label);
+      res.json(field);
+    } catch (error: any) {
+      res.status(400).json({ error: "Erro ao renomear campo" });
+    }
+  });
+
+  // DELETE /api/manual-fields/:fieldId - Deletar campo
+  app.delete("/api/manual-fields/:fieldId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      await storage.deleteManualField(req.params.fieldId, req.tenant!.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao deletar campo" });
+    }
+  });
+
+  // === ENTRADA MANUAL: VALORES ===
+
+  // POST /api/manual-field-values - Salvar valor
+  app.post("/api/manual-field-values", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const validatedData = insertManualFieldValueSchema.parse(req.body);
+      const value = await storage.saveManualFieldValue(validatedData);
+      res.json(value);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao salvar valor" });
+    }
+  });
+
+  // GET /api/manual-field-values/:fieldId - Buscar valores de um campo
+  app.get("/api/manual-field-values/:fieldId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const values = await storage.getManualFieldValues(req.params.fieldId, req.tenant!.id);
+      res.json(values);
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao buscar valores" });
     }
   });
 

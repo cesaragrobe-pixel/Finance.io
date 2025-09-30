@@ -10,6 +10,13 @@ import {
   cashFlowAccounts,
   costCenters,
   costCenterExpenses,
+  branches,
+  manualEntryPeriods,
+  manualForms,
+  manualFields,
+  manualFieldValues,
+  manualFieldFiles,
+  manualTableRows,
   USER_ROLES,
   userRoleSchema,
   type User, 
@@ -32,7 +39,21 @@ import {
   type CostCenter,
   type InsertCostCenter,
   type CostCenterExpense,
-  type InsertCostCenterExpense
+  type InsertCostCenterExpense,
+  type Branch,
+  type InsertBranch,
+  type ManualEntryPeriod,
+  type InsertManualEntryPeriod,
+  type ManualForm,
+  type InsertManualForm,
+  type ManualField,
+  type InsertManualField,
+  type ManualFieldValue,
+  type InsertManualFieldValue,
+  type ManualFieldFile,
+  type InsertManualFieldFile,
+  type ManualTableRow,
+  type InsertManualTableRow
 } from "@shared/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -123,6 +144,46 @@ export interface IStorage {
   getCostCenterExpensesForCostCenter(costCenterId: string, tenantId: string): Promise<CostCenterExpense[]>;
   updateCostCenterExpense(id: string, tenantId: string, updates: Partial<CostCenterExpense>): Promise<CostCenterExpense | undefined>;
   deleteCostCenterExpense(id: string, tenantId: string): Promise<void>;
+  
+  // === SISTEMA DE ENTRADA MANUAL (NOVO) ===
+  
+  // Filiais (Branches)
+  createBranch(branch: InsertBranch): Promise<Branch>;
+  getBranchesByTenant(tenantId: string): Promise<Branch[]>;
+  getBranch(id: string, tenantId: string): Promise<Branch | undefined>;
+  updateBranch(id: string, tenantId: string, updates: Partial<Branch>): Promise<Branch | undefined>;
+  
+  // Períodos de Entrada Manual
+  createManualPeriod(period: InsertManualEntryPeriod): Promise<ManualEntryPeriod>;
+  getManualPeriodsByBranch(branchId: string, tenantId: string): Promise<ManualEntryPeriod[]>;
+  getManualPeriod(id: string, tenantId: string): Promise<ManualEntryPeriod | undefined>;
+  
+  // Formulários
+  createManualForm(form: InsertManualForm): Promise<ManualForm>;
+  getManualFormByPeriod(periodId: string, tenantId: string): Promise<ManualForm | undefined>;
+  updateManualFormStatus(formId: string, tenantId: string, status: string, userId?: string): Promise<ManualForm | undefined>;
+  
+  // Campos
+  createManualField(field: InsertManualField): Promise<ManualField>;
+  getManualFieldsByForm(formId: string, tenantId: string): Promise<ManualField[]>;
+  getManualFieldsByTab(formId: string, tabName: string, tenantId: string): Promise<ManualField[]>;
+  updateManualFieldLabel(fieldId: string, tenantId: string, newLabel: string): Promise<ManualField | undefined>;
+  deleteManualField(fieldId: string, tenantId: string): Promise<void>;
+  
+  // Valores de Campos
+  saveManualFieldValue(value: InsertManualFieldValue): Promise<ManualFieldValue>;
+  getManualFieldValues(fieldId: string, tenantId: string): Promise<ManualFieldValue[]>;
+  deleteManualFieldValues(fieldId: string, tenantId: string): Promise<void>;
+  
+  // Arquivos
+  attachManualFile(file: InsertManualFieldFile): Promise<ManualFieldFile>;
+  getManualFieldFiles(fieldId: string, tenantId: string): Promise<ManualFieldFile[]>;
+  deleteManualFile(fileId: string, tenantId: string): Promise<void>;
+  
+  // Linhas de Tabelas
+  saveManualTableRow(row: InsertManualTableRow): Promise<ManualTableRow>;
+  getManualTableRows(fieldId: string, tenantId: string): Promise<ManualTableRow[]>;
+  deleteManualTableRow(rowId: string, tenantId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -683,6 +744,212 @@ export class DatabaseStorage implements IStorage {
       .delete(costCenterExpenses)
       .where(and(eq(costCenterExpenses.id, id), eq(costCenterExpenses.tenantId, tenantId)));
   }
+
+  // === SISTEMA DE ENTRADA MANUAL (NOVO) ===
+
+  // Filiais
+  async createBranch(branch: InsertBranch): Promise<Branch> {
+    const result = await db
+      .insert(branches)
+      .values(branch)
+      .returning();
+    return result[0];
+  }
+
+  async getBranchesByTenant(tenantId: string): Promise<Branch[]> {
+    return await db
+      .select()
+      .from(branches)
+      .where(eq(branches.tenantId, tenantId));
+  }
+
+  async getBranch(id: string, tenantId: string): Promise<Branch | undefined> {
+    const result = await db
+      .select()
+      .from(branches)
+      .where(and(eq(branches.id, id), eq(branches.tenantId, tenantId)))
+      .limit(1);
+    return result[0];
+  }
+
+  async updateBranch(id: string, tenantId: string, updates: Partial<Branch>): Promise<Branch | undefined> {
+    const result = await db
+      .update(branches)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(branches.id, id), eq(branches.tenantId, tenantId)))
+      .returning();
+    return result[0];
+  }
+
+  // Períodos
+  async createManualPeriod(period: InsertManualEntryPeriod): Promise<ManualEntryPeriod> {
+    const result = await db
+      .insert(manualEntryPeriods)
+      .values(period)
+      .returning();
+    return result[0];
+  }
+
+  async getManualPeriodsByBranch(branchId: string, tenantId: string): Promise<ManualEntryPeriod[]> {
+    return await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(eq(manualEntryPeriods.branchId, branchId), eq(branches.tenantId, tenantId)))
+      .then(rows => rows.map(r => r.manual_entry_periods));
+  }
+
+  async getManualPeriod(id: string, tenantId: string): Promise<ManualEntryPeriod | undefined> {
+    const result = await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(eq(manualEntryPeriods.id, id), eq(branches.tenantId, tenantId)))
+      .limit(1);
+    return result[0]?.manual_entry_periods;
+  }
+
+  // Formulários
+  async createManualForm(form: InsertManualForm): Promise<ManualForm> {
+    const result = await db
+      .insert(manualForms)
+      .values(form)
+      .returning();
+    return result[0];
+  }
+
+  async getManualFormByPeriod(periodId: string, tenantId: string): Promise<ManualForm | undefined> {
+    const result = await db
+      .select()
+      .from(manualForms)
+      .innerJoin(manualEntryPeriods, eq(manualForms.periodId, manualEntryPeriods.id))
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(eq(manualForms.periodId, periodId), eq(branches.tenantId, tenantId)))
+      .limit(1);
+    return result[0]?.manual_forms;
+  }
+
+  async updateManualFormStatus(formId: string, tenantId: string, status: string, userId?: string): Promise<ManualForm | undefined> {
+    const updates: any = { status, updatedAt: new Date() };
+    if (status === 'SUBMITTED' && userId) {
+      updates.submittedAt = new Date();
+      updates.submittedBy = userId;
+    }
+    
+    const result = await db
+      .update(manualForms)
+      .set(updates)
+      .where(eq(manualForms.id, formId))
+      .returning();
+    return result[0];
+  }
+
+  // Campos
+  async createManualField(field: InsertManualField): Promise<ManualField> {
+    const result = await db
+      .insert(manualFields)
+      .values(field)
+      .returning();
+    return result[0];
+  }
+
+  async getManualFieldsByForm(formId: string, tenantId: string): Promise<ManualField[]> {
+    return await db
+      .select()
+      .from(manualFields)
+      .where(eq(manualFields.formId, formId))
+      .orderBy(manualFields.displayOrder);
+  }
+
+  async getManualFieldsByTab(formId: string, tabName: string, tenantId: string): Promise<ManualField[]> {
+    return await db
+      .select()
+      .from(manualFields)
+      .where(and(eq(manualFields.formId, formId), eq(manualFields.tabName, tabName)))
+      .orderBy(manualFields.displayOrder);
+  }
+
+  async updateManualFieldLabel(fieldId: string, tenantId: string, newLabel: string): Promise<ManualField | undefined> {
+    const result = await db
+      .update(manualFields)
+      .set({ label: newLabel, updatedAt: new Date() })
+      .where(eq(manualFields.id, fieldId))
+      .returning();
+    return result[0];
+  }
+
+  async deleteManualField(fieldId: string, tenantId: string): Promise<void> {
+    await db
+      .delete(manualFields)
+      .where(eq(manualFields.id, fieldId));
+  }
+
+  // Valores
+  async saveManualFieldValue(value: InsertManualFieldValue): Promise<ManualFieldValue> {
+    const result = await db
+      .insert(manualFieldValues)
+      .values(value)
+      .returning();
+    return result[0];
+  }
+
+  async getManualFieldValues(fieldId: string, tenantId: string): Promise<ManualFieldValue[]> {
+    return await db
+      .select()
+      .from(manualFieldValues)
+      .where(eq(manualFieldValues.fieldId, fieldId));
+  }
+
+  async deleteManualFieldValues(fieldId: string, tenantId: string): Promise<void> {
+    await db
+      .delete(manualFieldValues)
+      .where(eq(manualFieldValues.fieldId, fieldId));
+  }
+
+  // Arquivos
+  async attachManualFile(file: InsertManualFieldFile): Promise<ManualFieldFile> {
+    const result = await db
+      .insert(manualFieldFiles)
+      .values(file)
+      .returning();
+    return result[0];
+  }
+
+  async getManualFieldFiles(fieldId: string, tenantId: string): Promise<ManualFieldFile[]> {
+    return await db
+      .select()
+      .from(manualFieldFiles)
+      .where(eq(manualFieldFiles.fieldId, fieldId));
+  }
+
+  async deleteManualFile(fileId: string, tenantId: string): Promise<void> {
+    await db
+      .delete(manualFieldFiles)
+      .where(eq(manualFieldFiles.id, fileId));
+  }
+
+  // Linhas de Tabelas
+  async saveManualTableRow(row: InsertManualTableRow): Promise<ManualTableRow> {
+    const result = await db
+      .insert(manualTableRows)
+      .values(row)
+      .returning();
+    return result[0];
+  }
+
+  async getManualTableRows(fieldId: string, tenantId: string): Promise<ManualTableRow[]> {
+    return await db
+      .select()
+      .from(manualTableRows)
+      .where(eq(manualTableRows.fieldId, fieldId))
+      .orderBy(manualTableRows.rowIndex);
+  }
+
+  async deleteManualTableRow(rowId: string, tenantId: string): Promise<void> {
+    await db
+      .delete(manualTableRows)
+      .where(eq(manualTableRows.id, rowId));
+  }
 }
 
 // Para compatibilidade com MemStorage durante desenvolvimento
@@ -1072,23 +1339,26 @@ export class MemStorage implements IStorage {
     );
   }
 
-  async getBalanceSheetAccountsForPeriod(periodId: string): Promise<BalanceSheetAccount[]> {
+  async getBalanceSheetAccountsForPeriod(periodId: string, tenantId: string): Promise<BalanceSheetAccount[]> {
     return Array.from(this.balanceSheetAccounts.values()).filter(
-      balance => balance.periodId === periodId
+      balance => balance.periodId === periodId && balance.tenantId === tenantId
     );
   }
 
-  async updateBalanceSheetAccount(id: string, updates: Partial<BalanceSheetAccount>): Promise<BalanceSheetAccount | undefined> {
+  async updateBalanceSheetAccount(id: string, tenantId: string, updates: Partial<BalanceSheetAccount>): Promise<BalanceSheetAccount | undefined> {
     const balance = this.balanceSheetAccounts.get(id);
-    if (!balance) return undefined;
+    if (!balance || balance.tenantId !== tenantId) return undefined;
     
     const updatedBalance = { ...balance, ...updates, updatedAt: new Date() };
     this.balanceSheetAccounts.set(id, updatedBalance);
     return updatedBalance;
   }
 
-  async deleteBalanceSheetAccount(id: string): Promise<void> {
-    this.balanceSheetAccounts.delete(id);
+  async deleteBalanceSheetAccount(id: string, tenantId: string): Promise<void> {
+    const balance = this.balanceSheetAccounts.get(id);
+    if (balance?.tenantId === tenantId) {
+      this.balanceSheetAccounts.delete(id);
+    }
   }
 
   // Fluxo de Caixa
@@ -1137,23 +1407,26 @@ export class MemStorage implements IStorage {
     );
   }
 
-  async getCashFlowAccountsForPeriod(periodId: string): Promise<CashFlowAccount[]> {
+  async getCashFlowAccountsForPeriod(periodId: string, tenantId: string): Promise<CashFlowAccount[]> {
     return Array.from(this.cashFlowAccounts.values()).filter(
-      flow => flow.periodId === periodId
+      flow => flow.periodId === periodId && flow.tenantId === tenantId
     );
   }
 
-  async updateCashFlowAccount(id: string, updates: Partial<CashFlowAccount>): Promise<CashFlowAccount | undefined> {
+  async updateCashFlowAccount(id: string, tenantId: string, updates: Partial<CashFlowAccount>): Promise<CashFlowAccount | undefined> {
     const flow = this.cashFlowAccounts.get(id);
-    if (!flow) return undefined;
+    if (!flow || flow.tenantId !== tenantId) return undefined;
     
     const updatedFlow = { ...flow, ...updates, updatedAt: new Date() };
     this.cashFlowAccounts.set(id, updatedFlow);
     return updatedFlow;
   }
 
-  async deleteCashFlowAccount(id: string): Promise<void> {
-    this.cashFlowAccounts.delete(id);
+  async deleteCashFlowAccount(id: string, tenantId: string): Promise<void> {
+    const flow = this.cashFlowAccounts.get(id);
+    if (flow?.tenantId === tenantId) {
+      this.cashFlowAccounts.delete(id);
+    }
   }
 
   // Centro de Custos
@@ -1183,17 +1456,20 @@ export class MemStorage implements IStorage {
     );
   }
 
-  async updateCostCenter(id: string, updates: Partial<CostCenter>): Promise<CostCenter | undefined> {
+  async updateCostCenter(id: string, tenantId: string, updates: Partial<CostCenter>): Promise<CostCenter | undefined> {
     const center = this.costCenters.get(id);
-    if (!center) return undefined;
+    if (!center || center.tenantId !== tenantId) return undefined;
     
     const updatedCenter = { ...center, ...updates, updatedAt: new Date() };
     this.costCenters.set(id, updatedCenter);
     return updatedCenter;
   }
 
-  async deleteCostCenter(id: string): Promise<void> {
-    this.costCenters.delete(id);
+  async deleteCostCenter(id: string, tenantId: string): Promise<void> {
+    const center = this.costCenters.get(id);
+    if (center?.tenantId === tenantId) {
+      this.costCenters.delete(id);
+    }
   }
 
   // Despesas por Centro de Custo
@@ -1238,29 +1514,106 @@ export class MemStorage implements IStorage {
     );
   }
 
-  async getCostCenterExpensesForPeriod(periodId: string): Promise<CostCenterExpense[]> {
+  async getCostCenterExpensesForPeriod(periodId: string, tenantId: string): Promise<CostCenterExpense[]> {
     return Array.from(this.costCenterExpenses.values()).filter(
-      expense => expense.periodId === periodId
+      expense => expense.periodId === periodId && expense.tenantId === tenantId
     );
   }
 
-  async getCostCenterExpensesForCostCenter(costCenterId: string): Promise<CostCenterExpense[]> {
+  async getCostCenterExpensesForCostCenter(costCenterId: string, tenantId: string): Promise<CostCenterExpense[]> {
     return Array.from(this.costCenterExpenses.values()).filter(
-      expense => expense.costCenterId === costCenterId
+      expense => expense.costCenterId === costCenterId && expense.tenantId === tenantId
     );
   }
 
-  async updateCostCenterExpense(id: string, updates: Partial<CostCenterExpense>): Promise<CostCenterExpense | undefined> {
+  async updateCostCenterExpense(id: string, tenantId: string, updates: Partial<CostCenterExpense>): Promise<CostCenterExpense | undefined> {
     const expense = this.costCenterExpenses.get(id);
-    if (!expense) return undefined;
+    if (!expense || expense.tenantId !== tenantId) return undefined;
     
     const updatedExpense = { ...expense, ...updates, updatedAt: new Date() };
     this.costCenterExpenses.set(id, updatedExpense);
     return updatedExpense;
   }
 
-  async deleteCostCenterExpense(id: string): Promise<void> {
-    this.costCenterExpenses.delete(id);
+  async deleteCostCenterExpense(id: string, tenantId: string): Promise<void> {
+    const expense = this.costCenterExpenses.get(id);
+    if (expense?.tenantId === tenantId) {
+      this.costCenterExpenses.delete(id);
+    }
+  }
+
+  // === SISTEMA DE ENTRADA MANUAL (STUBS - NÃO IMPLEMENTADO) ===
+  async createBranch(branch: InsertBranch): Promise<Branch> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getBranchesByTenant(tenantId: string): Promise<Branch[]> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getBranch(id: string, tenantId: string): Promise<Branch | undefined> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async updateBranch(id: string, tenantId: string, updates: Partial<Branch>): Promise<Branch | undefined> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async createManualPeriod(period: InsertManualEntryPeriod): Promise<ManualEntryPeriod> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualPeriodsByBranch(branchId: string, tenantId: string): Promise<ManualEntryPeriod[]> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualPeriod(id: string, tenantId: string): Promise<ManualEntryPeriod | undefined> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async createManualForm(form: InsertManualForm): Promise<ManualForm> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualFormByPeriod(periodId: string, tenantId: string): Promise<ManualForm | undefined> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async updateManualFormStatus(formId: string, tenantId: string, status: string, userId?: string): Promise<ManualForm | undefined> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async createManualField(field: InsertManualField): Promise<ManualField> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualFieldsByForm(formId: string, tenantId: string): Promise<ManualField[]> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualFieldsByTab(formId: string, tabName: string, tenantId: string): Promise<ManualField[]> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async updateManualFieldLabel(fieldId: string, tenantId: string, newLabel: string): Promise<ManualField | undefined> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async deleteManualField(fieldId: string, tenantId: string): Promise<void> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async saveManualFieldValue(value: InsertManualFieldValue): Promise<ManualFieldValue> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualFieldValues(fieldId: string, tenantId: string): Promise<ManualFieldValue[]> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async deleteManualFieldValues(fieldId: string, tenantId: string): Promise<void> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async attachManualFile(file: InsertManualFieldFile): Promise<ManualFieldFile> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualFieldFiles(fieldId: string, tenantId: string): Promise<ManualFieldFile[]> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async deleteManualFile(fileId: string, tenantId: string): Promise<void> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async saveManualTableRow(row: InsertManualTableRow): Promise<ManualTableRow> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async getManualTableRows(fieldId: string, tenantId: string): Promise<ManualTableRow[]> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  async deleteManualTableRow(rowId: string, tenantId: string): Promise<void> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
   }
 }
 
