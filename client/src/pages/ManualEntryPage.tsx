@@ -1,23 +1,42 @@
-import { useState } from "react";
-import { useForm, FormProvider } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { FileText, Calculator, TrendingUp, DollarSign, ChevronLeft, ChevronRight } from "lucide-react";
-import { PageTransition, FadeIn, StaggerContainer, StaggerItem } from "@/components/PageTransition";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, ChevronLeft, Building2, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { PageTransition, FadeIn } from "@/components/PageTransition";
+import { DynamicField } from "@/components/DynamicField";
+import { HierarchicalField } from "@/components/HierarchicalField";
+import { AddFieldDialog, type AddFieldData } from "@/components/AddFieldDialog";
+import type { Branch, ManualEntryPeriod, ManualForm, ManualField } from "@shared/schema";
 
-// Funções utilitárias para formatação de moeda (preservando precisão total com strings)
-const formatCurrency = (value: string | undefined): string => {
-  if (!value || value === "0") return "";
-  return formatCurrencyFromString(value);
+// Currency formatting utilities (preserve existing approach)
+const parseCurrency = (value: string): string | undefined => {
+  if (!value || value.trim() === "") return undefined;
+  
+  let cleaned = value.replace(/[R$\s]/g, "");
+  
+  if (cleaned.includes(",")) {
+    const parts = cleaned.split(",");
+    if (parts.length === 2) {
+      const integerPart = parts[0].replace(/\./g, "");
+      const decimalPart = parts[1];
+      cleaned = `${integerPart}.${decimalPart}`;
+    }
+  } else {
+    cleaned = cleaned.replace(/\./g, "");
+  }
+  
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return undefined;
+  
+  return cleaned;
 };
 
-// Função para formatar string numérica como moeda brasileira
 const formatCurrencyFromString = (numericStr: string): string => {
   if (!numericStr || numericStr === "0") return "";
   
@@ -25,86 +44,17 @@ const formatCurrencyFromString = (numericStr: string): string => {
   const integerPart = parts[0];
   const decimalPart = parts[1] || "00";
   
-  // Formatar parte inteira com separadores de milhares
   const formattedInteger = addThousandsSeparator(integerPart);
-  
-  // Garantir 2 casas decimais
   const formattedDecimal = (decimalPart + "00").substring(0, 2);
   
   return `R$ ${formattedInteger},${formattedDecimal}`;
 };
 
-const parseCurrency = (value: string): string | undefined => {
-  if (!value || value.trim() === "") return undefined;
-  
-  let cleaned = value.replace(/[R$\s]/g, "");
-  
-  // Se tem vírgula, assumir que é decimal
-  if (cleaned.includes(",")) {
-    const parts = cleaned.split(",");
-    if (parts.length === 2) {
-      // Remove pontos da parte inteira (separadores de milhares)
-      const integerPart = parts[0].replace(/\./g, "");
-      const decimalPart = parts[1];
-      cleaned = `${integerPart}.${decimalPart}`;
-    }
-  } else {
-    // Se não tem vírgula, tratar pontos como separadores de milhares
-    cleaned = cleaned.replace(/\./g, "");
-  }
-  
-  // Validar se é um número válido usando regex (sem conversão para Number)
-  if (!/^\d+(\.\d+)?$/.test(cleaned)) return undefined;
-  
-  return cleaned;
-};
-
-const formatCurrencyInput = (value: string): string => {
-  if (!value || value.trim() === "") return "";
-  
-  // Extrair apenas dígitos e vírgula
-  let digitsOnly = value.replace(/[^0-9,]/g, "");
-  
-  // Se está vazio após limpeza, retornar vazio
-  if (!digitsOnly) return "";
-  
-  // Se tem vírgula, separar parte inteira e decimal
-  let integerPart = "";
-  let decimalPart = "";
-  
-  if (digitsOnly.includes(",")) {
-    const parts = digitsOnly.split(",");
-    integerPart = parts[0];
-    decimalPart = parts[1] ? parts[1].substring(0, 2) : ""; // Máximo 2 casas decimais
-  } else {
-    integerPart = digitsOnly;
-  }
-  
-  // Se não tem dígitos, retornar vazio
-  if (!integerPart && !decimalPart) return "";
-  
-  // Formatar parte inteira com separadores de milhares (SEM conversão para Number)
-  const formattedInteger = addThousandsSeparator(integerPart || "0");
-  
-  // Construir valor final
-  let result = `R$ ${formattedInteger}`;
-  if (decimalPart || digitsOnly.includes(",")) {
-    result += `,${decimalPart.padEnd(2, "0")}`;
-  } else {
-    result += ",00";
-  }
-  
-  return result;
-};
-
-// Função auxiliar para adicionar separadores de milhares sem converter para Number
 const addThousandsSeparator = (numStr: string): string => {
   if (!numStr || numStr === "0") return "0";
   
-  // Remove zeros à esquerda, mas mantém pelo menos um dígito
   const cleaned = numStr.replace(/^0+/, "") || "0";
   
-  // Adicionar pontos como separadores de milhares de trás para frente
   let result = "";
   for (let i = cleaned.length - 1; i >= 0; i--) {
     const position = cleaned.length - 1 - i;
@@ -117,1321 +67,635 @@ const addThousandsSeparator = (numStr: string): string => {
   return result;
 };
 
-// Schema para o wizard de entrada manual
-const ManualEntrySchema = z.object({
-  reportType: z.enum(["dre", "balance_sheet", "cash_flow"]),
-  company: z.object({
-    name: z.string().min(1, "Nome da empresa é obrigatório"),
-    period: z.string().min(1, "Período é obrigatório"),
-    currency: z.enum(["BRL", "USD", "EUR"]).default("BRL"),
-  }),
-  // Dados DRE (usando strings para preservar precisão)
-  dreData: z.object({
-    receitaBruta: z.string().optional(),
-    impostosSobreVendas: z.string().optional(),
-    custoProdutosVendidos: z.string().optional(),
-    despesasVendas: z.string().optional(),
-    despesasAdministrativas: z.string().optional(),
-    despesasFinanceiras: z.string().optional(),
-    receitasFinanceiras: z.string().optional(),
-    impostoRenda: z.string().optional(),
-  }).optional(),
-  // Dados Balanço Patrimonial (usando strings para preservar precisão)
-  balanceData: z.object({
-    // ATIVO CIRCULANTE
-    caixaEquivalentes: z.string().optional(),
-    contasReceber: z.string().optional(),
-    estoques: z.string().optional(),
-    outrosAtivosCirculantes: z.string().optional(),
-    // ATIVO NÃO CIRCULANTE
-    imobilizado: z.string().optional(),
-    intangivel: z.string().optional(),
-    outrosAtivosNaoCirculantes: z.string().optional(),
-    // PASSIVO CIRCULANTE
-    contasPagar: z.string().optional(),
-    emprestimosFinanciamentos: z.string().optional(),
-    obrigacoesTrabalhistas: z.string().optional(),
-    obrigacoesTributarias: z.string().optional(),
-    // PASSIVO NÃO CIRCULANTE
-    emprestimosLongoPrazo: z.string().optional(),
-    outrosPassivosNaoCirculantes: z.string().optional(),
-    // PATRIMÔNIO LÍQUIDO
-    capitalSocial: z.string().optional(),
-    reservas: z.string().optional(),
-    lucrosAcumulados: z.string().optional(),
-  }).optional(),
-  // Dados Fluxo de Caixa (usando strings para preservar precisão)
-  cashFlowData: z.object({
-    // ATIVIDADES OPERACIONAIS
-    recebimentoClientes: z.string().optional(),
-    pagamentoFornecedores: z.string().optional(),
-    pagamentoSalarios: z.string().optional(),
-    pagamentoImpostos: z.string().optional(),
-    outrasReceitasOperacionais: z.string().optional(),
-    outrasDespesasOperacionais: z.string().optional(),
-    // ATIVIDADES DE INVESTIMENTO
-    aquisicaoAtivos: z.string().optional(),
-    vendaAtivos: z.string().optional(),
-    investimentosFinanceiros: z.string().optional(),
-    // ATIVIDADES DE FINANCIAMENTO
-    captacaoEmprestimos: z.string().optional(),
-    pagamentoEmprestimos: z.string().optional(),
-    aporteCapital: z.string().optional(),
-    distribuicaoLucros: z.string().optional(),
-    // SALDOS
-    saldoInicialCaixa: z.string().optional(),
-  }).optional(),
-});
-
-type ManualEntryFormData = z.infer<typeof ManualEntrySchema>;
-
-// Helper para criar handler onBlur que formata e valida campos monetários
-// Formatação ocorre apenas ao sair do campo, permitindo digitação livre
-const createCurrencyBlurHandler = (form: any, fieldPath: string) => {
-  return (e: React.FocusEvent<HTMLInputElement>) => {
-    const parsed = parseCurrency(e.target.value);
-    if (parsed) {
-      // Valor válido: atualizar form e mostrar formatado
-      form.setValue(fieldPath, parsed, { shouldDirty: true });
-      e.target.value = formatCurrencyFromString(parsed);
-    } else {
-      // Valor inválido ou vazio: limpar campo e form state
-      form.setValue(fieldPath, undefined, { shouldDirty: true });
-      e.target.value = "";
-    }
-  };
-};
-
-const REPORT_TYPES = [
-  {
-    id: "dre" as const,
-    title: "DRE",
-    description: "Demonstração do Resultado do Exercício",
-    icon: FileText,
-    color: "bg-blue-500",
-  },
-  {
-    id: "balance_sheet" as const,
-    title: "Balanço Patrimonial",
-    description: "Ativos, Passivos e Patrimônio Líquido",
-    icon: Calculator,
-    color: "bg-green-500",
-  },
-  {
-    id: "cash_flow" as const,
-    title: "Fluxo de Caixa",
-    description: "Entradas e Saídas de Recursos",
-    icon: TrendingUp,
-    color: "bg-purple-500",
-  },
+// Tab configuration with keys matching backend enum
+const TAB_CONFIGS = [
+  { key: "CAIXA_BANCOS", label: "Caixa e Bancos" },
+  { key: "CONTAS_RECEBER", label: "Contas a Receber" },
+  { key: "CONTAS_PAGAR", label: "Contas a Pagar" },
+  { key: "ESTOQUES", label: "Estoques" },
+  { key: "IMOBILIZADO", label: "Imobilizado" },
+  { key: "DESPESAS", label: "Despesas" },
+  { key: "VENDAS", label: "Vendas" },
+  { key: "CUSTOS_VARIAVEIS", label: "Custos Variáveis" }
 ];
 
-const STEPS = [
-  { id: 1, title: "Informações da Empresa", description: "Dados básicos e período" },
-  { id: 2, title: "Tipo de Relatório", description: "Escolha o tipo de análise" },
-  { id: 3, title: "Entrada de Dados", description: "Valores financeiros" },
-  { id: 4, title: "Revisão", description: "Confirmar informações" },
+const MONTHS = [
+  { value: 1, label: "Janeiro" },
+  { value: 2, label: "Fevereiro" },
+  { value: 3, label: "Março" },
+  { value: 4, label: "Abril" },
+  { value: 5, label: "Maio" },
+  { value: 6, label: "Junho" },
+  { value: 7, label: "Julho" },
+  { value: 8, label: "Agosto" },
+  { value: 9, label: "Setembro" },
+  { value: 10, label: "Outubro" },
+  { value: 11, label: "Novembro" },
+  { value: 12, label: "Dezembro" }
+];
+
+const CURRENCIES = [
+  { value: "BRL", label: "Real (R$)" },
+  { value: "USD", label: "Dólar (US$)" },
+  { value: "EUR", label: "Euro (€)" }
 ];
 
 export default function ManualEntryPage() {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [selectedReportType, setSelectedReportType] = useState<typeof REPORT_TYPES[0] | null>(null);
+  const [step, setStep] = useState<"select" | "edit">("select");
+  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
+  const [selectedPeriod, setSelectedPeriod] = useState<ManualEntryPeriod | null>(null);
+  const [currentForm, setCurrentForm] = useState<ManualForm | null>(null);
+  const [activeTab, setActiveTab] = useState(TAB_CONFIGS[0].key);
+  
+  // New branch/period creation
+  const [newBranchName, setNewBranchName] = useState("");
+  const [newPeriodMonth, setNewPeriodMonth] = useState<number>(new Date().getMonth() + 1);
+  const [newPeriodYear, setNewPeriodYear] = useState<number>(new Date().getFullYear());
+  const [newPeriodCurrency, setNewPeriodCurrency] = useState<string>("BRL");
+  
   const { toast } = useToast();
-
-  const form = useForm<ManualEntryFormData>({
-    resolver: zodResolver(ManualEntrySchema),
-    defaultValues: {
-      reportType: "dre",
-      company: {
-        name: "",
-        period: "",
-        currency: "BRL",
-      },
-      dreData: {
-        receitaBruta: undefined,
-        impostosSobreVendas: undefined,
-        custoProdutosVendidos: undefined,
-        despesasVendas: undefined,
-        despesasAdministrativas: undefined,
-        despesasFinanceiras: undefined,
-        receitasFinanceiras: undefined,
-        impostoRenda: undefined,
-      },
-      balanceData: {
-        caixaEquivalentes: undefined,
-        contasReceber: undefined,
-        estoques: undefined,
-        outrosAtivosCirculantes: undefined,
-        imobilizado: undefined,
-        intangivel: undefined,
-        outrosAtivosNaoCirculantes: undefined,
-        contasPagar: undefined,
-        emprestimosFinanciamentos: undefined,
-        obrigacoesTrabalhistas: undefined,
-        obrigacoesTributarias: undefined,
-        emprestimosLongoPrazo: undefined,
-        outrosPassivosNaoCirculantes: undefined,
-        capitalSocial: undefined,
-        reservas: undefined,
-        lucrosAcumulados: undefined,
-      },
-      cashFlowData: {
-        recebimentoClientes: undefined,
-        pagamentoFornecedores: undefined,
-        pagamentoSalarios: undefined,
-        pagamentoImpostos: undefined,
-        outrasReceitasOperacionais: undefined,
-        outrasDespesasOperacionais: undefined,
-        aquisicaoAtivos: undefined,
-        vendaAtivos: undefined,
-        investimentosFinanceiros: undefined,
-        captacaoEmprestimos: undefined,
-        pagamentoEmprestimos: undefined,
-        aporteCapital: undefined,
-        distribuicaoLucros: undefined,
-        saldoInicialCaixa: undefined,
-      },
-    },
+  
+  // Query: fetch branches
+  const { data: branches, isLoading: branchesLoading } = useQuery<Branch[]>({
+    queryKey: ["/api/branches"],
+    enabled: step === "select"
   });
-
-  const progress = (currentStep / STEPS.length) * 100;
-
-  const handleNext = async () => {
-    // Validação específica por step
-    let isValid = true;
-    
-    if (currentStep === 1) {
-      // Step 1: Validar informações da empresa
-      const companyData = form.getValues("company");
-      isValid = !!companyData.name && !!companyData.period;
-      
-      if (!isValid) {
-        // Trigger validation para mostrar erros
-        await form.trigger(["company.name", "company.period"]);
-        return;
-      }
-    } else if (currentStep === 2) {
-      // Step 2: Verificar se tipo de relatório foi selecionado
-      isValid = !!selectedReportType;
-    } else if (currentStep === 3) {
-      // Step 3: Validar dados financeiros (pelo menos um campo preenchido)
-      const reportType = form.getValues("reportType");
-      
-      // Função auxiliar para verificar se string é um valor válido (não vazio ou "0")
-      const isValidValue = (value: any): boolean => {
-        return value && value !== "0" && value.toString().trim() !== "";
-      };
-      
-      if (reportType === "dre") {
-        const dreData = form.getValues("dreData");
-        isValid = Object.values(dreData || {}).some(isValidValue);
-      } else if (reportType === "balance_sheet") {
-        const balanceData = form.getValues("balanceData");
-        isValid = Object.values(balanceData || {}).some(isValidValue);
-      } else if (reportType === "cash_flow") {
-        const cashFlowData = form.getValues("cashFlowData");
-        isValid = Object.values(cashFlowData || {}).some(isValidValue);
-      }
-      
-      if (!isValid) {
-        toast({
-          title: "Campos obrigatórios",
-          description: "Pelo menos um campo financeiro deve ser preenchido para continuar.",
-          variant: "destructive",
+  
+  // Query: fetch periods for selected branch
+  const { data: periods, isLoading: periodsLoading } = useQuery<ManualEntryPeriod[]>({
+    queryKey: ["/api/manual-periods", selectedBranch?.id],
+    enabled: !!selectedBranch
+  });
+  
+  // Mutation: create branch
+  const createBranchMutation = useMutation({
+    mutationFn: (data: { name: string }) => 
+      apiRequest("/api/branches", { method: "POST", body: data }),
+    onSuccess: (newBranch: Branch) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/branches"] });
+      setSelectedBranch(newBranch);
+      setNewBranchName("");
+      toast({ 
+        title: "Filial criada!", 
+        description: `Filial "${newBranch.name}" criada com sucesso.` 
+      });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Erro ao criar filial", 
+        description: error.message || "Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Mutation: create period
+  const createPeriodMutation = useMutation({
+    mutationFn: (data: { branchId: string; month: number; year: number; currency: string }) => 
+      apiRequest("/api/manual-periods", { method: "POST", body: data }),
+    onSuccess: (newPeriod: ManualEntryPeriod) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/manual-periods", selectedBranch?.id] });
+      setSelectedPeriod(newPeriod);
+      toast({ 
+        title: "Período criado!", 
+        description: `Período ${MONTHS[newPeriod.month - 1].label}/${newPeriod.year} criado.` 
+      });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Erro ao criar período", 
+        description: error.message || "Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Mutation: create or get form
+  const createFormMutation = useMutation({
+    mutationFn: (periodId: string) => 
+      apiRequest("/api/manual-forms", { method: "POST", body: { periodId, status: "DRAFT" } }),
+    onSuccess: (newForm: ManualForm) => {
+      setCurrentForm(newForm);
+      setStep("edit");
+      toast({ 
+        title: "Formulário iniciado!", 
+        description: "Agora você pode adicionar campos nas abas." 
+      });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Erro ao criar formulário", 
+        description: error.message || "Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Auto-fetch form when period is selected
+  useEffect(() => {
+    if (selectedPeriod) {
+      apiRequest(`/api/manual-forms/period/${selectedPeriod.id}`)
+        .then((form: ManualForm) => {
+          setCurrentForm(form);
+        })
+        .catch(() => {
+          // Form doesn't exist yet, will create on continue
+          setCurrentForm(null);
         });
-        return;
-      }
     }
-    
-    if (isValid && currentStep < STEPS.length) {
-      setCurrentStep(currentStep + 1);
+  }, [selectedPeriod]);
+  
+  const handleCreateBranch = () => {
+    if (!newBranchName.trim()) {
+      toast({ 
+        title: "Nome da filial obrigatório", 
+        variant: "destructive" 
+      });
+      return;
     }
+    createBranchMutation.mutate({ name: newBranchName.trim() });
   };
-
-  const handlePrevious = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
+  
+  const handleCreatePeriod = () => {
+    if (!selectedBranch) {
+      toast({ 
+        title: "Selecione uma filial primeiro", 
+        variant: "destructive" 
+      });
+      return;
     }
-  };
-
-  const handleReportTypeSelect = (reportType: typeof REPORT_TYPES[0]) => {
-    setSelectedReportType(reportType);
-    form.setValue("reportType", reportType.id);
-    // Avançar para o próximo step (dados) após seleção
-    setCurrentStep(3);
-  };
-
-  const onSubmit = (data: ManualEntryFormData) => {
-    console.log("Form submitted:", data);
-    
-    // Simular salvamento dos dados
-    toast({
-      title: "Sucesso!",
-      description: `Relatório ${selectedReportType?.title} criado com sucesso para ${data.company.name}.`,
-      variant: "default",
+    createPeriodMutation.mutate({
+      branchId: selectedBranch.id,
+      month: newPeriodMonth,
+      year: newPeriodYear,
+      currency: newPeriodCurrency
     });
+  };
+  
+  const handleContinue = () => {
+    if (!selectedBranch || !selectedPeriod) {
+      toast({ 
+        title: "Selecione filial e período", 
+        variant: "destructive" 
+      });
+      return;
+    }
     
-    // TODO: Implementar envio real para API
-    // Voltar para seleção de relatórios para criar novo relatório
-    form.reset({
-      company: data.company, // Manter dados da empresa
-    });
-    setCurrentStep(2); // Voltar para seleção de tipo de relatório
-    setSelectedReportType(null);
+    if (currentForm) {
+      setStep("edit");
+    } else {
+      createFormMutation.mutate(selectedPeriod.id);
+    }
   };
-
-  // Função auxiliar para verificar se string é um valor válido (não vazio ou "0")
-  const isValidValue = (value: any): boolean => {
-    return value && value !== "0" && value.toString().trim() !== "";
+  
+  const handleBack = () => {
+    setStep("select");
+    setActiveTab(TAB_CONFIGS[0].key);
   };
-
-  const renderStepContent = () => {
-    switch (currentStep) {
-      case 1:
-        return (
+  
+  // STEP 1: Branch and Period Selection
+  if (step === "select") {
+    return (
+      <PageTransition>
+        <div className="p-6 max-w-4xl mx-auto">
           <FadeIn>
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-semibold text-foreground mb-3">
-                  Informações da Empresa
-                </h2>
-                <p className="text-muted-foreground">
-                  Dados básicos para contextualizar a análise financeira
-                </p>
-              </div>
-
-              <div className="max-w-md mx-auto space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-foreground mb-2 block">
-                    Nome da Empresa
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-                    placeholder="Ex: Empresa ABC Ltda"
-                    data-testid="input-company-name"
-                    {...form.register("company.name")}
-                  />
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-foreground mb-2 block">
-                    Período de Referência
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-                    placeholder="Ex: Janeiro 2024"
-                    data-testid="input-period"
-                    {...form.register("company.period")}
-                  />
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-foreground mb-2 block">
-                    Moeda
-                  </label>
-                  <select
-                    className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-                    data-testid="select-currency"
-                    {...form.register("company.currency")}
-                  >
-                    <option value="BRL">Real Brasileiro (BRL)</option>
-                    <option value="USD">Dólar Americano (USD)</option>
-                    <option value="EUR">Euro (EUR)</option>
-                  </select>
-                </div>
-              </div>
+            <div className="mb-8">
+              <h1 className="text-3xl font-semibold text-foreground mb-2">
+                Entrada Manual de Dados
+              </h1>
+              <p className="text-muted-foreground">
+                Selecione ou crie uma filial e período para iniciar
+              </p>
             </div>
-          </FadeIn>
-        );
-
-      case 2:
-        return (
-          <StaggerContainer>
-            <div className="space-y-6">
-              <FadeIn>
-                <div className="text-center mb-8">
-                  <h2 className="text-2xl font-semibold text-foreground mb-3">
-                    Selecione o Tipo de Relatório
-                  </h2>
-                  <p className="text-muted-foreground">
-                    Escolha o tipo de análise financeira que deseja criar manualmente
-                  </p>
-                </div>
-              </FadeIn>
-
-              <div className="grid gap-6 md:grid-cols-3">
-                {REPORT_TYPES.map((type) => (
-                  <StaggerItem key={type.id}>
-                    <Card 
-                      className="cursor-pointer transition-all duration-200 hover-elevate border-2 hover:border-primary/20"
-                      onClick={() => handleReportTypeSelect(type)}
-                      data-testid={`card-report-type-${type.id}`}
-                    >
-                      <CardContent className="p-6 text-center">
-                        <div className={`inline-flex items-center justify-center w-16 h-16 rounded-lg ${type.color} mb-4`}>
-                          <type.icon className="w-8 h-8 text-white" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          {type.title}
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                          {type.description}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </StaggerItem>
-                ))}
-              </div>
-            </div>
-          </StaggerContainer>
-        );
-
-      case 3:
-        return (
-          <FadeIn>
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-semibold text-foreground mb-3">
-                  Entrada de Dados Financeiros
-                </h2>
-                <p className="text-muted-foreground">
-                  Insira os valores para {selectedReportType?.title}
-                </p>
-              </div>
-
-              {/* Formulário DRE */}
-              {selectedReportType?.id === "dre" && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Demonstração do Resultado do Exercício (DRE)</CardTitle>
-                    <CardDescription>
-                      Insira os valores das contas de resultado
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Receita Bruta (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-                          data-testid="input-receita-bruta"
-                          {...form.register("dreData.receitaBruta")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.receitaBruta")}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Impostos sobre Vendas (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-
-                          data-testid="input-impostos-vendas"
-                          {...form.register("dreData.impostosSobreVendas")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.impostosSobreVendas")}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Custo dos Produtos Vendidos (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-
-                          data-testid="input-custo-produtos"
-                          {...form.register("dreData.custoProdutosVendidos")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.custoProdutosVendidos")}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Despesas de Vendas (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-
-                          data-testid="input-despesas-vendas"
-                          {...form.register("dreData.despesasVendas")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.despesasVendas")}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Despesas Administrativas (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-
-                          data-testid="input-despesas-administrativas"
-                          {...form.register("dreData.despesasAdministrativas")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.despesasAdministrativas")}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Despesas Financeiras (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-
-                          data-testid="input-despesas-financeiras"
-                          {...form.register("dreData.despesasFinanceiras")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.despesasFinanceiras")}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Receitas Financeiras (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-
-                          data-testid="input-receitas-financeiras"
-                          {...form.register("dreData.receitasFinanceiras")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.receitasFinanceiras")}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">
-                          Imposto de Renda (R$)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="R$ 0,00"
-                          className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-
-                          data-testid="input-imposto-renda"
-                          {...form.register("dreData.impostoRenda")}
-                          onBlur={createCurrencyBlurHandler(form, "dreData.impostoRenda")}
-                        />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Formulário Balanço Patrimonial */}
-              {selectedReportType?.id === "balance_sheet" && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Balanço Patrimonial</CardTitle>
-                    <CardDescription>
-                      Insira os valores dos ativos, passivos e patrimônio líquido
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-foreground mb-4">Ativo</h3>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Caixa e Equivalentes (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-caixa-equivalentes"
-                            {...form.register("balanceData.caixaEquivalentes")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.caixaEquivalentes")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Contas a Receber (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-contas-receber"
-                            {...form.register("balanceData.contasReceber")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.contasReceber")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Estoques (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-estoques"
-                            {...form.register("balanceData.estoques")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.estoques")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Outros Ativos Circulantes (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-outros-ativos-circulantes"
-                            {...form.register("balanceData.outrosAtivosCirculantes")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.outrosAtivosCirculantes")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Imobilizado (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-imobilizado"
-                            {...form.register("balanceData.imobilizado")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.imobilizado")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Intangível (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-intangivel"
-                            {...form.register("balanceData.intangivel")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.intangivel")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Outros Ativos Não Circulantes (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-outros-ativos-nao-circulantes"
-                            {...form.register("balanceData.outrosAtivosNaoCirculantes")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.outrosAtivosNaoCirculantes")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div>
-                      <h3 className="text-lg font-medium text-foreground mb-4">Passivo</h3>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Contas a Pagar (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-contas-pagar"
-                            {...form.register("balanceData.contasPagar")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.contasPagar")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Empréstimos e Financiamentos (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-emprestimos-financiamentos"
-                            {...form.register("balanceData.emprestimosFinanciamentos")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.emprestimosFinanciamentos")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Obrigações Trabalhistas (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-obrigacoes-trabalhistas"
-                            {...form.register("balanceData.obrigacoesTrabalhistas")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.obrigacoesTrabalhistas")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Obrigações Tributárias (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-obrigacoes-tributarias"
-                            {...form.register("balanceData.obrigacoesTributarias")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.obrigacoesTributarias")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Empréstimos de Longo Prazo (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-emprestimos-longo-prazo"
-                            {...form.register("balanceData.emprestimosLongoPrazo")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.emprestimosLongoPrazo")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Outros Passivos Não Circulantes (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-outros-passivos-nao-circulantes"
-                            {...form.register("balanceData.outrosPassivosNaoCirculantes")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.outrosPassivosNaoCirculantes")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Capital Social (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-capital-social"
-                            {...form.register("balanceData.capitalSocial")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.capitalSocial")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Reservas (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-reservas"
-                            {...form.register("balanceData.reservas")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.reservas")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Lucros Acumulados (R$)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="R$ 0,00"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-lucros-acumulados"
-                            {...form.register("balanceData.lucrosAcumulados")}
-                            onBlur={createCurrencyBlurHandler(form, "balanceData.lucrosAcumulados")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Formulário Fluxo de Caixa */}
-              {selectedReportType?.id === "cash_flow" && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Fluxo de Caixa</CardTitle>
-                    <CardDescription>
-                      Insira os valores das atividades operacionais, de investimento e financiamento
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-foreground mb-4">Atividades Operacionais</h3>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Recebimento de Clientes (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-recebimento-clientes"
-                            {...form.register("cashFlowData.recebimentoClientes")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.recebimentoClientes")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Pagamento a Fornecedores (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-pagamento-fornecedores"
-                            {...form.register("cashFlowData.pagamentoFornecedores")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoFornecedores")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Pagamento de Salários (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-pagamento-salarios"
-                            {...form.register("cashFlowData.pagamentoSalarios")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoSalarios")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Pagamento de Impostos (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-pagamento-impostos"
-                            {...form.register("cashFlowData.pagamentoImpostos")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoImpostos")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Outras Receitas Operacionais (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-outras-receitas-operacionais"
-                            {...form.register("cashFlowData.outrasReceitasOperacionais")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.outrasReceitasOperacionais")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Outras Despesas Operacionais (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-outras-despesas-operacionais"
-                            {...form.register("cashFlowData.outrasDespesasOperacionais")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.outrasDespesasOperacionais")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div>
-                      <h3 className="text-lg font-medium text-foreground mb-4">Atividades de Investimento</h3>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Aquisição de Ativos (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-aquisicao-ativos"
-                            {...form.register("cashFlowData.aquisicaoAtivos")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.aquisicaoAtivos")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Venda de Ativos (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-venda-ativos"
-                            {...form.register("cashFlowData.vendaAtivos")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.vendaAtivos")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Investimentos Financeiros (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-investimentos-financeiros"
-                            {...form.register("cashFlowData.investimentosFinanceiros")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.investimentosFinanceiros")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div>
-                      <h3 className="text-lg font-medium text-foreground mb-4">Atividades de Financiamento</h3>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Captação de Empréstimos (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-captacao-emprestimos"
-                            {...form.register("cashFlowData.captacaoEmprestimos")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.captacaoEmprestimos")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Pagamento de Empréstimos (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-pagamento-emprestimos"
-                            {...form.register("cashFlowData.pagamentoEmprestimos")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.pagamentoEmprestimos")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Aporte de Capital (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-aporte-capital"
-                            {...form.register("cashFlowData.aporteCapital")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.aporteCapital")}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Distribuição de Lucros (R$)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-distribuicao-lucros"
-                            {...form.register("cashFlowData.distribuicaoLucros")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.distribuicaoLucros")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div>
-                      <h3 className="text-lg font-medium text-foreground mb-4">Saldos de Caixa</h3>
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <div>
-                          <label className="text-sm font-medium text-foreground mb-2 block">
-                            Saldo Inicial de Caixa (R$)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="R$ 0,00"
-                            className="w-full p-3 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/20 text-primary placeholder:text-primary"
-  
-                            data-testid="input-saldo-inicial"
-                            {...form.register("cashFlowData.saldoInicialCaixa")}
-                            onBlur={createCurrencyBlurHandler(form, "cashFlowData.saldoInicialCaixa")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </FadeIn>
-        );
-
-      case 4:
-        const formatCurrencyForDisplay = (value: string | undefined) => {
-          if (!value || value === "0") return "R$ 0,00";
-          return formatCurrencyFromString(value);
-        };
-
-        const reportType = form.watch("reportType");
-        const companyData = form.watch("company");
-        const dreData = form.watch("dreData");
-        const balanceData = form.watch("balanceData");
-        const cashFlowData = form.watch("cashFlowData");
-
-        return (
-          <FadeIn>
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-semibold text-foreground mb-3">
-                  Revisão e Confirmação
-                </h2>
-                <p className="text-muted-foreground">
-                  Confira as informações antes de finalizar
-                </p>
-              </div>
-
-              {/* Informações Gerais */}
+            
+            <div className="grid gap-6">
+              {/* Branch Selection */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Informações Gerais</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building2 className="w-5 h-5" />
+                    Filial
+                  </CardTitle>
+                  <CardDescription>
+                    Selecione uma filial existente ou crie uma nova
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div>
-                      <h3 className="font-medium text-foreground mb-2">Tipo de Relatório</h3>
-                      <p className="text-muted-foreground">{selectedReportType?.title}</p>
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-foreground mb-2">Moeda</h3>
-                      <p className="text-muted-foreground">{companyData?.currency}</p>
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-foreground mb-2">Empresa</h3>
-                      <p className="text-muted-foreground">{companyData?.name || "Não informado"}</p>
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-foreground mb-2">Período</h3>
-                      <p className="text-muted-foreground">{companyData?.period || "Não informado"}</p>
-                    </div>
-                  </div>
+                  {branchesLoading ? (
+                    <p className="text-sm text-muted-foreground">Carregando filiais...</p>
+                  ) : (
+                    <>
+                      {branches && branches.length > 0 && (
+                        <div>
+                          <Label>Filiais Existentes</Label>
+                          <div className="grid gap-2 mt-2">
+                            {branches.map((branch) => (
+                              <button
+                                key={branch.id}
+                                onClick={() => setSelectedBranch(branch)}
+                                data-testid={`button-select-branch-${branch.id}`}
+                                className={`
+                                  p-4 border rounded-md text-left transition-colors hover-elevate
+                                  ${selectedBranch?.id === branch.id 
+                                    ? 'border-primary bg-primary/5' 
+                                    : 'border-border'
+                                  }
+                                `}
+                              >
+                                <p className="font-medium text-foreground">{branch.name}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  Criada em {new Date(branch.createdAt).toLocaleDateString('pt-BR')}
+                                </p>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      <div>
+                        <Label>Criar Nova Filial</Label>
+                        <div className="flex gap-2 mt-2">
+                          <Input
+                            value={newBranchName}
+                            onChange={(e) => setNewBranchName(e.target.value)}
+                            placeholder="Nome da filial (ex: Matriz, Filial Centro)"
+                            data-testid="input-new-branch-name"
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleCreateBranch();
+                            }}
+                          />
+                          <Button
+                            onClick={handleCreateBranch}
+                            disabled={!newBranchName.trim() || createBranchMutation.isPending}
+                            data-testid="button-create-branch"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Criar
+                          </Button>
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </CardContent>
               </Card>
-
-              {/* Dados Financeiros - DRE */}
-              {reportType === "dre" && dreData && Object.values(dreData).some(isValidValue) && (
+              
+              {/* Period Selection */}
+              {selectedBranch && (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Dados da DRE</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                      <Calendar className="w-5 h-5" />
+                      Período
+                    </CardTitle>
+                    <CardDescription>
+                      Selecione um período existente ou crie um novo
+                    </CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <div className="grid gap-4 md:grid-cols-2">
-                      {isValidValue(dreData.receitaBruta) && (
-                        <div>
-                          <h3 className="font-medium text-foreground mb-1">Receita Bruta</h3>
-                          <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(dreData.receitaBruta)}</p>
-                        </div>
-                      )}
-                      {isValidValue(dreData.impostosSobreVendas) && (
-                        <div>
-                          <h3 className="font-medium text-foreground mb-1">Impostos sobre Vendas</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.impostosSobreVendas)}</p>
-                        </div>
-                      )}
-                      {isValidValue(dreData.custoProdutosVendidos) && (
-                        <div>
-                          <h3 className="font-medium text-foreground mb-1">Custo dos Produtos Vendidos</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.custoProdutosVendidos)}</p>
-                        </div>
-                      )}
-                      {isValidValue(dreData.despesasVendas) && (
-                        <div>
-                          <h3 className="font-medium text-foreground mb-1">Despesas de Vendas</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.despesasVendas)}</p>
-                        </div>
-                      )}
-                      {isValidValue(dreData.despesasAdministrativas) && (
-                        <div>
-                          <h3 className="font-medium text-foreground mb-1">Despesas Administrativas</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.despesasAdministrativas)}</p>
-                        </div>
-                      )}
-                      {isValidValue(dreData.despesasFinanceiras) && (
-                        <div>
-                          <h3 className="font-medium text-foreground mb-1">Despesas Financeiras</h3>
-                          <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(dreData.despesasFinanceiras)}</p>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Dados Financeiros - Balanço */}
-              {reportType === "balance_sheet" && balanceData && Object.values(balanceData).some(isValidValue) && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Dados do Balanço Patrimonial</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-6">
-                      {/* Ativo */}
-                      <div>
-                        <h3 className="text-lg font-medium text-foreground mb-4">Ativo</h3>
-                        <div className="grid gap-4 md:grid-cols-2">
-                          {isValidValue(balanceData.caixaEquivalentes) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Caixa e Equivalentes</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.caixaEquivalentes)}</p>
-                            </div>
-                          )}
-                          {isValidValue(balanceData.contasReceber) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Contas a Receber</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.contasReceber)}</p>
-                            </div>
-                          )}
-                          {isValidValue(balanceData.estoques) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Estoques</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.estoques)}</p>
-                            </div>
-                          )}
-                          {isValidValue(balanceData.imobilizado) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Imobilizado</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(balanceData.imobilizado)}</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {/* Passivo */}
-                      <div>
-                        <h3 className="text-lg font-medium text-foreground mb-4">Passivo e Patrimônio Líquido</h3>
-                        <div className="grid gap-4 md:grid-cols-2">
-                          {isValidValue(balanceData.contasPagar) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Contas a Pagar</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(balanceData.contasPagar)}</p>
-                            </div>
-                          )}
-                          {isValidValue(balanceData.emprestimosFinanciamentos) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Empréstimos e Financiamentos</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(balanceData.emprestimosFinanciamentos)}</p>
-                            </div>
-                          )}
-                          {isValidValue(balanceData.capitalSocial) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Capital Social</h4>
-                              <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(balanceData.capitalSocial)}</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Dados Financeiros - Fluxo de Caixa */}
-              {reportType === "cash_flow" && cashFlowData && Object.values(cashFlowData).some(isValidValue) && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Dados do Fluxo de Caixa</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-6">
-                      {/* Operacionais */}
-                      <div>
-                        <h3 className="text-lg font-medium text-foreground mb-4">Atividades Operacionais</h3>
-                        <div className="grid gap-4 md:grid-cols-2">
-                          {isValidValue(cashFlowData.recebimentoClientes) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Recebimento de Clientes</h4>
-                              <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(cashFlowData.recebimentoClientes)}</p>
-                            </div>
-                          )}
-                          {isValidValue(cashFlowData.pagamentoFornecedores) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Pagamento a Fornecedores</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(cashFlowData.pagamentoFornecedores)}</p>
-                            </div>
-                          )}
-                          {isValidValue(cashFlowData.pagamentoSalarios) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Pagamento de Salários</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(cashFlowData.pagamentoSalarios)}</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {/* Investimento e Financiamento */}
-                      <div>
-                        <h3 className="text-lg font-medium text-foreground mb-4">Investimento e Financiamento</h3>
-                        <div className="grid gap-4 md:grid-cols-2">
-                          {isValidValue(cashFlowData.aquisicaoAtivos) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Aquisição de Ativos</h4>
-                              <p className="text-xl font-semibold text-red-600">{formatCurrencyForDisplay(cashFlowData.aquisicaoAtivos)}</p>
-                            </div>
-                          )}
-                          {isValidValue(cashFlowData.captacaoEmprestimos) && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Captação de Empréstimos</h4>
-                              <p className="text-xl font-semibold text-green-600">{formatCurrencyForDisplay(cashFlowData.captacaoEmprestimos)}</p>
-                            </div>
-                          )}
-                          {cashFlowData.saldoInicialCaixa !== undefined && (
-                            <div>
-                              <h4 className="font-medium text-foreground mb-1">Saldo Inicial de Caixa</h4>
-                              <p className="text-xl font-semibold text-blue-600">{formatCurrencyForDisplay(cashFlowData.saldoInicialCaixa)}</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </FadeIn>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <PageTransition>
-      <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <FadeIn>
-            <div className="max-w-4xl mx-auto">
-              {/* Header */}
-              <div className="text-center mb-8">
-                <h1 className="text-3xl font-semibold text-foreground mb-3">
-                  Entrada Manual de Dados
-                </h1>
-                <p className="text-muted-foreground">
-                  Crie relatórios financeiros inserindo dados manualmente
-                </p>
-              </div>
-
-              {/* Progress */}
-              <Card className="mb-8">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-sm font-medium text-foreground">
-                      Progresso
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {currentStep} de {STEPS.length}
-                    </span>
-                  </div>
-                  <Progress value={progress} className="mb-4" data-testid="progress-wizard" />
-                  
-                  <div className="flex justify-between">
-                    {STEPS.map((step) => (
-                      <div
-                        key={step.id}
-                        className={`text-center ${
-                          step.id <= currentStep ? "text-primary" : "text-muted-foreground"
-                        }`}
-                      >
-                        <div
-                          className={`w-8 h-8 rounded-full border-2 mx-auto mb-2 flex items-center justify-center text-sm font-medium ${
-                            step.id <= currentStep
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-muted-foreground"
-                          }`}
-                        >
-                          {step.id}
-                        </div>
-                        <div className="text-xs hidden md:block">{step.title}</div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Content */}
-              <FormProvider {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)}>
-                  <Card className="mb-8">
-                    <CardContent className="p-8">
-                      {renderStepContent()}
-                    </CardContent>
-                  </Card>
-
-                  {/* Navigation */}
-                  <div className="flex justify-between">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handlePrevious}
-                      disabled={currentStep === 1}
-                      data-testid="button-previous"
-                    >
-                      <ChevronLeft className="w-4 h-4 mr-2" />
-                      Anterior
-                    </Button>
-
-                    {currentStep < STEPS.length ? (
-                      <Button
-                        type="button"
-                        onClick={handleNext}
-                        disabled={currentStep === 2 && !selectedReportType}
-                        data-testid="button-next"
-                      >
-                        Próximo
-                        <ChevronRight className="w-4 h-4 ml-2" />
-                      </Button>
+                  <CardContent className="space-y-4">
+                    {periodsLoading ? (
+                      <p className="text-sm text-muted-foreground">Carregando períodos...</p>
                     ) : (
-                      <Button
-                        type="submit"
-                        data-testid="button-submit"
-                      >
-                        Finalizar
-                        <ChevronRight className="w-4 h-4 ml-2" />
-                      </Button>
+                      <>
+                        {periods && periods.length > 0 && (
+                          <div>
+                            <Label>Períodos Existentes</Label>
+                            <div className="grid gap-2 mt-2">
+                              {periods.map((period) => (
+                                <button
+                                  key={period.id}
+                                  onClick={() => setSelectedPeriod(period)}
+                                  data-testid={`button-select-period-${period.id}`}
+                                  className={`
+                                    p-4 border rounded-md text-left transition-colors hover-elevate
+                                    ${selectedPeriod?.id === period.id 
+                                      ? 'border-primary bg-primary/5' 
+                                      : 'border-border'
+                                    }
+                                  `}
+                                >
+                                  <p className="font-medium text-foreground">
+                                    {MONTHS[period.month - 1].label} / {period.year}
+                                  </p>
+                                  <p className="text-sm text-muted-foreground">
+                                    Moeda: {period.currency}
+                                  </p>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        
+                        <div>
+                          <Label>Criar Novo Período</Label>
+                          <div className="grid grid-cols-3 gap-2 mt-2">
+                            <Select 
+                              value={newPeriodMonth.toString()} 
+                              onValueChange={(v) => setNewPeriodMonth(parseInt(v))}
+                            >
+                              <SelectTrigger data-testid="select-new-period-month">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {MONTHS.map((month) => (
+                                  <SelectItem key={month.value} value={month.value.toString()}>
+                                    {month.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            
+                            <Input
+                              type="number"
+                              value={newPeriodYear}
+                              onChange={(e) => setNewPeriodYear(parseInt(e.target.value) || new Date().getFullYear())}
+                              placeholder="Ano"
+                              data-testid="input-new-period-year"
+                            />
+                            
+                            <Select 
+                              value={newPeriodCurrency} 
+                              onValueChange={setNewPeriodCurrency}
+                            >
+                              <SelectTrigger data-testid="select-new-period-currency">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {CURRENCIES.map((currency) => (
+                                  <SelectItem key={currency.value} value={currency.value}>
+                                    {currency.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <Button
+                            onClick={handleCreatePeriod}
+                            disabled={!selectedBranch || createPeriodMutation.isPending}
+                            className="mt-2 w-full"
+                            data-testid="button-create-period"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Criar Período
+                          </Button>
+                        </div>
+                      </>
                     )}
-                  </div>
-                </form>
-              </FormProvider>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {/* Continue Button */}
+              {selectedBranch && selectedPeriod && (
+                <Button
+                  onClick={handleContinue}
+                  disabled={createFormMutation.isPending}
+                  size="lg"
+                  className="w-full"
+                  data-testid="button-continue-to-form"
+                >
+                  Continuar para Formulário
+                </Button>
+              )}
             </div>
           </FadeIn>
         </div>
+      </PageTransition>
+    );
+  }
+  
+  // STEP 2: 8 Dynamic Tabs
+  return (
+    <PageTransition>
+      <div className="p-6">
+        <FadeIn>
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleBack}
+                  data-testid="button-back-to-selection"
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" />
+                  Voltar
+                </Button>
+              </div>
+              <h1 className="text-3xl font-semibold text-foreground">
+                {selectedBranch?.name} - {MONTHS[(selectedPeriod?.month || 1) - 1].label}/{selectedPeriod?.year}
+              </h1>
+              <p className="text-muted-foreground">
+                Preencha os campos financeiros nas abas abaixo
+              </p>
+            </div>
+          </div>
+          
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid grid-cols-4 lg:grid-cols-8 gap-2 h-auto p-1" data-testid="tabs-manual-entry">
+              {TAB_CONFIGS.map((tab) => (
+                <TabsTrigger 
+                  key={tab.key} 
+                  value={tab.key}
+                  className="text-xs lg:text-sm"
+                  data-testid={`tab-trigger-${tab.key.toLowerCase()}`}
+                >
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            
+            {TAB_CONFIGS.map((tab) => (
+              <TabsContent key={tab.key} value={tab.key} className="mt-6">
+                <TabContent
+                  formId={currentForm?.id || ""}
+                  tabName={tab.key}
+                  tabLabel={tab.label}
+                />
+              </TabsContent>
+            ))}
+          </Tabs>
+        </FadeIn>
       </div>
     </PageTransition>
   );
 }
+
+// Tab Content Component
+function TabContent({ 
+  formId, 
+  tabName, 
+  tabLabel 
+}: { 
+  formId: string; 
+  tabName: string; 
+  tabLabel: string; 
+}) {
+  const { toast } = useToast();
+  const [isAddFieldOpen, setIsAddFieldOpen] = useState(false);
+  
+  // Query: fetch fields for this tab
+  const { data: fields, isLoading } = useQuery<ManualField[]>({
+    queryKey: ["/api/manual-fields/form", formId, "tab", tabName],
+    enabled: !!formId
+  });
+  
+  // Mutation: create field
+  const createFieldMutation = useMutation({
+    mutationFn: (data: any) => 
+      apiRequest("/api/manual-fields", { method: "POST", body: data }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/manual-fields/form", formId, "tab", tabName] 
+      });
+      toast({ 
+        title: "Campo criado!", 
+        description: "O novo campo foi adicionado com sucesso." 
+      });
+      setIsAddFieldOpen(false);
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Erro ao criar campo", 
+        description: error.message || "Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  const handleAddField = (fieldData: any) => {
+    const displayOrder = (fields?.length || 0) + 1;
+    createFieldMutation.mutate({
+      formId,
+      tabName,
+      fieldKey: `field_${Date.now()}`,
+      displayOrder,
+      isUserCreated: true,
+      isActive: true,
+      ...fieldData
+    });
+  };
+  
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>{tabLabel}</CardTitle>
+            <CardDescription>
+              Adicione e preencha os campos financeiros desta seção
+            </CardDescription>
+          </div>
+          <Button
+            onClick={() => setIsAddFieldOpen(true)}
+            data-testid={`button-add-field-${tabName.toLowerCase()}`}
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Adicionar Campo
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Carregando campos...</p>
+        ) : fields && fields.length > 0 ? (
+          <div className="space-y-4" data-testid={`fields-container-${tabName.toLowerCase()}`}>
+            {fields
+              .filter(f => !f.parentFieldId)
+              .sort((a, b) => a.displayOrder - b.displayOrder)
+              .map((field) => (
+                <FieldRenderer
+                  key={field.id}
+                  field={field}
+                  allFields={fields}
+                  formId={formId}
+                  tabName={tabName}
+                />
+              ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground mb-4">
+              Nenhum campo adicionado ainda
+            </p>
+            <Button
+              onClick={() => setIsAddFieldOpen(true)}
+              variant="outline"
+              data-testid={`button-add-first-field-${tabName.toLowerCase()}`}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Adicionar Primeiro Campo
+            </Button>
+          </div>
+        )}
+      </CardContent>
+      
+      {/* Add Field Dialog */}
+      <AddFieldDialog
+        isOpen={isAddFieldOpen}
+        onClose={() => setIsAddFieldOpen(false)}
+        onAdd={handleAddField}
+        isPending={createFieldMutation.isPending}
+        existingFields={fields || []}
+      />
+    </Card>
+  );
+}
+
+// Field Renderer - Uses DynamicField or HierarchicalField based on field type
+function FieldRenderer({ 
+  field, 
+  allFields,
+  formId,
+  tabName
+}: { 
+  field: ManualField; 
+  allFields: ManualField[];
+  formId: string;
+  tabName: string;
+}) {
+  const { toast } = useToast();
+  const subfields = allFields.filter(f => f.parentFieldId === field.id);
+  const hasSubfields = subfields.length > 0 || field.fieldType === "CALCULATED";
+  
+  // Mutation: delete field
+  const deleteFieldMutation = useMutation({
+    mutationFn: (fieldId: string) =>
+      apiRequest(`/api/manual-fields/${fieldId}`, { method: "DELETE" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["/api/manual-fields/form", formId, "tab", tabName]
+      });
+      toast({
+        title: "Campo removido!",
+        description: "O campo foi removido com sucesso."
+      });
+    }
+  });
+  
+  const handleDelete = () => {
+    if (confirm(`Tem certeza que deseja remover o campo "${field.label}"?`)) {
+      deleteFieldMutation.mutate(field.id);
+    }
+  };
+  
+  // If field has subfields or is calculated, use HierarchicalField
+  if (hasSubfields) {
+    return (
+      <HierarchicalField
+        field={field}
+        allFields={allFields}
+        formId={formId}
+        tabName={tabName}
+      />
+    );
+  }
+  
+  // Otherwise use DynamicField
+  return (
+    <DynamicField
+      field={field}
+      onDelete={field.isUserCreated ? handleDelete : undefined}
+    />
+  );
+}
+

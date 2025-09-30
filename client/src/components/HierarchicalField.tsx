@@ -1,0 +1,210 @@
+import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { DynamicField } from "./DynamicField";
+import type { ManualField, ManualFieldValue } from "@shared/schema";
+
+interface HierarchicalFieldProps {
+  field: ManualField;
+  allFields: ManualField[];
+  formId: string;
+  tabName: string;
+  onAddSubfield?: () => void;
+}
+
+// Currency formatting utilities
+const formatCurrencyFromString = (numericStr: string): string => {
+  if (!numericStr || numericStr === "0") return "R$ 0,00";
+  
+  const parts = numericStr.split(".");
+  const integerPart = parts[0];
+  const decimalPart = parts[1] || "00";
+  
+  const formattedInteger = addThousandsSeparator(integerPart);
+  const formattedDecimal = (decimalPart + "00").substring(0, 2);
+  
+  return `R$ ${formattedInteger},${formattedDecimal}`;
+};
+
+const addThousandsSeparator = (numStr: string): string => {
+  if (!numStr || numStr === "0") return "0";
+  
+  const cleaned = numStr.replace(/^0+/, "") || "0";
+  
+  let result = "";
+  for (let i = cleaned.length - 1; i >= 0; i--) {
+    const position = cleaned.length - 1 - i;
+    if (position > 0 && position % 3 === 0) {
+      result = "." + result;
+    }
+    result = cleaned[i] + result;
+  }
+  
+  return result;
+};
+
+export function HierarchicalField({ 
+  field, 
+  allFields, 
+  formId, 
+  tabName,
+  onAddSubfield 
+}: HierarchicalFieldProps) {
+  const [isAddingSubfield, setIsAddingSubfield] = useState(false);
+  const [subfieldLabel, setSubfieldLabel] = useState("");
+  
+  // Get subfields
+  const subfields = allFields
+    .filter(f => f.parentFieldId === field.id)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+  
+  // Query: fetch all field values for subfields
+  const subfieldIds = subfields.map(sf => sf.id);
+  const { data: allValues } = useQuery<Record<string, ManualFieldValue[]>>({
+    queryKey: ["/api/manual-field-values", "multiple", subfieldIds.join(",")],
+    queryFn: async () => {
+      const results: Record<string, ManualFieldValue[]> = {};
+      for (const id of subfieldIds) {
+        const values = await apiRequest(`/api/manual-field-values/${id}`);
+        results[id] = values || [];
+      }
+      return results;
+    },
+    enabled: subfieldIds.length > 0
+  });
+  
+  // Calculate sum of subfields
+  const calculateSum = (): string => {
+    if (!allValues || subfields.length === 0) return "0";
+    
+    let sum = 0;
+    subfields.forEach(subfield => {
+      const values = allValues[subfield.id];
+      if (values && values.length > 0) {
+        const value = parseFloat(values[0].value);
+        if (!isNaN(value)) {
+          sum += value;
+        }
+      }
+    });
+    
+    return sum.toFixed(2);
+  };
+  
+  // Mutation: create subfield
+  const createSubfieldMutation = useMutation({
+    mutationFn: (data: any) =>
+      apiRequest("/api/manual-fields", { method: "POST", body: data }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["/api/manual-fields/form", formId, "tab", tabName]
+      });
+      setSubfieldLabel("");
+      setIsAddingSubfield(false);
+    }
+  });
+  
+  const handleAddSubfield = () => {
+    if (!subfieldLabel.trim()) return;
+    
+    const displayOrder = subfields.length + 1;
+    createSubfieldMutation.mutate({
+      formId,
+      tabName,
+      fieldKey: `field_${Date.now()}`,
+      label: subfieldLabel.trim(),
+      fieldType: "MONEY", // Subfields are always money for sum calculation
+      parentFieldId: field.id,
+      displayOrder,
+      isUserCreated: true,
+      isActive: true
+    });
+  };
+  
+  return (
+    <div className="border rounded-md p-4 bg-card" data-testid={`hierarchical-field-${field.id}`}>
+      {/* Parent Field Header with Calculated Sum */}
+      <div className="flex items-center justify-between mb-4 pb-3 border-b">
+        <div className="flex-1">
+          <Label className="text-lg font-semibold text-foreground">{field.label}</Label>
+          <p className="text-sm text-muted-foreground mt-1">Soma dos subcampos</p>
+        </div>
+        <div className="text-2xl font-bold text-primary" data-testid={`calculated-sum-${field.id}`}>
+          {formatCurrencyFromString(calculateSum())}
+        </div>
+      </div>
+      
+      {/* Subfields */}
+      <div className="space-y-4 ml-6 border-l-2 border-border pl-6">
+        {subfields.map((subfield) => (
+          <DynamicField
+            key={subfield.id}
+            field={subfield}
+          />
+        ))}
+        
+        {subfields.length === 0 && !isAddingSubfield && (
+          <p className="text-sm text-muted-foreground italic">
+            Nenhum subcampo adicionado ainda
+          </p>
+        )}
+      </div>
+      
+      {/* Add Subfield Section */}
+      <div className="mt-4 ml-6 border-l-2 border-border pl-6">
+        {isAddingSubfield ? (
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={subfieldLabel}
+              onChange={(e) => setSubfieldLabel(e.target.value)}
+              placeholder="Nome do subcampo"
+              className="flex-1 p-2 border rounded-md text-sm"
+              data-testid={`input-subfield-label-${field.id}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleAddSubfield();
+                if (e.key === 'Escape') {
+                  setIsAddingSubfield(false);
+                  setSubfieldLabel("");
+                }
+              }}
+              autoFocus
+            />
+            <Button
+              size="sm"
+              onClick={handleAddSubfield}
+              disabled={!subfieldLabel.trim() || createSubfieldMutation.isPending}
+              data-testid={`button-confirm-subfield-${field.id}`}
+            >
+              Adicionar
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setIsAddingSubfield(false);
+                setSubfieldLabel("");
+              }}
+              data-testid={`button-cancel-subfield-${field.id}`}
+            >
+              Cancelar
+            </Button>
+          </div>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsAddingSubfield(true)}
+            data-testid={`button-add-subfield-${field.id}`}
+          >
+            <Plus className="w-3 h-3 mr-2" />
+            Adicionar Subcampo
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

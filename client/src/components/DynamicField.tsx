@@ -1,0 +1,447 @@
+import { useState, useEffect } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon, Plus, Trash2 } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+import type { ManualField, ManualFieldValue } from "@shared/schema";
+
+// Currency formatting utilities
+const parseCurrency = (value: string): string | undefined => {
+  if (!value || value.trim() === "") return undefined;
+  
+  let cleaned = value.replace(/[R$\s]/g, "");
+  
+  if (cleaned.includes(",")) {
+    const parts = cleaned.split(",");
+    if (parts.length === 2) {
+      const integerPart = parts[0].replace(/\./g, "");
+      const decimalPart = parts[1];
+      cleaned = `${integerPart}.${decimalPart}`;
+    }
+  } else {
+    cleaned = cleaned.replace(/\./g, "");
+  }
+  
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return undefined;
+  
+  return cleaned;
+};
+
+const formatCurrencyFromString = (numericStr: string): string => {
+  if (!numericStr || numericStr === "0") return "";
+  
+  const parts = numericStr.split(".");
+  const integerPart = parts[0];
+  const decimalPart = parts[1] || "00";
+  
+  const formattedInteger = addThousandsSeparator(integerPart);
+  const formattedDecimal = (decimalPart + "00").substring(0, 2);
+  
+  return `R$ ${formattedInteger},${formattedDecimal}`;
+};
+
+const addThousandsSeparator = (numStr: string): string => {
+  if (!numStr || numStr === "0") return "0";
+  
+  const cleaned = numStr.replace(/^0+/, "") || "0";
+  
+  let result = "";
+  for (let i = cleaned.length - 1; i >= 0; i--) {
+    const position = cleaned.length - 1 - i;
+    if (position > 0 && position % 3 === 0) {
+      result = "." + result;
+    }
+    result = cleaned[i] + result;
+  }
+  
+  return result;
+};
+
+interface DynamicFieldProps {
+  field: ManualField;
+  onDelete?: () => void;
+}
+
+export function DynamicField({ field, onDelete }: DynamicFieldProps) {
+  // Query: fetch field values
+  const { data: fieldValues } = useQuery<ManualFieldValue[]>({
+    queryKey: ["/api/manual-field-values", field.id],
+    enabled: !!field.id
+  });
+  
+  // Mutation: save field value
+  const saveValueMutation = useMutation({
+    mutationFn: (data: { fieldId: string; value: string; valueType: string; componentKey?: string }) =>
+      apiRequest("/api/manual-field-values", { method: "POST", body: data })
+  });
+  
+  // Get current value
+  const getCurrentValue = (componentKey?: string): string => {
+    if (!fieldValues || fieldValues.length === 0) return "";
+    const fieldValue = componentKey 
+      ? fieldValues.find(v => v.componentKey === componentKey)
+      : fieldValues[0];
+    return fieldValue?.value || "";
+  };
+  
+  // Save value with debounce
+  const handleSaveValue = (value: string, valueType: string = "MONEY", componentKey?: string) => {
+    if (value === getCurrentValue(componentKey)) return; // No change
+    
+    saveValueMutation.mutate({
+      fieldId: field.id,
+      value,
+      valueType,
+      componentKey
+    });
+  };
+  
+  switch (field.fieldType) {
+    case "MONEY":
+      return <MoneyField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
+    
+    case "TEXT":
+      return <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
+    
+    case "PERCENTAGE":
+      return <PercentageField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
+    
+    case "COMPOSITE":
+      return <CompositeField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
+    
+    case "CALCULATED":
+      return <CalculatedField field={field} />;
+    
+    case "TABLE":
+      return <TableField field={field} onDelete={onDelete} />;
+    
+    default:
+      return <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
+  }
+}
+
+// Money Field Component
+function MoneyField({ 
+  field, 
+  getCurrentValue, 
+  onSave,
+  onDelete 
+}: { 
+  field: ManualField; 
+  getCurrentValue: (key?: string) => string; 
+  onSave: (value: string, type: string, key?: string) => void;
+  onDelete?: () => void;
+}) {
+  const [displayValue, setDisplayValue] = useState("");
+  
+  useEffect(() => {
+    const value = getCurrentValue();
+    if (value) {
+      setDisplayValue(formatCurrencyFromString(value));
+    }
+  }, [getCurrentValue]);
+  
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const parsed = parseCurrency(e.target.value);
+    if (parsed) {
+      onSave(parsed, "MONEY");
+      setDisplayValue(formatCurrencyFromString(parsed));
+    } else if (!e.target.value.trim()) {
+      onSave("0", "MONEY");
+      setDisplayValue("");
+    }
+  };
+  
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <Label>{field.label}</Label>
+        {onDelete && field.isUserCreated && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDelete}
+            data-testid={`button-delete-field-${field.id}`}
+          >
+            <Trash2 className="w-3 h-3" />
+          </Button>
+        )}
+      </div>
+      <Input
+        value={displayValue}
+        onChange={(e) => setDisplayValue(e.target.value)}
+        onBlur={handleBlur}
+        placeholder="R$ 0,00"
+        data-testid={`input-money-${field.id}`}
+      />
+    </div>
+  );
+}
+
+// Text Field Component
+function TextField({ 
+  field, 
+  getCurrentValue, 
+  onSave,
+  onDelete 
+}: { 
+  field: ManualField; 
+  getCurrentValue: (key?: string) => string; 
+  onSave: (value: string, type: string, key?: string) => void;
+  onDelete?: () => void;
+}) {
+  const [value, setValue] = useState(getCurrentValue());
+  
+  useEffect(() => {
+    setValue(getCurrentValue());
+  }, [getCurrentValue]);
+  
+  const handleBlur = () => {
+    onSave(value, "TEXT");
+  };
+  
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <Label>{field.label}</Label>
+        {onDelete && field.isUserCreated && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDelete}
+            data-testid={`button-delete-field-${field.id}`}
+          >
+            <Trash2 className="w-3 h-3" />
+          </Button>
+        )}
+      </div>
+      <Input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={handleBlur}
+        placeholder={`Digite ${field.label.toLowerCase()}`}
+        data-testid={`input-text-${field.id}`}
+      />
+    </div>
+  );
+}
+
+// Percentage Field Component
+function PercentageField({ 
+  field, 
+  getCurrentValue, 
+  onSave,
+  onDelete 
+}: { 
+  field: ManualField; 
+  getCurrentValue: (key?: string) => string; 
+  onSave: (value: string, type: string, key?: string) => void;
+  onDelete?: () => void;
+}) {
+  const [value, setValue] = useState(getCurrentValue());
+  
+  useEffect(() => {
+    setValue(getCurrentValue());
+  }, [getCurrentValue]);
+  
+  const handleBlur = () => {
+    // Validate percentage (0-100)
+    const num = parseFloat(value);
+    if (!isNaN(num) && num >= 0 && num <= 100) {
+      onSave(value, "PERCENTAGE");
+    } else {
+      setValue(getCurrentValue());
+    }
+  };
+  
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <Label>{field.label}</Label>
+        {onDelete && field.isUserCreated && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDelete}
+            data-testid={`button-delete-field-${field.id}`}
+          >
+            <Trash2 className="w-3 h-3" />
+          </Button>
+        )}
+      </div>
+      <div className="relative">
+        <Input
+          type="number"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={handleBlur}
+          placeholder="0"
+          min="0"
+          max="100"
+          step="0.01"
+          data-testid={`input-percentage-${field.id}`}
+        />
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">%</span>
+      </div>
+    </div>
+  );
+}
+
+// Composite Field Component (e.g., Bank + Account + Balance)
+function CompositeField({ 
+  field, 
+  getCurrentValue, 
+  onSave,
+  onDelete 
+}: { 
+  field: ManualField; 
+  getCurrentValue: (key?: string) => string; 
+  onSave: (value: string, type: string, key?: string) => void;
+  onDelete?: () => void;
+}) {
+  const [bankName, setBankName] = useState(getCurrentValue("bank_name"));
+  const [accountNumber, setAccountNumber] = useState(getCurrentValue("account_number"));
+  const [balance, setBalance] = useState("");
+  
+  useEffect(() => {
+    setBankName(getCurrentValue("bank_name"));
+    setAccountNumber(getCurrentValue("account_number"));
+    const balanceValue = getCurrentValue("balance");
+    if (balanceValue) {
+      setBalance(formatCurrencyFromString(balanceValue));
+    }
+  }, [getCurrentValue]);
+  
+  const handleBalanceBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const parsed = parseCurrency(e.target.value);
+    if (parsed) {
+      onSave(parsed, "MONEY", "balance");
+      setBalance(formatCurrencyFromString(parsed));
+    } else if (!e.target.value.trim()) {
+      onSave("0", "MONEY", "balance");
+      setBalance("");
+    }
+  };
+  
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <Label className="text-base font-medium">{field.label}</Label>
+        {onDelete && field.isUserCreated && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDelete}
+            data-testid={`button-delete-field-${field.id}`}
+          >
+            <Trash2 className="w-3 h-3" />
+          </Button>
+        )}
+      </div>
+      
+      <div className="grid grid-cols-3 gap-3">
+        <div>
+          <Label className="text-sm">Banco</Label>
+          <Input
+            value={bankName}
+            onChange={(e) => setBankName(e.target.value)}
+            onBlur={() => onSave(bankName, "TEXT", "bank_name")}
+            placeholder="Nome do banco"
+            data-testid={`input-composite-bank-${field.id}`}
+          />
+        </div>
+        
+        <div>
+          <Label className="text-sm">Conta</Label>
+          <Input
+            value={accountNumber}
+            onChange={(e) => setAccountNumber(e.target.value)}
+            onBlur={() => onSave(accountNumber, "TEXT", "account_number")}
+            placeholder="Número da conta"
+            data-testid={`input-composite-account-${field.id}`}
+          />
+        </div>
+        
+        <div>
+          <Label className="text-sm">Saldo</Label>
+          <Input
+            value={balance}
+            onChange={(e) => setBalance(e.target.value)}
+            onBlur={handleBalanceBlur}
+            placeholder="R$ 0,00"
+            data-testid={`input-composite-balance-${field.id}`}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Calculated Field Component (Read-only sum of subfields)
+function CalculatedField({ field }: { field: ManualField }) {
+  // This will be enhanced to calculate sum of subfields
+  return (
+    <div className="space-y-2">
+      <Label>{field.label}</Label>
+      <div className="p-3 border rounded-md bg-muted text-muted-foreground">
+        R$ 0,00 (calculado automaticamente)
+      </div>
+    </div>
+  );
+}
+
+// Table Field Component (for structured data like top 15 expenses)
+function TableField({ field, onDelete }: { field: ManualField; onDelete?: () => void }) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <Label className="text-base font-medium">{field.label}</Label>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            data-testid={`button-add-table-row-${field.id}`}
+          >
+            <Plus className="w-3 h-3 mr-1" />
+            Adicionar Linha
+          </Button>
+          {onDelete && field.isUserCreated && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onDelete}
+              data-testid={`button-delete-field-${field.id}`}
+            >
+              <Trash2 className="w-3 h-3" />
+            </Button>
+          )}
+        </div>
+      </div>
+      
+      <div className="border rounded-md overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-muted">
+            <tr>
+              <th className="p-2 text-left text-sm font-medium">Descrição</th>
+              <th className="p-2 text-left text-sm font-medium">Valor</th>
+              <th className="p-2 w-12"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colSpan={3} className="p-8 text-center text-sm text-muted-foreground">
+                Nenhuma linha adicionada ainda
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
