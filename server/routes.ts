@@ -35,16 +35,9 @@ interface AuthenticatedRequest extends Request {
 // Middleware de autenticação
 async function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
-    // DEBUG: Log detalhado para diagnóstico
-    console.log('=== requireAuth DEBUG ===');
-    console.log('Headers:', JSON.stringify(req.headers, null, 2));
-    console.log('Cookies recebidos:', req.cookies);
-    console.log('Cookie header:', req.headers.cookie);
-    
     const sessionId = req.cookies?.session_id;
     
     if (!sessionId) {
-      console.log('ERRO: session_id não encontrado nos cookies');
       return res.status(401).json({ error: "Acesso negado: faça login" });
     }
     
@@ -226,16 +219,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       // Configurar cookie de sessão
-      console.log('=== LOGIN DEBUG ===');
-      console.log('Criando cookie session_id:', session.id);
-      console.log('Cookie config:', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 7 * 24 * 60 * 60 * 1000
-      });
-      
       res.cookie('session_id', session.id, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -243,8 +226,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         path: '/',
         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 dias
       });
-      
-      console.log('Cookie setado. Enviando resposta...');
       
       res.json({
         message: "Login realizado com sucesso",
