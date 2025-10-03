@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useRoute, useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -101,11 +102,18 @@ const CURRENCIES = [
 ];
 
 export default function ManualEntryPage() {
+  // Read URL parameters - try both routes
+  const [matchFull, paramsFull] = useRoute("/entrada-manual/:branchId/:periodId");
+  const [matchPartial, paramsPartial] = useRoute("/entrada-manual/:branchId");
+  const params = matchFull ? paramsFull : (matchPartial ? paramsPartial : null);
+  const [, setLocation] = useLocation();
+  
   const [step, setStep] = useState<"select" | "edit">("select");
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<ManualEntryPeriod | null>(null);
   const [currentForm, setCurrentForm] = useState<ManualForm | null>(null);
   const [activeTab, setActiveTab] = useState(TAB_CONFIGS[0].key);
+  const [isLoadingFromUrl, setIsLoadingFromUrl] = useState(false);
   
   // New branch/period creation
   const [newBranchName, setNewBranchName] = useState("");
@@ -115,10 +123,9 @@ export default function ManualEntryPage() {
   
   const { toast } = useToast();
   
-  // Query: fetch branches
+  // Query: fetch branches (always enabled for URL-based loading)
   const { data: branches, isLoading: branchesLoading } = useQuery<Branch[]>({
-    queryKey: ["/api/branches"],
-    enabled: step === "select"
+    queryKey: ["/api/branches"]
   });
   
   // Query: fetch periods for selected branch
@@ -183,6 +190,10 @@ export default function ManualEntryPage() {
     onSuccess: (newForm: ManualForm) => {
       setCurrentForm(newForm);
       setStep("edit");
+      // Update URL only after form is created
+      if (selectedBranch && selectedPeriod) {
+        setLocation(`/entrada-manual/${selectedBranch.id}/${selectedPeriod.id}`);
+      }
       toast({ 
         title: "Formulário iniciado!", 
         description: "Agora você pode adicionar campos nas abas." 
@@ -197,9 +208,83 @@ export default function ManualEntryPage() {
     }
   });
   
+  // Load data from URL parameters on mount (using React Query data)
+  useEffect(() => {
+    if (params && params.branchId && branches && !selectedBranch && !isLoadingFromUrl) {
+      const hasPeriodId = 'periodId' in params && params.periodId;
+      if (hasPeriodId) {
+        setIsLoadingFromUrl(true);
+      }
+      
+      const branch = branches.find(b => b.id === params.branchId);
+      if (branch) {
+        setSelectedBranch(branch);
+        // periods query will be enabled automatically when selectedBranch is set
+      } else {
+        toast({
+          title: "Filial não encontrada",
+          description: "A filial especificada na URL não existe",
+          variant: "destructive"
+        });
+        if (hasPeriodId) {
+          setIsLoadingFromUrl(false);
+        }
+      }
+    }
+  }, [params, branches, selectedBranch, isLoadingFromUrl, toast]);
+  
+  // Continue loading from URL: set period once periods are loaded
+  useEffect(() => {
+    if (params && 'periodId' in params && params.periodId && periods && selectedBranch && !selectedPeriod && isLoadingFromUrl) {
+      const period = periods.find(p => p.id === params.periodId);
+      if (period) {
+        setSelectedPeriod(period);
+        // form will be auto-fetched by the next useEffect
+      } else {
+        toast({
+          title: "Período não encontrado",
+          description: "O período especificado na URL não existe",
+          variant: "destructive"
+        });
+        setIsLoadingFromUrl(false);
+      }
+    }
+  }, [params, periods, selectedBranch, selectedPeriod, isLoadingFromUrl, toast]);
+  
+  // Final step: load form and go to edit mode
+  useEffect(() => {
+    if (selectedPeriod && isLoadingFromUrl && !currentForm) {
+      apiRequest("GET", `/api/manual-forms/period/${selectedPeriod.id}`)
+        .then(async (response) => {
+          if (response.ok) {
+            const form: ManualForm = await response.json();
+            setCurrentForm(form);
+            setStep("edit");
+          } else {
+            toast({
+              title: "Formulário não encontrado",
+              description: "Ainda não existe formulário para este período",
+              variant: "destructive"
+            });
+          }
+        })
+        .catch((error) => {
+          console.error("Error loading form from URL:", error);
+          toast({
+            title: "Erro ao carregar formulário",
+            description: "Não foi possível carregar o formulário",
+            variant: "destructive"
+          });
+        })
+        .finally(() => {
+          setIsLoadingFromUrl(false);
+        });
+    }
+  }, [selectedPeriod, isLoadingFromUrl, currentForm, toast]);
+  
   // Auto-fetch form when period is selected
   useEffect(() => {
-    if (selectedPeriod && step === "select") {
+    if (selectedPeriod && step === "select" && !params) {
       apiRequest("GET", `/api/manual-forms/period/${selectedPeriod.id}`)
         .then(async (response) => {
           if (response.ok) {
@@ -215,14 +300,14 @@ export default function ManualEntryPage() {
           setCurrentForm(null);
         });
     }
-  }, [selectedPeriod, step]);
+  }, [selectedPeriod, step, params]);
   
   // Safety check: if in edit mode but missing data, go back to select
   useEffect(() => {
-    if (step === "edit" && (!selectedBranch || !selectedPeriod || !currentForm)) {
+    if (step === "edit" && (!selectedBranch || !selectedPeriod || !currentForm) && !isLoadingFromUrl) {
       setStep("select");
     }
-  }, [step, selectedBranch, selectedPeriod, currentForm]);
+  }, [step, selectedBranch, selectedPeriod, currentForm, isLoadingFromUrl]);
   
   const handleCreateBranch = () => {
     if (!newBranchName.trim()) {
@@ -261,13 +346,18 @@ export default function ManualEntryPage() {
     }
     
     if (currentForm) {
+      // Form already exists - update URL and go to edit mode
+      setLocation(`/entrada-manual/${selectedBranch.id}/${selectedPeriod.id}`);
       setStep("edit");
     } else {
+      // Form doesn't exist - create it (URL will be updated in onSuccess)
       createFormMutation.mutate(selectedPeriod.id);
     }
   };
   
   const handleBack = () => {
+    // Return to selection screen and clear URL parameters
+    setLocation("/entrada-manual");
     setStep("select");
     setActiveTab(TAB_CONFIGS[0].key);
   };

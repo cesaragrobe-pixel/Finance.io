@@ -43,6 +43,8 @@ function ProtectedRouter() {
                     <ReportUpload />
                   </div>
                 } />
+                <Route path="/entrada-manual/:branchId/:periodId" component={() => <ManualEntryPage />} />
+                <Route path="/entrada-manual/:branchId" component={() => <ManualEntryPage />} />
                 <Route path="/entrada-manual" component={() => <ManualEntryPage />} />
                 
                 {/* Páginas de Relatórios */}
