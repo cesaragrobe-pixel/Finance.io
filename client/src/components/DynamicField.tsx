@@ -6,10 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Plus, Trash2 } from "lucide-react";
+import { CalendarIcon, Plus, Trash2, Pencil } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { ManualField, ManualFieldValue } from "@shared/schema";
+import { EditFieldDialog } from "./EditFieldDialog";
+import { useToast } from "@/hooks/use-toast";
 
 // Currency formatting utilities
 const parseCurrency = (value: string): string | undefined => {
@@ -66,9 +68,13 @@ const addThousandsSeparator = (numStr: string): string => {
 interface DynamicFieldProps {
   field: ManualField;
   onDelete?: () => void;
+  onEdit?: (newLabel: string) => void;
 }
 
-export function DynamicField({ field, onDelete }: DynamicFieldProps) {
+export function DynamicField({ field, onDelete, onEdit }: DynamicFieldProps) {
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const { toast } = useToast();
+  
   // Query: fetch field values
   const { data: fieldValues } = useQuery<ManualFieldValue[]>({
     queryKey: ["/api/manual-field-values", field.id],
@@ -82,6 +88,30 @@ export function DynamicField({ field, onDelete }: DynamicFieldProps) {
     onSuccess: () => {
       // Invalidate ALL field value queries to trigger re-fetch in all components
       queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values"] });
+    }
+  });
+  
+  // Mutation: update field label
+  const updateLabelMutation = useMutation({
+    mutationFn: async (newLabel: string) => {
+      const response = await apiRequest("PUT", `/api/manual-fields/${field.id}/label`, { label: newLabel });
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/manual-fields"] });
+      toast({
+        title: "Campo atualizado!",
+        description: "O nome do campo foi alterado com sucesso."
+      });
+      setIsEditDialogOpen(false);
+      if (onEdit) onEdit(updateLabelMutation.variables!);
+    },
+    onError: () => {
+      toast({
+        title: "Erro ao atualizar campo",
+        description: "Não foi possível alterar o nome do campo.",
+        variant: "destructive"
+      });
     }
   });
   
@@ -106,28 +136,33 @@ export function DynamicField({ field, onDelete }: DynamicFieldProps) {
     });
   };
   
-  switch (field.fieldType) {
-    case "MONEY":
-      return <MoneyField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
-    
-    case "TEXT":
-      return <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
-    
-    case "PERCENTAGE":
-      return <PercentageField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
-    
-    case "COMPOSITE":
-      return <CompositeField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
-    
-    case "CALCULATED":
-      return <CalculatedField field={field} />;
-    
-    case "TABLE":
-      return <TableField field={field} onDelete={onDelete} />;
-    
-    default:
-      return <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} />;
-  }
+  const handleEditClick = () => {
+    setIsEditDialogOpen(true);
+  };
+  
+  const handleSaveLabel = (newLabel: string) => {
+    updateLabelMutation.mutate(newLabel);
+  };
+  
+  return (
+    <>
+      {field.fieldType === "MONEY" && <MoneyField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
+      {field.fieldType === "TEXT" && <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
+      {field.fieldType === "PERCENTAGE" && <PercentageField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
+      {field.fieldType === "COMPOSITE" && <CompositeField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
+      {field.fieldType === "CALCULATED" && <CalculatedField field={field} onEdit={handleEditClick} />}
+      {field.fieldType === "TABLE" && <TableField field={field} onDelete={onDelete} onEdit={handleEditClick} />}
+      {!["MONEY", "TEXT", "PERCENTAGE", "COMPOSITE", "CALCULATED", "TABLE"].includes(field.fieldType) && <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
+      
+      <EditFieldDialog
+        isOpen={isEditDialogOpen}
+        onClose={() => setIsEditDialogOpen(false)}
+        onSave={handleSaveLabel}
+        currentLabel={field.label}
+        isPending={updateLabelMutation.isPending}
+      />
+    </>
+  );
 }
 
 // Money Field Component
@@ -135,12 +170,14 @@ function MoneyField({
   field, 
   getCurrentValue, 
   onSave,
-  onDelete 
+  onDelete,
+  onEdit 
 }: { 
   field: ManualField; 
   getCurrentValue: (key?: string) => string; 
   onSave: (value: string, type: string, key?: string) => void;
   onDelete?: () => void;
+  onEdit?: () => void;
 }) {
   const [displayValue, setDisplayValue] = useState("");
   
@@ -166,15 +203,29 @@ function MoneyField({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <Label>{field.label}</Label>
-        {onDelete && field.isUserCreated && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDelete}
-            data-testid={`button-delete-field-${field.id}`}
-          >
-            <Trash2 className="w-3 h-3" />
-          </Button>
+        {field.isUserCreated && (
+          <div className="flex gap-1">
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onEdit}
+                data-testid={`button-edit-field-${field.id}`}
+              >
+                <Pencil className="w-3 h-3" />
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onDelete}
+                data-testid={`button-delete-field-${field.id}`}
+              >
+                <Trash2 className="w-3 h-3" />
+              </Button>
+            )}
+          </div>
         )}
       </div>
       <Input
@@ -193,12 +244,14 @@ function TextField({
   field, 
   getCurrentValue, 
   onSave,
-  onDelete 
+  onDelete,
+  onEdit
 }: { 
   field: ManualField; 
   getCurrentValue: (key?: string) => string; 
   onSave: (value: string, type: string, key?: string) => void;
   onDelete?: () => void;
+  onEdit?: () => void;
 }) {
   const [value, setValue] = useState(getCurrentValue());
   
@@ -214,15 +267,29 @@ function TextField({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <Label>{field.label}</Label>
-        {onDelete && field.isUserCreated && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDelete}
-            data-testid={`button-delete-field-${field.id}`}
-          >
-            <Trash2 className="w-3 h-3" />
-          </Button>
+        {field.isUserCreated && (
+          <div className="flex gap-1">
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onEdit}
+                data-testid={`button-edit-field-${field.id}`}
+              >
+                <Pencil className="w-3 h-3" />
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onDelete}
+                data-testid={`button-delete-field-${field.id}`}
+              >
+                <Trash2 className="w-3 h-3" />
+              </Button>
+            )}
+          </div>
         )}
       </div>
       <Input
@@ -241,12 +308,14 @@ function PercentageField({
   field, 
   getCurrentValue, 
   onSave,
-  onDelete 
+  onDelete,
+  onEdit
 }: { 
   field: ManualField; 
   getCurrentValue: (key?: string) => string; 
   onSave: (value: string, type: string, key?: string) => void;
   onDelete?: () => void;
+  onEdit?: () => void;
 }) {
   const [value, setValue] = useState(getCurrentValue());
   
@@ -268,15 +337,29 @@ function PercentageField({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <Label>{field.label}</Label>
-        {onDelete && field.isUserCreated && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDelete}
-            data-testid={`button-delete-field-${field.id}`}
-          >
-            <Trash2 className="w-3 h-3" />
-          </Button>
+        {field.isUserCreated && (
+          <div className="flex gap-1">
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onEdit}
+                data-testid={`button-edit-field-${field.id}`}
+              >
+                <Pencil className="w-3 h-3" />
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onDelete}
+                data-testid={`button-delete-field-${field.id}`}
+              >
+                <Trash2 className="w-3 h-3" />
+              </Button>
+            )}
+          </div>
         )}
       </div>
       <div className="relative">
@@ -302,12 +385,14 @@ function CompositeField({
   field, 
   getCurrentValue, 
   onSave,
-  onDelete 
+  onDelete,
+  onEdit
 }: { 
   field: ManualField; 
   getCurrentValue: (key?: string) => string; 
   onSave: (value: string, type: string, key?: string) => void;
   onDelete?: () => void;
+  onEdit?: () => void;
 }) {
   const [bankName, setBankName] = useState(getCurrentValue("bank_name"));
   const [accountNumber, setAccountNumber] = useState(getCurrentValue("account_number"));
@@ -337,15 +422,29 @@ function CompositeField({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <Label className="text-base font-medium">{field.label}</Label>
-        {onDelete && field.isUserCreated && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDelete}
-            data-testid={`button-delete-field-${field.id}`}
-          >
-            <Trash2 className="w-3 h-3" />
-          </Button>
+        {field.isUserCreated && (
+          <div className="flex gap-1">
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onEdit}
+                data-testid={`button-edit-field-${field.id}`}
+              >
+                <Pencil className="w-3 h-3" />
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onDelete}
+                data-testid={`button-delete-field-${field.id}`}
+              >
+                <Trash2 className="w-3 h-3" />
+              </Button>
+            )}
+          </div>
         )}
       </div>
       
@@ -388,11 +487,27 @@ function CompositeField({
 }
 
 // Calculated Field Component (Read-only sum of subfields)
-function CalculatedField({ field }: { field: ManualField }) {
+function CalculatedField({ field, onEdit }: { field: ManualField; onEdit?: () => void }) {
   // This will be enhanced to calculate sum of subfields
   return (
     <div className="space-y-2">
-      <Label>{field.label}</Label>
+      <div className="flex items-center justify-between">
+        <Label>{field.label}</Label>
+        {field.isUserCreated && (
+          <div className="flex gap-1">
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onEdit}
+                data-testid={`button-edit-field-${field.id}`}
+              >
+                <Pencil className="w-3 h-3" />
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
       <div className="p-3 border rounded-md bg-muted text-muted-foreground">
         R$ 0,00 (calculado automaticamente)
       </div>
@@ -401,7 +516,7 @@ function CalculatedField({ field }: { field: ManualField }) {
 }
 
 // Table Field Component (for structured data like top 15 expenses)
-function TableField({ field, onDelete }: { field: ManualField; onDelete?: () => void }) {
+function TableField({ field, onDelete, onEdit }: { field: ManualField; onDelete?: () => void; onEdit?: () => void }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -415,15 +530,29 @@ function TableField({ field, onDelete }: { field: ManualField; onDelete?: () => 
             <Plus className="w-3 h-3 mr-1" />
             Adicionar Linha
           </Button>
-          {onDelete && field.isUserCreated && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDelete}
-              data-testid={`button-delete-field-${field.id}`}
-            >
-              <Trash2 className="w-3 h-3" />
-            </Button>
+          {field.isUserCreated && (
+            <div className="flex gap-1">
+              {onEdit && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onEdit}
+                  data-testid={`button-edit-field-${field.id}`}
+                >
+                  <Pencil className="w-3 h-3" />
+                </Button>
+              )}
+              {onDelete && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onDelete}
+                  data-testid={`button-delete-field-${field.id}`}
+                >
+                  <Trash2 className="w-3 h-3" />
+                </Button>
+              )}
+            </div>
           )}
         </div>
       </div>

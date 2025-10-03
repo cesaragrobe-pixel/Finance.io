@@ -830,6 +830,7 @@ function FieldRenderer({
         allFields={allFields}
         formId={formId}
         tabName={tabName}
+        onDelete={field.isUserCreated ? handleDelete : undefined}
       />
     );
   }

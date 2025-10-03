@@ -3,8 +3,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Trash2, Pencil } from "lucide-react";
 import { DynamicField } from "./DynamicField";
+import { EditFieldDialog } from "./EditFieldDialog";
+import { useToast } from "@/hooks/use-toast";
 import type { ManualField, ManualFieldValue } from "@shared/schema";
 
 interface HierarchicalFieldProps {
@@ -13,6 +15,8 @@ interface HierarchicalFieldProps {
   formId: string;
   tabName: string;
   onAddSubfield?: () => void;
+  onDelete?: () => void;
+  onEdit?: (newLabel: string) => void;
 }
 
 // Currency formatting utilities
@@ -51,10 +55,14 @@ export function HierarchicalField({
   allFields, 
   formId, 
   tabName,
-  onAddSubfield 
+  onAddSubfield,
+  onDelete,
+  onEdit 
 }: HierarchicalFieldProps) {
   const [isAddingSubfield, setIsAddingSubfield] = useState(false);
   const [subfieldLabel, setSubfieldLabel] = useState("");
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const { toast } = useToast();
   
   // Get subfields
   const subfields = allFields
@@ -111,6 +119,30 @@ export function HierarchicalField({
     }
   });
   
+  // Mutation: update field label
+  const updateLabelMutation = useMutation({
+    mutationFn: async (newLabel: string) => {
+      const response = await apiRequest("PUT", `/api/manual-fields/${field.id}/label`, { label: newLabel });
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/manual-fields"] });
+      toast({
+        title: "Campo atualizado!",
+        description: "O nome do campo foi alterado com sucesso."
+      });
+      setIsEditDialogOpen(false);
+      if (onEdit) onEdit(updateLabelMutation.variables!);
+    },
+    onError: () => {
+      toast({
+        title: "Erro ao atualizar campo",
+        description: "Não foi possível alterar o nome do campo.",
+        variant: "destructive"
+      });
+    }
+  });
+  
   const handleAddSubfield = () => {
     if (!subfieldLabel.trim()) return;
     
@@ -133,8 +165,34 @@ export function HierarchicalField({
       {/* Parent Field Header with Calculated Sum */}
       <div className="flex items-center justify-between mb-4 pb-3 border-b">
         <div className="flex-1">
-          <Label className="text-lg font-semibold text-foreground">{field.label}</Label>
-          <p className="text-sm text-muted-foreground mt-1">Soma dos subcampos</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <Label className="text-lg font-semibold text-foreground">{field.label}</Label>
+              <p className="text-sm text-muted-foreground mt-1">Soma dos subcampos</p>
+            </div>
+            {field.isUserCreated && (
+              <div className="flex gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsEditDialogOpen(true)}
+                  data-testid={`button-edit-field-${field.id}`}
+                >
+                  <Pencil className="w-3 h-3" />
+                </Button>
+                {onDelete && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onDelete}
+                    data-testid={`button-delete-field-${field.id}`}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
         <div className="text-2xl font-bold text-primary" data-testid={`calculated-sum-${field.id}`}>
           {formatCurrencyFromString(calculateSum())}
@@ -209,6 +267,14 @@ export function HierarchicalField({
           </Button>
         )}
       </div>
+      
+      <EditFieldDialog
+        isOpen={isEditDialogOpen}
+        onClose={() => setIsEditDialogOpen(false)}
+        onSave={(newLabel) => updateLabelMutation.mutate(newLabel)}
+        currentLabel={field.label}
+        isPending={updateLabelMutation.isPending}
+      />
     </div>
   );
 }
