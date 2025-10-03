@@ -31,7 +31,7 @@ export function AddFieldDialog({
   const [label, setLabel] = useState("");
   const [fieldType, setFieldType] = useState("MONEY");
   const [isParentField, setIsParentField] = useState(false);
-  const [parentFieldId, setParentFieldId] = useState<string>("");
+  const [parentFieldId, setParentFieldId] = useState<string | undefined>(undefined);
   
   const handleAdd = () => {
     if (!label.trim()) return;
@@ -51,7 +51,7 @@ export function AddFieldDialog({
     setLabel("");
     setFieldType("MONEY");
     setIsParentField(false);
-    setParentFieldId("");
+    setParentFieldId(undefined);
   };
   
   const handleClose = () => {
@@ -60,7 +60,7 @@ export function AddFieldDialog({
     setLabel("");
     setFieldType("MONEY");
     setIsParentField(false);
-    setParentFieldId("");
+    setParentFieldId(undefined);
   };
   
   // Filter to only parent fields (fields without a parentFieldId)
@@ -166,12 +166,12 @@ export function AddFieldDialog({
           {!isParentField && parentFields.length > 0 && (
             <div className="space-y-2">
               <Label htmlFor="parent-field">Campo Pai (Opcional)</Label>
-              <Select value={parentFieldId} onValueChange={setParentFieldId}>
+              <Select value={parentFieldId || "none"} onValueChange={(val) => setParentFieldId(val === "none" ? undefined : val)}>
                 <SelectTrigger id="parent-field" data-testid="select-parent-field">
                   <SelectValue placeholder="Nenhum - campo independente" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Nenhum - campo independente</SelectItem>
+                  <SelectItem value="none">Nenhum - campo independente</SelectItem>
                   {parentFields.map((field) => (
                     <SelectItem key={field.id} value={field.id}>
                       {field.label}
