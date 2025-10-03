@@ -108,6 +108,8 @@ export default function ManualEntryPage() {
   const params = matchFull ? paramsFull : (matchPartial ? paramsPartial : null);
   const [, setLocation] = useLocation();
   
+  // Prevent rendering until we know if we're loading from URL
+  const [initializing, setInitializing] = useState(true);
   const [step, setStep] = useState<"select" | "edit">("select");
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<ManualEntryPeriod | null>(null);
@@ -208,6 +210,14 @@ export default function ManualEntryPage() {
     }
   });
   
+  // Initialize: check if we need to wait for URL loading
+  useEffect(() => {
+    if (!params || !params.branchId) {
+      // No URL params, go straight to selection screen
+      setInitializing(false);
+    }
+  }, [params]);
+  
   // Load data from URL parameters on mount (using React Query data)
   useEffect(() => {
     if (params && params.branchId && branches && !selectedBranch && !isLoadingFromUrl) {
@@ -226,6 +236,7 @@ export default function ManualEntryPage() {
           description: "A filial especificada na URL não existe",
           variant: "destructive"
         });
+        setInitializing(false);
         if (hasPeriodId) {
           setIsLoadingFromUrl(false);
         }
@@ -278,6 +289,7 @@ export default function ManualEntryPage() {
         })
         .finally(() => {
           setIsLoadingFromUrl(false);
+          setInitializing(false);
         });
     }
   }, [selectedPeriod, isLoadingFromUrl, currentForm, toast]);
@@ -361,6 +373,20 @@ export default function ManualEntryPage() {
     setStep("select");
     setActiveTab(TAB_CONFIGS[0].key);
   };
+  
+  // Show loading screen during initialization
+  if (initializing) {
+    return (
+      <PageTransition>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Carregando...</p>
+          </div>
+        </div>
+      </PageTransition>
+    );
+  }
   
   // STEP 1: Branch and Period Selection
   if (step === "select") {
