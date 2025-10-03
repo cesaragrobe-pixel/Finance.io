@@ -27,8 +27,7 @@ import NotFound from "@/pages/not-found";
 
 function ProtectedRouter() {
   return (
-    // TEMPORÁRIO: Login removido para agilizar testes
-    // <ProtectedRoute>
+    <ProtectedRoute>
       <SidebarProvider style={{ "--sidebar-width": "20rem", "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
         <div className="flex h-screen w-full">
           <AppSidebar />
@@ -67,7 +66,7 @@ function ProtectedRouter() {
           </div>
         </div>
       </SidebarProvider>
-    // </ProtectedRoute>
+    </ProtectedRoute>
   );
 }
 
@@ -103,8 +102,7 @@ function App() {
       <TooltipProvider>
         <ThemeProvider>
           <AuthProvider>
-            {/* TEMPORÁRIO: Acesso direto sem login para testes */}
-            <ProtectedRouter />
+            <AuthRouter />
             <Toaster />
           </AuthProvider>
         </ThemeProvider>
