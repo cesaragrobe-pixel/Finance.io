@@ -180,3 +180,58 @@ Based on our analysis, the logical next step is implementing data entry methods 
 - **Database**: PostgreSQL connected and operational
 - **LSP Diagnostics**: No errors, clean codebase
 - **Authentication**: Fully functional, tested and verified
+
+## Business Rules: Field Cloning and Inheritance
+
+### 1. Field Cloning Between Periods (Same Branch)
+When a new period is created for a branch, the system must **automatically copy the entire field structure from the previous period** of the same branch, but **without copying the values**.
+
+**Purpose**: Avoid manual recreation of field structures every month. Users only need to fill in new values.
+
+**Example:**
+- **Period Jan/2025 - Headquarters** has fields:
+  - "Sales Revenue" (R$ 100,000.00)
+  - "Product Costs" (R$ 40,000.00)  
+  - "Administrative Expenses" with subfields: "Salaries", "Rent"
+
+- **When creating Period Feb/2025 - Headquarters**, the system automatically creates:
+  - "Sales Revenue" (empty)
+  - "Product Costs" (empty)
+  - "Administrative Expenses" with subfields: "Salaries", "Rent" (all empty)
+
+- User only needs to fill in the new values, not recreate the entire structure
+
+### 2. Field Inheritance Between Branches (Headquarters → Branch)
+When a **new branch is created**, it must **inherit the field structure from headquarters** for the same period. The branch can make changes (add, edit, remove fields), and these **branch customizations are preserved** in the next periods **only for that branch**.
+
+**Purpose**: New branches start with a consistent base structure but can be customized according to their operational reality.
+
+**Example:**
+- **Period Jan/2025 - Headquarters** has fields:
+  - "Sales Revenue"
+  - "Product Costs"
+  - "Administrative Expenses"
+
+- **When creating Branch SP** in the same period, it automatically receives:
+  - "Sales Revenue"
+  - "Product Costs"
+  - "Administrative Expenses"
+
+- **Branch SP adds a specific field**: "Franchise Fee"
+
+- **When creating Period Feb/2025 - Branch SP**, it will have:
+  - "Sales Revenue"
+  - "Product Costs"
+  - "Administrative Expenses"
+  - "Franchise Fee" ← branch-specific customized field
+
+- **Headquarters continues without** the "Franchise Fee" field (each branch has its independent structure after inheriting the base)
+
+### 3. Implementation Purpose
+During **onboarding of new clients**, the FinanceIA team will structure custom fields according to each company's operational and accounting reality. This initial structure will be the **base that automatically replicates** in subsequent periods, saving time and ensuring consistency.
+
+**Key Benefits:**
+- Reduces monthly data entry time
+- Ensures consistency across periods
+- Allows branch-specific customizations
+- Facilitates client onboarding and implementation
