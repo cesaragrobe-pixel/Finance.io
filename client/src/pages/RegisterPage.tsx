@@ -28,6 +28,16 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validação de senha mínima
+    if (formData.password.length < 6) {
+      toast({
+        title: "Senha muito curta",
+        description: "A senha deve ter pelo menos 6 caracteres",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (formData.password !== formData.confirmPassword) {
       toast({
         title: "Erro na validação",
@@ -56,10 +66,12 @@ export default function RegisterPage() {
         description: "Bem-vindo ao FinanceIA",
       });
       setLocation("/");
-    } catch (error) {
+    } catch (error: any) {
+      const errorMessage = error.message || "Erro ao criar conta. Tente novamente.";
+      
       toast({
         title: "Erro no cadastro",
-        description: "Erro ao criar conta. Tente novamente.",
+        description: errorMessage,
         variant: "destructive",
       });
     }
@@ -197,34 +209,37 @@ export default function RegisterPage() {
                     />
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="password">Senha</Label>
-                      <Input
-                        id="password"
-                        name="password"
-                        type="password"
-                        placeholder="Sua senha"
-                        value={formData.password}
-                        onChange={handleChange}
-                        required
-                        data-testid="input-password"
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="confirmPassword">Confirmar Senha</Label>
-                      <Input
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        type="password"
-                        placeholder="Confirme sua senha"
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                        required
-                        data-testid="input-confirm-password"
-                      />
-                    </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Senha</Label>
+                    <Input
+                      id="password"
+                      name="password"
+                      type="password"
+                      placeholder="Mínimo 6 caracteres"
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                      minLength={6}
+                      data-testid="input-password"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      A senha deve ter pelo menos 6 caracteres
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">Confirmar Senha</Label>
+                    <Input
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      type="password"
+                      placeholder="Confirme sua senha"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      required
+                      minLength={6}
+                      data-testid="input-confirm-password"
+                    />
                   </div>
                 </div>
               </div>

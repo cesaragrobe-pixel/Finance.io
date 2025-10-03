@@ -20,6 +20,17 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validação de senha mínima
+    if (formData.password.length < 6) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve ter pelo menos 6 caracteres",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     try {
       await login(formData.email, formData.password);
       toast({
@@ -27,10 +38,12 @@ export default function LoginPage() {
         description: "Bem-vindo ao FinanceIA",
       });
       setLocation("/");
-    } catch (error) {
+    } catch (error: any) {
+      const errorMessage = error.message || "Email ou senha incorretos";
+      
       toast({
         title: "Erro no login",
-        description: "Email ou senha incorretos",
+        description: errorMessage,
         variant: "destructive",
       });
     }
@@ -87,15 +100,26 @@ export default function LoginPage() {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password">Senha</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Senha</Label>
+                  <button
+                    type="button"
+                    onClick={() => setLocation("/forgot-password")}
+                    className="text-xs text-primary hover:underline"
+                    data-testid="link-forgot-password"
+                  >
+                    Esqueceu a senha?
+                  </button>
+                </div>
                 <Input
                   id="password"
                   name="password"
                   type="password"
-                  placeholder="Sua senha"
+                  placeholder="Mínimo 6 caracteres"
                   value={formData.password}
                   onChange={handleChange}
                   required
+                  minLength={6}
                   data-testid="input-password"
                 />
               </div>
