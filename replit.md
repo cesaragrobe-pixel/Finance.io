@@ -235,3 +235,24 @@ During **onboarding of new clients**, the FinanceIA team will structure custom f
 - Ensures consistency across periods
 - Allows branch-specific customizations
 - Facilitates client onboarding and implementation
+
+### 4. Pre-configured Templates System (PLANNED)
+To accelerate client onboarding, the system will provide **2-3 pre-configured field structure templates** based on industry sectors. These templates will be applied when closing a contract with a new client, serving as a professional starting point that the FinanceIA consultant team can customize.
+
+**Template Types by Sector:**
+- **Services**: Focus on recurring revenue, personnel costs, projects, professional services
+- **Manufacturing/Industry**: Production costs, raw materials, inventory, machinery, manufacturing expenses
+- **Retail/Commerce**: Cost of goods sold (CMV), margins, resale inventory, store expenses, sales revenue
+- **NGOs (optional)**: Specific nomenclature, donations, social projects, grants, program expenses
+
+**Access Control:**
+- Template management menu visible **only to consultant team** (Developer/Admin roles)
+- **Not visible to end clients** - clients only see their customized structure
+- Consultants can apply a template and then customize it for each client's specific reality
+
+**Benefits:**
+- Rapid onboarding: Apply template in seconds instead of creating 50-100 fields from scratch
+- Sector standardization: Facilitates benchmarking between similar companies
+- Professionalism: Clients start with a complete, professional structure
+- Scalability: Enables handling multiple client implementations per month
+- Consistency: Ensures industry best practices are followed
