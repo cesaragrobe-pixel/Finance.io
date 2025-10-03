@@ -506,6 +506,7 @@ export const manualTableRows = pgTable("manual_table_rows", {
 // Schema para Filiais
 export const insertBranchSchema = createInsertSchema(branches).omit({
   id: true,
+  tenantId: true,
   createdAt: true,
   updatedAt: true,
 }).extend({
