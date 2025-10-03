@@ -27,6 +27,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
 import { randomBytes, createHash } from "crypto";
+import { sendPasswordResetEmail } from "./email";
 
 // Tipos auxiliares para APIs
 interface AuthenticatedRequest extends Request { 
@@ -353,8 +354,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Salvar HASH do token no banco (nunca o token em texto puro)
       await storage.createPasswordResetToken(user.id, tokenHash, expiresAt);
       
-      // TODO: Enviar email com link de reset
-      // Por enquanto, vamos apenas logar o token para testes (NÃO logar em produção)
+      // Enviar email com link de reset
+      try {
+        await sendPasswordResetEmail(email, token, user.name);
+        console.log(`Email de reset enviado para: ${email}`);
+      } catch (emailError) {
+        console.error('Erro ao enviar email:', emailError);
+        // Continuar mesmo se email falhar - token já foi criado
+        // Em produção, você pode querer retornar erro aqui
+      }
+      
+      // Fallback: logar token no console apenas em desenvolvimento
       if (process.env.NODE_ENV !== 'production') {
         console.log(`Reset token para ${email}: ${token}`);
         console.log(`Link de reset: http://localhost:5000/reset-password?token=${token}`);
