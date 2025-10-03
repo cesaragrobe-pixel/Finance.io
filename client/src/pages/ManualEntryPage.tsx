@@ -199,18 +199,30 @@ export default function ManualEntryPage() {
   
   // Auto-fetch form when period is selected
   useEffect(() => {
-    if (selectedPeriod) {
+    if (selectedPeriod && step === "select") {
       apiRequest("GET", `/api/manual-forms/period/${selectedPeriod.id}`)
         .then(async (response) => {
-          const form: ManualForm = await response.json();
-          setCurrentForm(form);
+          if (response.ok) {
+            const form: ManualForm = await response.json();
+            setCurrentForm(form);
+          } else {
+            // Form doesn't exist yet, clear any previous form
+            setCurrentForm(null);
+          }
         })
         .catch(() => {
-          // Form doesn't exist yet, will create on continue
+          // Error fetching, clear form
           setCurrentForm(null);
         });
     }
-  }, [selectedPeriod]);
+  }, [selectedPeriod, step]);
+  
+  // Safety check: if in edit mode but missing data, go back to select
+  useEffect(() => {
+    if (step === "edit" && (!selectedBranch || !selectedPeriod || !currentForm)) {
+      setStep("select");
+    }
+  }, [step, selectedBranch, selectedPeriod, currentForm]);
   
   const handleCreateBranch = () => {
     if (!newBranchName.trim()) {
@@ -471,6 +483,11 @@ export default function ManualEntryPage() {
   }
   
   // STEP 2: 8 Dynamic Tabs
+  // If we don't have the required data yet, show loading or nothing
+  if (!selectedBranch || !selectedPeriod || !currentForm) {
+    return null;
+  }
+  
   return (
     <PageTransition>
       <div className="p-6">
@@ -489,7 +506,7 @@ export default function ManualEntryPage() {
                 </Button>
               </div>
               <h1 className="text-3xl font-semibold text-foreground">
-                {selectedBranch?.name} - {MONTHS[(selectedPeriod?.month || 1) - 1].label}/{selectedPeriod?.year}
+                {selectedBranch.name} - {MONTHS[(selectedPeriod.month || 1) - 1].label}/{selectedPeriod.year}
               </h1>
               <p className="text-muted-foreground">
                 Preencha os campos financeiros nas abas abaixo
@@ -514,7 +531,7 @@ export default function ManualEntryPage() {
             {TAB_CONFIGS.map((tab) => (
               <TabsContent key={tab.key} value={tab.key} className="mt-6">
                 <TabContent
-                  formId={currentForm?.id || ""}
+                  formId={currentForm.id}
                   tabName={tab.key}
                   tabLabel={tab.label}
                 />
