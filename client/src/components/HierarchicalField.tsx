@@ -146,6 +146,30 @@ export function HierarchicalField({
     }
   });
   
+  // Mutation: delete subfield
+  const deleteSubfieldMutation = useMutation({
+    mutationFn: async (subfieldId: string) => {
+      const response = await apiRequest("DELETE", `/api/manual-fields/${subfieldId}`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["/api/manual-fields/form", formId, "tab", tabName]
+      });
+      toast({
+        title: "Subcampo removido!",
+        description: "O subcampo foi removido com sucesso."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erro ao remover subcampo",
+        description: "Não foi possível remover o subcampo.",
+        variant: "destructive"
+      });
+    }
+  });
+  
   const handleAddSubfield = () => {
     if (!subfieldLabel.trim()) return;
     
@@ -161,6 +185,12 @@ export function HierarchicalField({
       isUserCreated: true,
       isActive: true
     });
+  };
+  
+  const handleDeleteSubfield = (subfieldId: string, subfieldLabel: string) => {
+    if (confirm(`Tem certeza que deseja remover o subcampo "${subfieldLabel}"?`)) {
+      deleteSubfieldMutation.mutate(subfieldId);
+    }
   };
   
   return (
@@ -210,6 +240,7 @@ export function HierarchicalField({
             field={subfield}
             formId={formId}
             tabName={tabName}
+            onDelete={subfield.isUserCreated ? () => handleDeleteSubfield(subfield.id, subfield.label) : undefined}
           />
         ))}
         
