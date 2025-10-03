@@ -840,6 +840,8 @@ function FieldRenderer({
     <DynamicField
       field={field}
       onDelete={field.isUserCreated ? handleDelete : undefined}
+      formId={formId}
+      tabName={tabName}
     />
   );
 }

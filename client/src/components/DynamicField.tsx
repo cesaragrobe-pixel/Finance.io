@@ -69,9 +69,11 @@ interface DynamicFieldProps {
   field: ManualField;
   onDelete?: () => void;
   onEdit?: (newLabel: string) => void;
+  formId?: string;
+  tabName?: string;
 }
 
-export function DynamicField({ field, onDelete, onEdit }: DynamicFieldProps) {
+export function DynamicField({ field, onDelete, onEdit, formId, tabName }: DynamicFieldProps) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
   
@@ -98,7 +100,15 @@ export function DynamicField({ field, onDelete, onEdit }: DynamicFieldProps) {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/manual-fields"] });
+      // Invalidate the correct query key that was used to fetch the fields
+      if (formId && tabName) {
+        queryClient.invalidateQueries({ 
+          queryKey: ["/api/manual-fields/form", formId, "tab", tabName] 
+        });
+      } else {
+        // Fallback to invalidating all manual-fields queries
+        queryClient.invalidateQueries({ queryKey: ["/api/manual-fields"] });
+      }
       toast({
         title: "Campo atualizado!",
         description: "O nome do campo foi alterado com sucesso."

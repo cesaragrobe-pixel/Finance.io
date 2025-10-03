@@ -126,7 +126,10 @@ export function HierarchicalField({
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/manual-fields"] });
+      // Invalidate the correct query key that was used to fetch the fields
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/manual-fields/form", formId, "tab", tabName] 
+      });
       toast({
         title: "Campo atualizado!",
         description: "O nome do campo foi alterado com sucesso."
@@ -205,6 +208,8 @@ export function HierarchicalField({
           <DynamicField
             key={subfield.id}
             field={subfield}
+            formId={formId}
+            tabName={tabName}
           />
         ))}
         
