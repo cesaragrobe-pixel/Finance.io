@@ -23,6 +23,8 @@ import SettingsPage from "./pages/SettingsPage";
 import ManualEntryPage from "./pages/ManualEntryPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "@/pages/not-found";
 
 function ProtectedRouter() {
@@ -74,13 +76,17 @@ function AuthRouter() {
   const { isAuthenticated, isLoading } = useAuth();
   const [location] = useLocation();
 
+  // Public auth pages
+  const publicPages = ["/login", "/register", "/forgot-password", "/reset-password"];
+  const isPublicPage = publicPages.some(page => location.startsWith(page));
+
   // Redirect authenticated users away from auth pages
-  if (!isLoading && isAuthenticated && (location === "/login" || location === "/register")) {
+  if (!isLoading && isAuthenticated && isPublicPage) {
     return <Dashboard />;
   }
 
-  // Redirect unauthenticated users to login (except from auth pages)
-  if (!isLoading && !isAuthenticated && location !== "/login" && location !== "/register") {
+  // Redirect unauthenticated users to login (except from public pages)
+  if (!isLoading && !isAuthenticated && !isPublicPage) {
     return <LoginPage />;
   }
 
@@ -89,6 +95,8 @@ function AuthRouter() {
       {/* Auth Routes */}
       <Route path="/login" component={() => <LoginPage />} />
       <Route path="/register" component={() => <RegisterPage />} />
+      <Route path="/forgot-password" component={() => <ForgotPasswordPage />} />
+      <Route path="/reset-password" component={() => <ResetPasswordPage />} />
       
       {/* Protected Routes */}
       <Route component={() => <ProtectedRouter />} />

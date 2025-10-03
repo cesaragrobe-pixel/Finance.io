@@ -3,6 +3,7 @@ import {
   users, 
   tenants, 
   sessions,
+  passwordResetTokens,
   financialPeriods,
   financialDocuments,
   dreAccounts,
@@ -25,6 +26,8 @@ import {
   type InsertTenant,
   type Session,
   type InsertSession,
+  type PasswordResetToken,
+  type InsertPasswordResetToken,
   type UserRole,
   type FinancialPeriodType,
   type InsertFinancialPeriod,
@@ -82,6 +85,13 @@ export interface IStorage {
   // Autenticação
   validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean>;
   hashPassword(password: string): Promise<string>;
+  updateUserPassword(userId: string, newPasswordHash: string): Promise<void>;
+  
+  // Password Reset
+  createPasswordResetToken(userId: string, token: string, expiresAt: Date): Promise<void>;
+  getPasswordResetToken(token: string): Promise<{userId: string, expiresAt: Date, used: boolean} | undefined>;
+  markPasswordResetTokenAsUsed(token: string): Promise<void>;
+  deletePasswordResetToken(token: string): Promise<void>;
   
   // Multi-tenant - Registro atômico
   createTenantWithUser(tenantData: InsertTenant, userData: Omit<InsertUser, 'tenantId'>): Promise<{tenant: Tenant, user: User}>;
@@ -346,6 +356,56 @@ export class DatabaseStorage implements IStorage {
 
   async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
     return bcrypt.compare(plainPassword, hashedPassword);
+  }
+
+  async updateUserPassword(userId: string, newPasswordHash: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ password: newPasswordHash, updatedAt: new Date() })
+      .where(eq(users.id, userId));
+  }
+
+  // === PASSWORD RESET ===
+  
+  async createPasswordResetToken(userId: string, token: string, expiresAt: Date): Promise<void> {
+    await db
+      .insert(passwordResetTokens)
+      .values({
+        token,
+        userId,
+        expiresAt,
+      });
+  }
+
+  async getPasswordResetToken(token: string): Promise<{userId: string, expiresAt: Date, used: boolean} | undefined> {
+    const result = await db
+      .select()
+      .from(passwordResetTokens)
+      .where(eq(passwordResetTokens.token, token))
+      .limit(1);
+    
+    if (result.length === 0) {
+      return undefined;
+    }
+    
+    return {
+      userId: result[0].userId,
+      expiresAt: result[0].expiresAt,
+      used: result[0].used,
+    };
+  }
+
+  async markPasswordResetTokenAsUsed(token: string): Promise<void> {
+    await db
+      .update(passwordResetTokens)
+      .set({ used: true })
+      .where(eq(passwordResetTokens.token, token));
+  }
+
+  async deletePasswordResetToken(token: string): Promise<void> {
+    await db
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.token, token));
   }
 
   // === MULTI-TENANT MELHORADO ===
@@ -957,6 +1017,7 @@ export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private tenants: Map<string, Tenant>;
   private sessions: Map<string, Session>;
+  private passwordResetTokens: Map<string, {userId: string, expiresAt: Date, used: boolean}>;
   private financialPeriods: Map<string, FinancialPeriodType>;
   private financialDocuments: Map<string, FinancialDocument>;
   private dreAccounts: Map<string, DreAccount>;
@@ -969,6 +1030,7 @@ export class MemStorage implements IStorage {
     this.users = new Map();
     this.tenants = new Map();
     this.sessions = new Map();
+    this.passwordResetTokens = new Map();
     this.financialPeriods = new Map();
     this.financialDocuments = new Map();
     this.dreAccounts = new Map();
@@ -1104,6 +1166,41 @@ export class MemStorage implements IStorage {
   async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
     const bcrypt = await import("bcrypt");
     return bcrypt.compare(plainPassword, hashedPassword);
+  }
+
+  async updateUserPassword(userId: string, newPasswordHash: string): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) {
+      user.password = newPasswordHash;
+      user.updatedAt = new Date();
+      this.users.set(userId, user);
+    }
+  }
+
+  // === PASSWORD RESET ===
+  
+  async createPasswordResetToken(userId: string, token: string, expiresAt: Date): Promise<void> {
+    this.passwordResetTokens.set(token, {
+      userId,
+      expiresAt,
+      used: false,
+    });
+  }
+
+  async getPasswordResetToken(token: string): Promise<{userId: string, expiresAt: Date, used: boolean} | undefined> {
+    return this.passwordResetTokens.get(token);
+  }
+
+  async markPasswordResetTokenAsUsed(token: string): Promise<void> {
+    const tokenData = this.passwordResetTokens.get(token);
+    if (tokenData) {
+      tokenData.used = true;
+      this.passwordResetTokens.set(token, tokenData);
+    }
+  }
+
+  async deletePasswordResetToken(token: string): Promise<void> {
+    this.passwordResetTokens.delete(token);
   }
 
   // === MULTI-TENANT MELHORADO ===

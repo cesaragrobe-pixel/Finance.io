@@ -5,6 +5,8 @@ import {
   insertUserSchema, 
   insertTenantSchema, 
   loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   insertBranchSchema,
   insertManualEntryPeriodSchema,
   insertManualFormSchema,
@@ -24,6 +26,7 @@ import { z } from "zod";
 import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
+import { randomBytes, createHash } from "crypto";
 
 // Tipos auxiliares para APIs
 interface AuthenticatedRequest extends Request { 
@@ -97,6 +100,11 @@ const registerSchema = z.object({
   // Dados do usuário (SEM role - sempre será "admin" para primeiro usuário)
   user: insertUserSchema.omit({ tenantId: true, role: true })
 });
+
+// Função para fazer hash seguro de tokens de reset
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
 
 // Configuração do multer para upload de arquivos
 const upload = multer({
@@ -313,6 +321,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error) {
       console.error('Erro ao verificar usuário:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // POST /api/auth/forgot-password - Solicitar reset de senha
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = forgotPasswordSchema.parse(req.body);
+      
+      // Buscar usuário por email
+      const user = await storage.getUserByEmail(email);
+      
+      // Por segurança, sempre retornar sucesso mesmo se usuário não existe
+      // Isso evita enumeration attacks
+      if (!user) {
+        return res.json({ 
+          message: "Se o email existir em nossa base, você receberá instruções para resetar sua senha" 
+        });
+      }
+      
+      // Gerar token seguro (64 caracteres hex)
+      const token = randomBytes(32).toString('hex');
+      
+      // Fazer hash do token antes de armazenar (SEGURANÇA)
+      const tokenHash = hashToken(token);
+      
+      // Token expira em 1 hora
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+      
+      // Salvar HASH do token no banco (nunca o token em texto puro)
+      await storage.createPasswordResetToken(user.id, tokenHash, expiresAt);
+      
+      // TODO: Enviar email com link de reset
+      // Por enquanto, vamos apenas logar o token para testes (NÃO logar em produção)
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`Reset token para ${email}: ${token}`);
+        console.log(`Link de reset: http://localhost:5000/reset-password?token=${token}`);
+      }
+      
+      res.json({ 
+        message: "Se o email existir em nossa base, você receberá instruções para resetar sua senha"
+      });
+      
+    } catch (error) {
+      console.error('Erro no forgot password:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Email inválido", 
+          details: error.errors 
+        });
+      }
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // POST /api/auth/reset-password - Resetar senha com token
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { token, newPassword } = resetPasswordSchema.parse(req.body);
+      
+      // Fazer hash do token recebido para comparar com o hash armazenado (SEGURANÇA)
+      const tokenHash = hashToken(token);
+      
+      // Buscar token pelo hash
+      const tokenData = await storage.getPasswordResetToken(tokenHash);
+      
+      if (!tokenData) {
+        return res.status(400).json({ error: "Token inválido ou expirado" });
+      }
+      
+      // Verificar se token já foi usado
+      if (tokenData.used) {
+        return res.status(400).json({ error: "Token já foi utilizado" });
+      }
+      
+      // Verificar se token expirou
+      if (tokenData.expiresAt < new Date()) {
+        await storage.deletePasswordResetToken(tokenHash);
+        return res.status(400).json({ error: "Token expirado" });
+      }
+      
+      // Hash da nova senha
+      const hashedPassword = await storage.hashPassword(newPassword);
+      
+      // Atualizar senha do usuário
+      await storage.updateUserPassword(tokenData.userId, hashedPassword);
+      
+      // Marcar token como usado
+      await storage.markPasswordResetTokenAsUsed(tokenHash);
+      
+      // Limpar todas as sessões do usuário (força novo login)
+      await storage.deleteUserSessions(tokenData.userId);
+      
+      res.json({ 
+        message: "Senha redefinida com sucesso! Faça login com sua nova senha" 
+      });
+      
+    } catch (error) {
+      console.error('Erro no reset password:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Dados inválidos", 
+          details: error.errors 
+        });
+      }
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
