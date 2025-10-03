@@ -171,7 +171,7 @@ Este é um email automático, por favor não responda.
     `;
 
     await client.emails.send({
-      from: fromEmail,
+      from: 'onboarding@resend.dev',
       to: toEmail,
       subject: 'Redefinir sua senha - FinanceIA',
       html: htmlContent,
