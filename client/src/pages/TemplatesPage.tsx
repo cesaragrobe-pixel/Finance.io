@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Eye, Trash2, Building2, Store, Factory, Heart } from "lucide-react";
+import { Plus, Eye, Trash2, Building2, Store, Factory, Heart, Copy, Pencil, Save } from "lucide-react";
 import { PageTransition, FadeIn } from "@/components/PageTransition";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,6 +14,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 
 // Mock data structure for templates
 interface TemplateField {
@@ -115,6 +126,82 @@ const MOCK_TEMPLATES: Template[] = [
       { id: "f4", label: "Despesas Administrativas", fieldType: "SIMPLE" },
       { id: "f5", label: "Captação de Recursos", fieldType: "SIMPLE" }
     ]
+  },
+  {
+    id: "5",
+    name: "Template HiAto",
+    sector: "SERVICES",
+    description: "Configuração da HiAto Consultoria (50 campos em 5 abas)",
+    fieldsCount: 50,
+    createdAt: "2025-10-05",
+    fields: [
+      // CAIXA_BANCOS (6 campos)
+      { id: "h1", label: "Caixa Cofre", fieldType: "SIMPLE" },
+      { id: "h2", label: "Caixa 1", fieldType: "SIMPLE" },
+      { id: "h3", label: "Caixa 2", fieldType: "SIMPLE" },
+      { id: "h4", label: "Banco 1", fieldType: "SIMPLE" },
+      { id: "h5", label: "Banco 2", fieldType: "SIMPLE" },
+      { id: "h6", label: "Banco 3", fieldType: "SIMPLE" },
+      // CONTAS_PAGAR (8 campos - 2 calculados + 6 subcampos)
+      { id: "h7", label: "Contas a Pagar Curto Prazo", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h7-1", label: "CP Cp Fornecedores", fieldType: "SIMPLE" },
+        { id: "h7-2", label: "CP Cp Emprést./Financ.", fieldType: "SIMPLE" },
+        { id: "h7-3", label: "CP Cp Impostos/Folha", fieldType: "SIMPLE" }
+      ]},
+      { id: "h8", label: "Contas a Pagar Longo Prazo", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h8-1", label: "CP Lp Fornecedores", fieldType: "SIMPLE" },
+        { id: "h8-2", label: "CP Lp Emprést./Financ.", fieldType: "SIMPLE" },
+        { id: "h8-3", label: "CP Lp Impostos/Folha", fieldType: "SIMPLE" }
+      ]},
+      // CONTAS_RECEBER (8 campos - 2 calculados + 6 subcampos)
+      { id: "h9", label: "Contas a Receber Curto Prazo", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h9-1", label: "CR Cp Clientes", fieldType: "SIMPLE" },
+        { id: "h9-2", label: "CR Cp Venda Imobilizado", fieldType: "SIMPLE" },
+        { id: "h9-3", label: "CR Cp Empréstimos Concedidos", fieldType: "SIMPLE" }
+      ]},
+      { id: "h10", label: "Contas a Receber Longo Prazo", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h10-1", label: "CR Lp Clientes", fieldType: "SIMPLE" },
+        { id: "h10-2", label: "CR Lp Venda Imobilizado", fieldType: "SIMPLE" },
+        { id: "h10-3", label: "CR Lp Empréstimos Concedidos", fieldType: "SIMPLE" }
+      ]},
+      // ESTOQUES (16 campos - 4 categorias calculadas + 12 itens)
+      { id: "h11", label: "Categoria A", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h11-1", label: "Item A1", fieldType: "SIMPLE" },
+        { id: "h11-2", label: "Item A2", fieldType: "SIMPLE" },
+        { id: "h11-3", label: "Item A3", fieldType: "SIMPLE" }
+      ]},
+      { id: "h12", label: "Categoria B", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h12-1", label: "Item B1", fieldType: "SIMPLE" },
+        { id: "h12-2", label: "Item B2", fieldType: "SIMPLE" },
+        { id: "h12-3", label: "Item B3", fieldType: "SIMPLE" }
+      ]},
+      { id: "h13", label: "Categoria C", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h13-1", label: "Item C1", fieldType: "SIMPLE" },
+        { id: "h13-2", label: "Item C2", fieldType: "SIMPLE" },
+        { id: "h13-3", label: "Item C3", fieldType: "SIMPLE" }
+      ]},
+      { id: "h14", label: "Categoria D", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h14-1", label: "Item D1", fieldType: "SIMPLE" },
+        { id: "h14-2", label: "Item D2", fieldType: "SIMPLE" },
+        { id: "h14-3", label: "Item D3", fieldType: "SIMPLE" }
+      ]},
+      // IMOBILIZADO (12 campos - 3 grupos calculados + 9 itens)
+      { id: "h15", label: "Grupo 1", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h15-1", label: "Item 1.1", fieldType: "SIMPLE" },
+        { id: "h15-2", label: "Item 1.2", fieldType: "SIMPLE" },
+        { id: "h15-3", label: "Item 1.3", fieldType: "SIMPLE" }
+      ]},
+      { id: "h16", label: "Grupo 2", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h16-1", label: "Item 2.1", fieldType: "SIMPLE" },
+        { id: "h16-2", label: "Item 2.2", fieldType: "SIMPLE" },
+        { id: "h16-3", label: "Item 2.3", fieldType: "SIMPLE" }
+      ]},
+      { id: "h17", label: "Grupo 3", fieldType: "HIERARCHICAL", subfields: [
+        { id: "h17-1", label: "Item 3.1", fieldType: "SIMPLE" },
+        { id: "h17-2", label: "Item 3.2", fieldType: "SIMPLE" },
+        { id: "h17-3", label: "Item 3.3", fieldType: "SIMPLE" }
+      ]}
+    ]
   }
 ];
 
@@ -142,11 +229,18 @@ const SECTOR_CONFIG = {
 };
 
 export default function TemplatesPage() {
+  const { toast } = useToast();
   const [templates, setTemplates] = useState<Template[]>(MOCK_TEMPLATES);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [templateToView, setTemplateToView] = useState<Template | null>(null);
+  const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
+  const [templateToDuplicate, setTemplateToDuplicate] = useState<Template | null>(null);
+  const [duplicateName, setDuplicateName] = useState("");
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [templateToEdit, setTemplateToEdit] = useState<Template | null>(null);
+  const [editName, setEditName] = useState("");
 
   const handleDeleteTemplate = (template: Template) => {
     setTemplateToDelete(template);
@@ -158,12 +252,62 @@ export default function TemplatesPage() {
       setTemplates(prev => prev.filter(t => t.id !== templateToDelete.id));
       setDeleteDialogOpen(false);
       setTemplateToDelete(null);
+      toast({
+        title: "Template excluído",
+        description: `O template "${templateToDelete.name}" foi removido.`
+      });
     }
   };
 
   const handleViewTemplate = (template: Template) => {
     setTemplateToView(template);
     setViewDialogOpen(true);
+  };
+
+  const handleDuplicateTemplate = (template: Template) => {
+    setTemplateToDuplicate(template);
+    setDuplicateName(`${template.name} (Cópia)`);
+    setDuplicateDialogOpen(true);
+  };
+
+  const confirmDuplicate = () => {
+    if (templateToDuplicate) {
+      const newTemplate: Template = {
+        ...templateToDuplicate,
+        id: `${Date.now()}`,
+        name: duplicateName,
+        createdAt: new Date().toISOString().split('T')[0]
+      };
+      setTemplates(prev => [...prev, newTemplate]);
+      setDuplicateDialogOpen(false);
+      setTemplateToDuplicate(null);
+      setDuplicateName("");
+      toast({
+        title: "Template duplicado! (Mockado)",
+        description: `O template "${duplicateName}" foi criado.`
+      });
+    }
+  };
+
+  const handleEditTemplate = (template: Template) => {
+    setTemplateToEdit(template);
+    setEditName(template.name);
+    setEditDialogOpen(true);
+  };
+
+  const confirmEdit = () => {
+    if (templateToEdit) {
+      setTemplates(prev => prev.map(t => 
+        t.id === templateToEdit.id ? { ...t, name: editName } : t
+      ));
+      setEditDialogOpen(false);
+      setTemplateToEdit(null);
+      setEditName("");
+      toast({
+        title: "Template atualizado! (Mockado)",
+        description: `O template foi renomeado para "${editName}".`
+      });
+    }
   };
 
   return (
@@ -233,7 +377,23 @@ export default function TemplatesPage() {
                           data-testid={`button-view-template-${template.id}`}
                         >
                           <Eye className="h-4 w-4 mr-2" />
-                          Visualizar
+                          Ver
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDuplicateTemplate(template)}
+                          data-testid={`button-duplicate-template-${template.id}`}
+                        >
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEditTemplate(template)}
+                          data-testid={`button-edit-template-${template.id}`}
+                        >
+                          <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="outline"
@@ -357,6 +517,88 @@ export default function TemplatesPage() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Duplicate Template Dialog */}
+        <Dialog open={duplicateDialogOpen} onOpenChange={setDuplicateDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Duplicar Template</DialogTitle>
+              <DialogDescription>
+                Crie uma cópia do template "{templateToDuplicate?.name}" com um novo nome
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="duplicate-name">Nome do novo template</Label>
+                <Input
+                  id="duplicate-name"
+                  value={duplicateName}
+                  onChange={(e) => setDuplicateName(e.target.value)}
+                  placeholder="Digite o nome do template"
+                  data-testid="input-duplicate-name"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setDuplicateDialogOpen(false)}
+                data-testid="button-cancel-duplicate"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={confirmDuplicate}
+                disabled={!duplicateName.trim()}
+                data-testid="button-confirm-duplicate"
+              >
+                <Copy className="h-4 w-4 mr-2" />
+                Duplicar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Template Dialog */}
+        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Editar Template</DialogTitle>
+              <DialogDescription>
+                Altere o nome do template "{templateToEdit?.name}"
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-name">Nome do template</Label>
+                <Input
+                  id="edit-name"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Digite o nome do template"
+                  data-testid="input-edit-name"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setEditDialogOpen(false)}
+                data-testid="button-cancel-edit"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={confirmEdit}
+                disabled={!editName.trim()}
+                data-testid="button-confirm-edit"
+              >
+                <Pencil className="h-4 w-4 mr-2" />
+                Salvar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </PageTransition>
   );
