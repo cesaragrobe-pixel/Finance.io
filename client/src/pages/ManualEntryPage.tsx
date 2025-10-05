@@ -538,7 +538,7 @@ export default function ManualEntryPage() {
                         
                         <div>
                           <Label>Criar Novo Período</Label>
-                          <div className="grid grid-cols-3 gap-2 mt-2">
+                          <div className="flex items-end gap-2 mt-2">
                             <Select 
                               value={newPeriodMonth.toString()} 
                               onValueChange={(v) => setNewPeriodMonth(parseInt(v))}
@@ -578,16 +578,16 @@ export default function ManualEntryPage() {
                                 ))}
                               </SelectContent>
                             </Select>
+                            
+                            <Button
+                              onClick={handleCreatePeriod}
+                              disabled={!selectedBranch || createPeriodMutation.isPending}
+                              data-testid="button-create-period"
+                            >
+                              <Plus className="w-4 h-4 mr-2" />
+                              Criar
+                            </Button>
                           </div>
-                          <Button
-                            onClick={handleCreatePeriod}
-                            disabled={!selectedBranch || createPeriodMutation.isPending}
-                            className="mt-2 w-full"
-                            data-testid="button-create-period"
-                          >
-                            <Plus className="w-4 h-4 mr-2" />
-                            Criar Período
-                          </Button>
                         </div>
                       </>
                     )}
