@@ -31,6 +31,7 @@ interface TemplateField {
   id: string;
   label: string;
   fieldType: "SIMPLE" | "COMPOSITE" | "HIERARCHICAL";
+  tab?: string; // Tab onde o campo pertence (ex: CAIXA_BANCOS, CONTAS_PAGAR, etc)
   subfields?: TemplateField[];
 }
 
@@ -136,67 +137,67 @@ const MOCK_TEMPLATES: Template[] = [
     createdAt: "2025-10-05",
     fields: [
       // CAIXA_BANCOS (6 campos)
-      { id: "h1", label: "Caixa Cofre", fieldType: "SIMPLE" },
-      { id: "h2", label: "Caixa 1", fieldType: "SIMPLE" },
-      { id: "h3", label: "Caixa 2", fieldType: "SIMPLE" },
-      { id: "h4", label: "Banco 1", fieldType: "SIMPLE" },
-      { id: "h5", label: "Banco 2", fieldType: "SIMPLE" },
-      { id: "h6", label: "Banco 3", fieldType: "SIMPLE" },
+      { id: "h1", label: "Caixa Cofre", fieldType: "SIMPLE", tab: "CAIXA_BANCOS" },
+      { id: "h2", label: "Caixa 1", fieldType: "SIMPLE", tab: "CAIXA_BANCOS" },
+      { id: "h3", label: "Caixa 2", fieldType: "SIMPLE", tab: "CAIXA_BANCOS" },
+      { id: "h4", label: "Banco 1", fieldType: "SIMPLE", tab: "CAIXA_BANCOS" },
+      { id: "h5", label: "Banco 2", fieldType: "SIMPLE", tab: "CAIXA_BANCOS" },
+      { id: "h6", label: "Banco 3", fieldType: "SIMPLE", tab: "CAIXA_BANCOS" },
       // CONTAS_PAGAR (8 campos - 2 calculados + 6 subcampos)
-      { id: "h7", label: "Contas a Pagar Curto Prazo", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h7", label: "Contas a Pagar Curto Prazo", fieldType: "HIERARCHICAL", tab: "CONTAS_PAGAR", subfields: [
         { id: "h7-1", label: "CP Cp Fornecedores", fieldType: "SIMPLE" },
         { id: "h7-2", label: "CP Cp Emprést./Financ.", fieldType: "SIMPLE" },
         { id: "h7-3", label: "CP Cp Impostos/Folha", fieldType: "SIMPLE" }
       ]},
-      { id: "h8", label: "Contas a Pagar Longo Prazo", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h8", label: "Contas a Pagar Longo Prazo", fieldType: "HIERARCHICAL", tab: "CONTAS_PAGAR", subfields: [
         { id: "h8-1", label: "CP Lp Fornecedores", fieldType: "SIMPLE" },
         { id: "h8-2", label: "CP Lp Emprést./Financ.", fieldType: "SIMPLE" },
         { id: "h8-3", label: "CP Lp Impostos/Folha", fieldType: "SIMPLE" }
       ]},
       // CONTAS_RECEBER (8 campos - 2 calculados + 6 subcampos)
-      { id: "h9", label: "Contas a Receber Curto Prazo", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h9", label: "Contas a Receber Curto Prazo", fieldType: "HIERARCHICAL", tab: "CONTAS_RECEBER", subfields: [
         { id: "h9-1", label: "CR Cp Clientes", fieldType: "SIMPLE" },
         { id: "h9-2", label: "CR Cp Venda Imobilizado", fieldType: "SIMPLE" },
         { id: "h9-3", label: "CR Cp Empréstimos Concedidos", fieldType: "SIMPLE" }
       ]},
-      { id: "h10", label: "Contas a Receber Longo Prazo", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h10", label: "Contas a Receber Longo Prazo", fieldType: "HIERARCHICAL", tab: "CONTAS_RECEBER", subfields: [
         { id: "h10-1", label: "CR Lp Clientes", fieldType: "SIMPLE" },
         { id: "h10-2", label: "CR Lp Venda Imobilizado", fieldType: "SIMPLE" },
         { id: "h10-3", label: "CR Lp Empréstimos Concedidos", fieldType: "SIMPLE" }
       ]},
       // ESTOQUES (16 campos - 4 categorias calculadas + 12 itens)
-      { id: "h11", label: "Categoria A", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h11", label: "Categoria A", fieldType: "HIERARCHICAL", tab: "ESTOQUES", subfields: [
         { id: "h11-1", label: "Item A1", fieldType: "SIMPLE" },
         { id: "h11-2", label: "Item A2", fieldType: "SIMPLE" },
         { id: "h11-3", label: "Item A3", fieldType: "SIMPLE" }
       ]},
-      { id: "h12", label: "Categoria B", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h12", label: "Categoria B", fieldType: "HIERARCHICAL", tab: "ESTOQUES", subfields: [
         { id: "h12-1", label: "Item B1", fieldType: "SIMPLE" },
         { id: "h12-2", label: "Item B2", fieldType: "SIMPLE" },
         { id: "h12-3", label: "Item B3", fieldType: "SIMPLE" }
       ]},
-      { id: "h13", label: "Categoria C", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h13", label: "Categoria C", fieldType: "HIERARCHICAL", tab: "ESTOQUES", subfields: [
         { id: "h13-1", label: "Item C1", fieldType: "SIMPLE" },
         { id: "h13-2", label: "Item C2", fieldType: "SIMPLE" },
         { id: "h13-3", label: "Item C3", fieldType: "SIMPLE" }
       ]},
-      { id: "h14", label: "Categoria D", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h14", label: "Categoria D", fieldType: "HIERARCHICAL", tab: "ESTOQUES", subfields: [
         { id: "h14-1", label: "Item D1", fieldType: "SIMPLE" },
         { id: "h14-2", label: "Item D2", fieldType: "SIMPLE" },
         { id: "h14-3", label: "Item D3", fieldType: "SIMPLE" }
       ]},
       // IMOBILIZADO (12 campos - 3 grupos calculados + 9 itens)
-      { id: "h15", label: "Grupo 1", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h15", label: "Grupo 1", fieldType: "HIERARCHICAL", tab: "IMOBILIZADO", subfields: [
         { id: "h15-1", label: "Item 1.1", fieldType: "SIMPLE" },
         { id: "h15-2", label: "Item 1.2", fieldType: "SIMPLE" },
         { id: "h15-3", label: "Item 1.3", fieldType: "SIMPLE" }
       ]},
-      { id: "h16", label: "Grupo 2", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h16", label: "Grupo 2", fieldType: "HIERARCHICAL", tab: "IMOBILIZADO", subfields: [
         { id: "h16-1", label: "Item 2.1", fieldType: "SIMPLE" },
         { id: "h16-2", label: "Item 2.2", fieldType: "SIMPLE" },
         { id: "h16-3", label: "Item 2.3", fieldType: "SIMPLE" }
       ]},
-      { id: "h17", label: "Grupo 3", fieldType: "HIERARCHICAL", subfields: [
+      { id: "h17", label: "Grupo 3", fieldType: "HIERARCHICAL", tab: "IMOBILIZADO", subfields: [
         { id: "h17-1", label: "Item 3.1", fieldType: "SIMPLE" },
         { id: "h17-2", label: "Item 3.2", fieldType: "SIMPLE" },
         { id: "h17-3", label: "Item 3.3", fieldType: "SIMPLE" }
@@ -486,28 +487,72 @@ export default function TemplatesPage() {
 
                 <div className="space-y-3">
                   <h4 className="font-semibold text-sm">Estrutura de Campos:</h4>
-                  {templateToView.fields.map((field, index) => (
-                    <div key={field.id} className="border rounded-lg p-3 space-y-2" data-testid={`field-${field.id}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium">{field.label}</span>
-                        <Badge variant="outline" data-testid={`badge-type-${field.fieldType.toLowerCase()}`}>
-                          {field.fieldType === "HIERARCHICAL" ? "Hierárquico" : 
-                           field.fieldType === "COMPOSITE" ? "Composto" : "Simples"}
-                        </Badge>
-                      </div>
-                      
-                      {field.subfields && field.subfields.length > 0 && (
-                        <div className="ml-4 space-y-2 mt-2 pt-2 border-t">
-                          <span className="text-sm text-muted-foreground">Subcampos:</span>
-                          {field.subfields.map(subfield => (
-                            <div key={subfield.id} className="text-sm pl-4 border-l-2 py-1" data-testid={`subfield-${subfield.id}`}>
-                              {subfield.label}
+                  {(() => {
+                    // Agrupar campos por aba se disponível
+                    const fieldsByTab = templateToView.fields.reduce((acc, field) => {
+                      const tab = field.tab || 'Geral';
+                      if (!acc[tab]) acc[tab] = [];
+                      acc[tab].push(field);
+                      return acc;
+                    }, {} as Record<string, typeof templateToView.fields>);
+
+                    const tabs = Object.keys(fieldsByTab);
+                    
+                    // Se tem mais de 1 aba, mostrar agrupado
+                    if (tabs.length > 1) {
+                      return tabs.map(tab => (
+                        <div key={tab} className="space-y-2">
+                          <h5 className="text-sm font-semibold text-muted-foreground">{tab}:</h5>
+                          {fieldsByTab[tab].map(field => (
+                            <div key={field.id} className="border rounded-lg p-3 space-y-2 ml-2" data-testid={`field-${field.id}`}>
+                              <div className="flex items-center justify-between">
+                                <span className="font-medium">{field.label}</span>
+                                <Badge variant="outline" data-testid={`badge-type-${field.fieldType.toLowerCase()}`}>
+                                  {field.fieldType === "HIERARCHICAL" ? "Hierárquico" : 
+                                   field.fieldType === "COMPOSITE" ? "Composto" : "Simples"}
+                                </Badge>
+                              </div>
+                              
+                              {field.subfields && field.subfields.length > 0 && (
+                                <div className="ml-4 space-y-2 mt-2 pt-2 border-t">
+                                  <span className="text-sm text-muted-foreground">Subcampos:</span>
+                                  {field.subfields.map(subfield => (
+                                    <div key={subfield.id} className="text-sm pl-4 border-l-2 py-1" data-testid={`subfield-${subfield.id}`}>
+                                      {subfield.label}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
-                      )}
-                    </div>
-                  ))}
+                      ));
+                    }
+                    
+                    // Caso contrário, mostrar sem agrupamento
+                    return templateToView.fields.map((field, index) => (
+                      <div key={field.id} className="border rounded-lg p-3 space-y-2" data-testid={`field-${field.id}`}>
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium">{field.label}</span>
+                          <Badge variant="outline" data-testid={`badge-type-${field.fieldType.toLowerCase()}`}>
+                            {field.fieldType === "HIERARCHICAL" ? "Hierárquico" : 
+                             field.fieldType === "COMPOSITE" ? "Composto" : "Simples"}
+                          </Badge>
+                        </div>
+                        
+                        {field.subfields && field.subfields.length > 0 && (
+                          <div className="ml-4 space-y-2 mt-2 pt-2 border-t">
+                            <span className="text-sm text-muted-foreground">Subcampos:</span>
+                            {field.subfields.map(subfield => (
+                              <div key={subfield.id} className="text-sm pl-4 border-l-2 py-1" data-testid={`subfield-${subfield.id}`}>
+                                {subfield.label}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ));
+                  })()}
                 </div>
               </div>
             )}
