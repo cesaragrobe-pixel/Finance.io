@@ -8,12 +8,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, ChevronLeft, Building2, Calendar } from "lucide-react";
+import { Plus, ChevronLeft, Building2, Calendar, LayoutTemplate } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { PageTransition, FadeIn } from "@/components/PageTransition";
 import { DynamicField } from "@/components/DynamicField";
 import { HierarchicalField } from "@/components/HierarchicalField";
 import { AddFieldDialog, type AddFieldData } from "@/components/AddFieldDialog";
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 import type { Branch, ManualEntryPeriod, ManualForm, ManualField } from "@shared/schema";
 
 // Currency formatting utilities (preserve existing approach)
@@ -122,6 +131,9 @@ export default function ManualEntryPage() {
   const [newPeriodMonth, setNewPeriodMonth] = useState<number>(new Date().getMonth() + 1);
   const [newPeriodYear, setNewPeriodYear] = useState<number>(new Date().getFullYear());
   const [newPeriodCurrency, setNewPeriodCurrency] = useState<string>("BRL");
+  
+  // Apply Template Dialog
+  const [isApplyTemplateOpen, setIsApplyTemplateOpen] = useState(false);
   
   const { toast } = useToast();
   
@@ -628,6 +640,14 @@ export default function ManualEntryPage() {
                 Preencha os campos financeiros nas abas abaixo
               </p>
             </div>
+            <Button 
+              variant="outline"
+              onClick={() => setIsApplyTemplateOpen(true)}
+              data-testid="button-apply-template"
+            >
+              <LayoutTemplate className="w-4 h-4 mr-2" />
+              Aplicar Template
+            </Button>
           </div>
           
           <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -655,6 +675,58 @@ export default function ManualEntryPage() {
             ))}
           </Tabs>
         </FadeIn>
+
+        {/* Apply Template Dialog (Mockado) */}
+        <Dialog open={isApplyTemplateOpen} onOpenChange={setIsApplyTemplateOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Aplicar Template de Campos</DialogTitle>
+              <DialogDescription>
+                Selecione um template pré-configurado para adicionar campos automaticamente
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-3 my-4">
+              {[
+                { id: "1", name: "Prestação de Serviços - Padrão", sector: "SERVICES", fields: 12 },
+                { id: "2", name: "Indústria/Manufatura - Completo", sector: "INDUSTRY", fields: 15 },
+                { id: "3", name: "Comércio/Varejo - Básico", sector: "COMMERCE", fields: 10 },
+                { id: "4", name: "ONGs - Gestão Social", sector: "NGO", fields: 8 },
+              ].map((template) => (
+                <Card 
+                  key={template.id} 
+                  className="p-4 cursor-pointer hover-elevate active-elevate-2" 
+                  onClick={() => {
+                    toast({
+                      title: "Template aplicado! (Mockado)",
+                      description: `O template "${template.name}" seria aplicado aqui. Esta é uma demonstração.`
+                    });
+                    setIsApplyTemplateOpen(false);
+                  }}
+                  data-testid={`template-option-${template.id}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-semibold">{template.name}</h4>
+                      <p className="text-sm text-muted-foreground">{template.fields} campos</p>
+                    </div>
+                    <Badge variant="outline">
+                      {template.sector === "SERVICES" ? "Serviços" :
+                       template.sector === "INDUSTRY" ? "Indústria" :
+                       template.sector === "COMMERCE" ? "Comércio" : "ONGs"}
+                    </Badge>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsApplyTemplateOpen(false)} data-testid="button-cancel-template">
+                Cancelar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </PageTransition>
   );
