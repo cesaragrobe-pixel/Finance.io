@@ -18,6 +18,8 @@ import {
   manualFieldValues,
   manualFieldFiles,
   manualTableRows,
+  templates,
+  templateFields,
   USER_ROLES,
   userRoleSchema,
   type User, 
@@ -56,7 +58,11 @@ import {
   type ManualFieldFile,
   type InsertManualFieldFile,
   type ManualTableRow,
-  type InsertManualTableRow
+  type InsertManualTableRow,
+  type Template,
+  type InsertTemplate,
+  type TemplateField,
+  type InsertTemplateField
 } from "@shared/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -194,6 +200,17 @@ export interface IStorage {
   saveManualTableRow(row: InsertManualTableRow): Promise<ManualTableRow>;
   getManualTableRows(fieldId: string, tenantId: string): Promise<ManualTableRow[]>;
   deleteManualTableRow(rowId: string, tenantId: string): Promise<void>;
+  
+  // === TEMPLATES ===
+  createTemplate(template: InsertTemplate): Promise<Template>;
+  getTemplates(tenantId: string): Promise<Template[]>;
+  getTemplate(id: string, tenantId: string): Promise<Template | undefined>;
+  deleteTemplate(id: string, tenantId: string): Promise<void>;
+  updateTemplateFieldsCount(templateId: string, count: number): Promise<void>;
+  
+  // Template Fields
+  createTemplateField(field: InsertTemplateField): Promise<TemplateField>;
+  getTemplateFields(templateId: string, tenantId: string): Promise<TemplateField[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1010,6 +1027,85 @@ export class DatabaseStorage implements IStorage {
       .delete(manualTableRows)
       .where(eq(manualTableRows.id, rowId));
   }
+  
+  // === TEMPLATES ===
+  
+  async createTemplate(template: InsertTemplate): Promise<Template> {
+    const result = await db
+      .insert(templates)
+      .values(template)
+      .returning();
+    return result[0];
+  }
+  
+  async getTemplates(tenantId: string): Promise<Template[]> {
+    return await db
+      .select()
+      .from(templates)
+      .where(eq(templates.tenantId, tenantId))
+      .orderBy(templates.createdAt);
+  }
+  
+  async getTemplate(id: string, tenantId: string): Promise<Template | undefined> {
+    const result = await db
+      .select()
+      .from(templates)
+      .where(and(
+        eq(templates.id, id),
+        eq(templates.tenantId, tenantId)
+      ))
+      .limit(1);
+    return result[0];
+  }
+  
+  async deleteTemplate(id: string, tenantId: string): Promise<void> {
+    await db
+      .delete(templateFields)
+      .where(eq(templateFields.templateId, id));
+    
+    await db
+      .delete(templates)
+      .where(and(
+        eq(templates.id, id),
+        eq(templates.tenantId, tenantId)
+      ));
+  }
+  
+  async updateTemplateFieldsCount(templateId: string, count: number): Promise<void> {
+    await db
+      .update(templates)
+      .set({ fieldsCount: count })
+      .where(eq(templates.id, templateId));
+  }
+  
+  async createTemplateField(field: InsertTemplateField): Promise<TemplateField> {
+    const result = await db
+      .insert(templateFields)
+      .values(field)
+      .returning();
+    return result[0];
+  }
+  
+  async getTemplateFields(templateId: string, tenantId: string): Promise<TemplateField[]> {
+    return await db
+      .select({
+        id: templateFields.id,
+        templateId: templateFields.templateId,
+        label: templateFields.label,
+        fieldType: templateFields.fieldType,
+        tab: templateFields.tab,
+        parentFieldId: templateFields.parentFieldId,
+        displayOrder: templateFields.displayOrder,
+        createdAt: templateFields.createdAt
+      })
+      .from(templateFields)
+      .innerJoin(templates, eq(templates.id, templateFields.templateId))
+      .where(and(
+        eq(templateFields.templateId, templateId),
+        eq(templates.tenantId, tenantId)
+      ))
+      .orderBy(templateFields.displayOrder);
+  }
 }
 
 // Para compatibilidade com MemStorage durante desenvolvimento
@@ -1711,6 +1807,29 @@ export class MemStorage implements IStorage {
   }
   async deleteManualTableRow(rowId: string, tenantId: string): Promise<void> {
     throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+  
+  // === TEMPLATES ===
+  async createTemplate(template: InsertTemplate): Promise<Template> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async getTemplates(tenantId: string): Promise<Template[]> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async getTemplate(id: string, tenantId: string): Promise<Template | undefined> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async deleteTemplate(id: string, tenantId: string): Promise<void> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async updateTemplateFieldsCount(templateId: string, count: number): Promise<void> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async createTemplateField(field: InsertTemplateField): Promise<TemplateField> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async getTemplateFields(templateId: string, tenantId: string): Promise<TemplateField[]> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
   }
 }
 

@@ -138,8 +138,34 @@ export default function ManualEntryPage() {
   // Save as Template Dialog
   const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false);
   const [templateName, setTemplateName] = useState("");
+  const [templateSector, setTemplateSector] = useState<string>("SERVICES");
   
   const { toast } = useToast();
+  
+  // Mutation: Save as Template
+  const saveTemplateMutation = useMutation({
+    mutationFn: async (data: { name: string; sector: string; description: string; fields: any[] }) => {
+      const response = await apiRequest("POST", "/api/templates", data);
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/templates"] });
+      toast({
+        title: "Template criado!",
+        description: `O template "${templateName}" foi salvo com sucesso.`
+      });
+      setIsSaveTemplateOpen(false);
+      setTemplateName("");
+      setTemplateSector("SERVICES");
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível criar o template. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  });
   
   // Query: fetch branches (always enabled for URL-based loading)
   const { data: branches, isLoading: branchesLoading } = useQuery<Branch[]>({
@@ -150,6 +176,12 @@ export default function ManualEntryPage() {
   const { data: periods, isLoading: periodsLoading } = useQuery<ManualEntryPeriod[]>({
     queryKey: ["/api/manual-periods", selectedBranch?.id],
     enabled: !!selectedBranch
+  });
+  
+  // Query: fetch all fields for current form (for template saving)
+  const { data: allFormFields } = useQuery<ManualField[]>({
+    queryKey: ["/api/manual-fields/form", currentForm?.id],
+    enabled: !!currentForm?.id
   });
   
   // Mutation: create branch
@@ -749,7 +781,7 @@ export default function ManualEntryPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Save as Template Dialog (Mockado) */}
+        {/* Save as Template Dialog */}
         <Dialog open={isSaveTemplateOpen} onOpenChange={setIsSaveTemplateOpen}>
           <DialogContent>
             <DialogHeader>
@@ -770,6 +802,20 @@ export default function ManualEntryPage() {
                   data-testid="input-template-name"
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="template-sector">Setor</Label>
+                <Select value={templateSector} onValueChange={setTemplateSector}>
+                  <SelectTrigger id="template-sector" data-testid="select-template-sector">
+                    <SelectValue placeholder="Selecione o setor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="SERVICES">Serviços</SelectItem>
+                    <SelectItem value="INDUSTRY">Indústria</SelectItem>
+                    <SelectItem value="COMMERCE">Comércio</SelectItem>
+                    <SelectItem value="NGOS">ONGs</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="p-3 bg-muted rounded-md text-sm">
                 <p className="text-muted-foreground">
                   Este template capturará todos os campos customizados criados em todas as abas da configuração atual de <strong>{selectedBranch?.name}</strong>.
@@ -783,6 +829,7 @@ export default function ManualEntryPage() {
                 onClick={() => {
                   setIsSaveTemplateOpen(false);
                   setTemplateName("");
+                  setTemplateSector("SERVICES");
                 }} 
                 data-testid="button-cancel-save-template"
               >
@@ -790,18 +837,33 @@ export default function ManualEntryPage() {
               </Button>
               <Button 
                 onClick={() => {
-                  toast({
-                    title: "Template criado! (Mockado)",
-                    description: `O template "${templateName}" foi salvo com sucesso.`
+                  if (!currentForm || !allFormFields || allFormFields.length === 0) {
+                    toast({
+                      title: "Erro",
+                      description: "Não há campos para salvar neste formulário.",
+                      variant: "destructive"
+                    });
+                    return;
+                  }
+                  
+                  saveTemplateMutation.mutate({
+                    name: templateName,
+                    sector: templateSector,
+                    description: `Template baseado em ${selectedBranch?.name}`,
+                    fields: allFormFields.map((field: ManualField, index: number) => ({
+                      label: field.label,
+                      fieldType: field.fieldType,
+                      tab: field.tab,
+                      parentFieldId: field.parentFieldId,
+                      displayOrder: index
+                    }))
                   });
-                  setIsSaveTemplateOpen(false);
-                  setTemplateName("");
                 }}
-                disabled={!templateName.trim()}
+                disabled={!templateName.trim() || saveTemplateMutation.isPending}
                 data-testid="button-confirm-save-template"
               >
                 <Save className="h-4 w-4 mr-2" />
-                Salvar Template
+                {saveTemplateMutation.isPending ? "Salvando..." : "Salvar Template"}
               </Button>
             </DialogFooter>
           </DialogContent>

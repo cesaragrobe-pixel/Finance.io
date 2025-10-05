@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, Eye, Trash2, Building2, Store, Factory, Heart, Copy, Pencil, Save } from "lucide-react";
@@ -26,28 +28,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import type { Template, TemplateField } from "@shared/schema";
 
-// Mock data structure for templates
-interface TemplateField {
-  id: string;
-  label: string;
-  fieldType: "SIMPLE" | "COMPOSITE" | "HIERARCHICAL";
-  tab?: string; // Tab onde o campo pertence (ex: CAIXA_BANCOS, CONTAS_PAGAR, etc)
-  subfields?: TemplateField[];
-}
-
-interface Template {
-  id: string;
-  name: string;
-  sector: "SERVICES" | "INDUSTRY" | "COMMERCE" | "NGO";
-  description: string;
-  fieldsCount: number;
-  fields: TemplateField[];
-  createdAt: string;
-}
-
-// Mock templates data
-const MOCK_TEMPLATES: Template[] = [
+// Legacy mock templates (kept for reference - not used anymore)
+const MOCK_TEMPLATES_ARCHIVE = [
   {
     id: "hiato",
     name: "Template HiAto",
@@ -152,7 +136,12 @@ const SECTOR_CONFIG = {
 export default function TemplatesPage() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
-  const [templates, setTemplates] = useState<Template[]>(MOCK_TEMPLATES);
+  
+  // Query: fetch templates from backend
+  const { data: templates = [], isLoading: templatesLoading } = useQuery<Template[]>({
+    queryKey: ["/api/templates"]
+  });
+  
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
@@ -160,6 +149,30 @@ export default function TemplatesPage() {
   const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
   const [templateToDuplicate, setTemplateToDuplicate] = useState<Template | null>(null);
   const [duplicateName, setDuplicateName] = useState("");
+  
+  // Mutation: delete template
+  const deleteTemplateMutation = useMutation({
+    mutationFn: async (templateId: string) => {
+      const response = await apiRequest("DELETE", `/api/templates/${templateId}`);
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/templates"] });
+      toast({
+        title: "Template excluído",
+        description: `O template "${templateToDelete?.name}" foi removido.`
+      });
+      setDeleteDialogOpen(false);
+      setTemplateToDelete(null);
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível excluir o template.",
+        variant: "destructive"
+      });
+    }
+  });
 
   const handleDeleteTemplate = (template: Template) => {
     setTemplateToDelete(template);
@@ -168,13 +181,7 @@ export default function TemplatesPage() {
 
   const confirmDelete = () => {
     if (templateToDelete) {
-      setTemplates(prev => prev.filter(t => t.id !== templateToDelete.id));
-      setDeleteDialogOpen(false);
-      setTemplateToDelete(null);
-      toast({
-        title: "Template excluído",
-        description: `O template "${templateToDelete.name}" foi removido.`
-      });
+      deleteTemplateMutation.mutate(templateToDelete.id);
     }
   };
 
