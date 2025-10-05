@@ -11,7 +11,8 @@ import {
   TrendingUp,
   Upload,
   Users,
-  Edit3
+  Edit3,
+  LayoutTemplate
 } from "lucide-react"
 import { Link, useLocation } from "wouter"
 
@@ -110,6 +111,15 @@ const benchmarkItems = [
   },
 ]
 
+const templateItems = [
+  {
+    title: "Templates",
+    url: "/templates",
+    icon: LayoutTemplate,
+    badge: null,
+  },
+]
+
 const configItems = [
   {
     title: "Configurações",
@@ -183,6 +193,39 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* Seção Templates - Visível apenas para desenvolvedores/admin */}
+        {canAccessBenchmark && (
+          <SidebarGroup>
+            <SidebarGroupLabel>
+              Gerenciamento
+              <span className="ml-2 text-xs text-muted-foreground">(Dev/Admin)</span>
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {templateItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton 
+                      asChild
+                      isActive={isActive(item.url)}
+                      data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      <Link href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                        {item.badge && (
+                          <div className="ml-auto px-1.5 py-0.5 text-xs bg-chart-1 text-foreground rounded">
+                            {item.badge}
+                          </div>
+                        )}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         {/* Seção Benchmark - Visível apenas para desenvolvedores */}
         {canAccessBenchmark && (

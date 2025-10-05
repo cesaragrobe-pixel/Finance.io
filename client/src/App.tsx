@@ -21,6 +21,7 @@ import KPIsPage from "./pages/KPIsPage";
 import BenchmarkPage from "./pages/BenchmarkPage";
 import SettingsPage from "./pages/SettingsPage";
 import ManualEntryPage from "./pages/ManualEntryPage";
+import TemplatesPage from "./pages/TemplatesPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -46,6 +47,9 @@ function ProtectedRouter() {
                 <Route path="/entrada-manual/:branchId/:periodId" component={() => <ManualEntryPage />} />
                 <Route path="/entrada-manual/:branchId" component={() => <ManualEntryPage />} />
                 <Route path="/entrada-manual" component={() => <ManualEntryPage />} />
+                
+                {/* Templates */}
+                <Route path="/templates" component={() => <TemplatesPage />} />
                 
                 {/* Páginas de Relatórios */}
                 <Route path="/reports/dre" component={() => <DREPage />} />
