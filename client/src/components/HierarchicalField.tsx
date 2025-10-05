@@ -14,9 +14,12 @@ interface HierarchicalFieldProps {
   allFields: ManualField[];
   formId: string;
   tabName: string;
-  onAddSubfield?: () => void;
+  onAddSubfield?: (subfieldLabel: string) => void; // For mock mode: callback when subfield is added
+  onDeleteSubfield?: (subfieldId: string) => void; // For mock mode: callback when subfield is deleted
   onDelete?: () => void;
   onEdit?: (newLabel: string) => void;
+  onEditSubfield?: (subfieldId: string, newLabel: string) => void; // Para editar subcampos com ID
+  isMockMode?: boolean; // For template editing
 }
 
 // Currency formatting utilities
@@ -56,8 +59,11 @@ export function HierarchicalField({
   formId, 
   tabName,
   onAddSubfield,
+  onDeleteSubfield,
   onDelete,
-  onEdit 
+  onEdit,
+  onEditSubfield,
+  isMockMode = false
 }: HierarchicalFieldProps) {
   const [isAddingSubfield, setIsAddingSubfield] = useState(false);
   const [subfieldLabel, setSubfieldLabel] = useState("");
@@ -70,6 +76,7 @@ export function HierarchicalField({
     .sort((a, b) => a.displayOrder - b.displayOrder);
   
   // Query: fetch all field values for subfields (reactive - refetches when values change)
+  // Disabled in mock mode
   const subfieldIds = subfields.map(sf => sf.id);
   const { data: allValues } = useQuery<Record<string, ManualFieldValue[]>>({
     queryKey: ["/api/manual-field-values", "multiple", subfieldIds.join(",")],
@@ -82,7 +89,7 @@ export function HierarchicalField({
       }
       return results;
     },
-    enabled: subfieldIds.length > 0,
+    enabled: !isMockMode && subfieldIds.length > 0,
     // This query will automatically refetch when /api/manual-field-values cache is invalidated
     refetchOnMount: true,
     staleTime: 0
@@ -173,23 +180,37 @@ export function HierarchicalField({
   const handleAddSubfield = () => {
     if (!subfieldLabel.trim()) return;
     
-    const displayOrder = subfields.length + 1;
-    createSubfieldMutation.mutate({
-      formId,
-      tabName,
-      fieldKey: `field_${Date.now()}`,
-      label: subfieldLabel.trim(),
-      fieldType: "MONEY", // Subfields are always money for sum calculation
-      parentFieldId: field.id,
-      displayOrder,
-      isUserCreated: true,
-      isActive: true
-    });
+    if (isMockMode && onAddSubfield) {
+      // Mock mode: use callback
+      onAddSubfield(subfieldLabel.trim());
+      setSubfieldLabel("");
+      setIsAddingSubfield(false);
+    } else {
+      // Real mode: use mutation
+      const displayOrder = subfields.length + 1;
+      createSubfieldMutation.mutate({
+        formId,
+        tabName,
+        fieldKey: `field_${Date.now()}`,
+        label: subfieldLabel.trim(),
+        fieldType: "MONEY", // Subfields are always money for sum calculation
+        parentFieldId: field.id,
+        displayOrder,
+        isUserCreated: true,
+        isActive: true
+      });
+    }
   };
   
   const handleDeleteSubfield = (subfieldId: string, subfieldLabel: string) => {
     if (confirm(`Tem certeza que deseja remover o subcampo "${subfieldLabel}"?`)) {
-      deleteSubfieldMutation.mutate(subfieldId);
+      if (isMockMode && onDeleteSubfield) {
+        // Mock mode: use callback
+        onDeleteSubfield(subfieldId);
+      } else {
+        // Real mode: use mutation
+        deleteSubfieldMutation.mutate(subfieldId);
+      }
     }
   };
   
@@ -240,7 +261,9 @@ export function HierarchicalField({
             field={subfield}
             formId={formId}
             tabName={tabName}
+            onEdit={onEditSubfield ? (newLabel) => onEditSubfield(subfield.id, newLabel) : undefined}
             onDelete={subfield.isUserCreated ? () => handleDeleteSubfield(subfield.id, subfield.label) : undefined}
+            isMockMode={isMockMode}
           />
         ))}
         
@@ -307,7 +330,16 @@ export function HierarchicalField({
       <EditFieldDialog
         isOpen={isEditDialogOpen}
         onClose={() => setIsEditDialogOpen(false)}
-        onSave={(newLabel) => updateLabelMutation.mutate(newLabel)}
+        onSave={(newLabel) => {
+          if (isMockMode && onEdit) {
+            // Mock mode: update locally without backend call
+            onEdit(newLabel);
+            setIsEditDialogOpen(false);
+          } else {
+            // Real mode: use mutation
+            updateLabelMutation.mutate(newLabel);
+          }
+        }}
         currentLabel={field.label}
         isPending={updateLabelMutation.isPending}
       />

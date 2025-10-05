@@ -22,6 +22,7 @@ import BenchmarkPage from "./pages/BenchmarkPage";
 import SettingsPage from "./pages/SettingsPage";
 import ManualEntryPage from "./pages/ManualEntryPage";
 import TemplatesPage from "./pages/TemplatesPage";
+import EditTemplatePage from "./pages/EditTemplatePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -49,6 +50,7 @@ function ProtectedRouter() {
                 <Route path="/entrada-manual" component={() => <ManualEntryPage />} />
                 
                 {/* Templates */}
+                <Route path="/templates/:id/edit" component={() => <EditTemplatePage />} />
                 <Route path="/templates" component={() => <TemplatesPage />} />
                 
                 {/* Páginas de Relatórios */}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, Eye, Trash2, Building2, Store, Factory, Heart, Copy, Pencil, Save } from "lucide-react";
@@ -48,88 +49,7 @@ interface Template {
 // Mock templates data
 const MOCK_TEMPLATES: Template[] = [
   {
-    id: "1",
-    name: "Prestação de Serviços - Padrão",
-    sector: "SERVICES",
-    description: "Template para empresas de prestação de serviços profissionais",
-    fieldsCount: 12,
-    createdAt: "2025-01-15",
-    fields: [
-      { id: "f1", label: "Receita de Serviços", fieldType: "SIMPLE" },
-      { id: "f2", label: "Custos com Pessoal", fieldType: "HIERARCHICAL", subfields: [
-        { id: "f2-1", label: "Salários", fieldType: "SIMPLE" },
-        { id: "f2-2", label: "Encargos", fieldType: "SIMPLE" },
-        { id: "f2-3", label: "Benefícios", fieldType: "SIMPLE" }
-      ]},
-      { id: "f3", label: "Despesas Administrativas", fieldType: "HIERARCHICAL", subfields: [
-        { id: "f3-1", label: "Aluguel", fieldType: "SIMPLE" },
-        { id: "f3-2", label: "Energia", fieldType: "SIMPLE" },
-        { id: "f3-3", label: "Internet/Telefone", fieldType: "SIMPLE" }
-      ]},
-      { id: "f4", label: "Investimentos em Tecnologia", fieldType: "SIMPLE" },
-      { id: "f5", label: "Marketing e Publicidade", fieldType: "SIMPLE" }
-    ]
-  },
-  {
-    id: "2",
-    name: "Indústria/Manufatura - Completo",
-    sector: "INDUSTRY",
-    description: "Template para empresas industriais e de manufatura",
-    fieldsCount: 15,
-    createdAt: "2025-01-10",
-    fields: [
-      { id: "f1", label: "Receita de Vendas", fieldType: "SIMPLE" },
-      { id: "f2", label: "Custo de Produção", fieldType: "HIERARCHICAL", subfields: [
-        { id: "f2-1", label: "Matéria-Prima", fieldType: "SIMPLE" },
-        { id: "f2-2", label: "Mão de Obra Direta", fieldType: "SIMPLE" },
-        { id: "f2-3", label: "Custos Indiretos", fieldType: "SIMPLE" }
-      ]},
-      { id: "f3", label: "Estoque de Produtos Acabados", fieldType: "SIMPLE" },
-      { id: "f4", label: "Estoque de Matéria-Prima", fieldType: "SIMPLE" },
-      { id: "f5", label: "Manutenção de Máquinas", fieldType: "SIMPLE" },
-      { id: "f6", label: "Depreciação de Equipamentos", fieldType: "SIMPLE" }
-    ]
-  },
-  {
-    id: "3",
-    name: "Comércio/Varejo - Básico",
-    sector: "COMMERCE",
-    description: "Template para lojas e empresas de comércio varejista",
-    fieldsCount: 10,
-    createdAt: "2025-01-20",
-    fields: [
-      { id: "f1", label: "Receita de Vendas", fieldType: "SIMPLE" },
-      { id: "f2", label: "Custo das Mercadorias Vendidas (CMV)", fieldType: "SIMPLE" },
-      { id: "f3", label: "Estoque de Mercadorias", fieldType: "SIMPLE" },
-      { id: "f4", label: "Despesas com Loja", fieldType: "HIERARCHICAL", subfields: [
-        { id: "f4-1", label: "Aluguel do Ponto", fieldType: "SIMPLE" },
-        { id: "f4-2", label: "Pessoal de Vendas", fieldType: "SIMPLE" },
-        { id: "f4-3", label: "Energia e Água", fieldType: "SIMPLE" }
-      ]},
-      { id: "f5", label: "Marketing e Promoções", fieldType: "SIMPLE" }
-    ]
-  },
-  {
-    id: "4",
-    name: "ONGs - Gestão Social",
-    sector: "NGO",
-    description: "Template para organizações sem fins lucrativos e ONGs",
-    fieldsCount: 8,
-    createdAt: "2025-01-25",
-    fields: [
-      { id: "f1", label: "Doações Recebidas", fieldType: "SIMPLE" },
-      { id: "f2", label: "Receitas de Projetos", fieldType: "SIMPLE" },
-      { id: "f3", label: "Despesas com Programas Sociais", fieldType: "HIERARCHICAL", subfields: [
-        { id: "f3-1", label: "Assistência Direta", fieldType: "SIMPLE" },
-        { id: "f3-2", label: "Materiais e Insumos", fieldType: "SIMPLE" },
-        { id: "f3-3", label: "Equipe de Campo", fieldType: "SIMPLE" }
-      ]},
-      { id: "f4", label: "Despesas Administrativas", fieldType: "SIMPLE" },
-      { id: "f5", label: "Captação de Recursos", fieldType: "SIMPLE" }
-    ]
-  },
-  {
-    id: "5",
+    id: "hiato",
     name: "Template HiAto",
     sector: "SERVICES",
     description: "Configuração da HiAto Consultoria (50 campos em 5 abas)",
@@ -231,6 +151,7 @@ const SECTOR_CONFIG = {
 
 export default function TemplatesPage() {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [templates, setTemplates] = useState<Template[]>(MOCK_TEMPLATES);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
@@ -239,9 +160,6 @@ export default function TemplatesPage() {
   const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
   const [templateToDuplicate, setTemplateToDuplicate] = useState<Template | null>(null);
   const [duplicateName, setDuplicateName] = useState("");
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [templateToEdit, setTemplateToEdit] = useState<Template | null>(null);
-  const [editName, setEditName] = useState("");
 
   const handleDeleteTemplate = (template: Template) => {
     setTemplateToDelete(template);
@@ -291,24 +209,7 @@ export default function TemplatesPage() {
   };
 
   const handleEditTemplate = (template: Template) => {
-    setTemplateToEdit(template);
-    setEditName(template.name);
-    setEditDialogOpen(true);
-  };
-
-  const confirmEdit = () => {
-    if (templateToEdit) {
-      setTemplates(prev => prev.map(t => 
-        t.id === templateToEdit.id ? { ...t, name: editName } : t
-      ));
-      setEditDialogOpen(false);
-      setTemplateToEdit(null);
-      setEditName("");
-      toast({
-        title: "Template atualizado! (Mockado)",
-        description: `O template foi renomeado para "${editName}".`
-      });
-    }
+    navigate(`/templates/${template.id}/edit`);
   };
 
   return (
@@ -599,47 +500,6 @@ export default function TemplatesPage() {
               >
                 <Copy className="h-4 w-4 mr-2" />
                 Duplicar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Edit Template Dialog */}
-        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Editar Template</DialogTitle>
-              <DialogDescription>
-                Altere o nome do template "{templateToEdit?.name}"
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="edit-name">Nome do template</Label>
-                <Input
-                  id="edit-name"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  placeholder="Digite o nome do template"
-                  data-testid="input-edit-name"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setEditDialogOpen(false)}
-                data-testid="button-cancel-edit"
-              >
-                Cancelar
-              </Button>
-              <Button
-                onClick={confirmEdit}
-                disabled={!editName.trim()}
-                data-testid="button-confirm-edit"
-              >
-                <Pencil className="h-4 w-4 mr-2" />
-                Salvar
               </Button>
             </DialogFooter>
           </DialogContent>

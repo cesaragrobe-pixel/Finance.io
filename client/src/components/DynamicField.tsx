@@ -71,16 +71,17 @@ interface DynamicFieldProps {
   onEdit?: (newLabel: string) => void;
   formId?: string;
   tabName?: string;
+  isMockMode?: boolean; // For template editing - allows onEdit to be called even on mutation error
 }
 
-export function DynamicField({ field, onDelete, onEdit, formId, tabName }: DynamicFieldProps) {
+export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockMode = false }: DynamicFieldProps) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
   
-  // Query: fetch field values
+  // Query: fetch field values (disabled in mock mode)
   const { data: fieldValues } = useQuery<ManualFieldValue[]>({
     queryKey: ["/api/manual-field-values", field.id],
-    enabled: !!field.id
+    enabled: !isMockMode && !!field.id
   });
   
   // Mutation: save field value
@@ -117,11 +118,17 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName }: Dynam
       if (onEdit) onEdit(updateLabelMutation.variables!);
     },
     onError: () => {
-      toast({
-        title: "Erro ao atualizar campo",
-        description: "Não foi possível alterar o nome do campo.",
-        variant: "destructive"
-      });
+      // In mock mode, call onEdit even on error (template editing)
+      if (isMockMode && onEdit && updateLabelMutation.variables) {
+        onEdit(updateLabelMutation.variables);
+        setIsEditDialogOpen(false);
+      } else {
+        toast({
+          title: "Erro ao atualizar campo",
+          description: "Não foi possível alterar o nome do campo.",
+          variant: "destructive"
+        });
+      }
     }
   });
   
@@ -134,8 +141,9 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName }: Dynam
     return fieldValue?.value || "";
   };
   
-  // Save value with debounce
+  // Save value with debounce (disabled in mock mode)
   const handleSaveValue = (value: string, valueType: string = "MONEY", componentKey?: string) => {
+    if (isMockMode) return; // No value saving in mock mode (template editing)
     if (value === getCurrentValue(componentKey)) return; // No change
     
     saveValueMutation.mutate({
@@ -151,7 +159,14 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName }: Dynam
   };
   
   const handleSaveLabel = (newLabel: string) => {
-    updateLabelMutation.mutate(newLabel);
+    if (isMockMode && onEdit) {
+      // Mock mode: update locally without backend call
+      onEdit(newLabel);
+      setIsEditDialogOpen(false);
+    } else {
+      // Real mode: use mutation
+      updateLabelMutation.mutate(newLabel);
+    }
   };
   
   return (
