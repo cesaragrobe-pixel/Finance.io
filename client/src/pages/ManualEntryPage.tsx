@@ -620,6 +620,10 @@ export default function ManualEntryPage() {
     return null;
   }
   
+  // Check if this is the first period for the branch
+  // "Aplicar Template" should only appear for the first period
+  const isFirstPeriod = !periods || periods.length <= 1;
+  
   return (
     <PageTransition>
       <div className="p-6">
@@ -653,14 +657,16 @@ export default function ManualEntryPage() {
                 <Save className="w-4 h-4 mr-2" />
                 Salvar como Template
               </Button>
-              <Button 
-                variant="outline"
-                onClick={() => setIsApplyTemplateOpen(true)}
-                data-testid="button-apply-template"
-              >
-                <LayoutTemplate className="w-4 h-4 mr-2" />
-                Aplicar Template
-              </Button>
+              {isFirstPeriod && (
+                <Button 
+                  variant="outline"
+                  onClick={() => setIsApplyTemplateOpen(true)}
+                  data-testid="button-apply-template"
+                >
+                  <LayoutTemplate className="w-4 h-4 mr-2" />
+                  Aplicar Template
+                </Button>
+              )}
             </div>
           </div>
           
