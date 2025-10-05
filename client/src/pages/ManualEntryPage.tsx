@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, ChevronLeft, Building2, Calendar, LayoutTemplate } from "lucide-react";
+import { Plus, ChevronLeft, Building2, Calendar, LayoutTemplate, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { PageTransition, FadeIn } from "@/components/PageTransition";
 import { DynamicField } from "@/components/DynamicField";
@@ -134,6 +134,10 @@ export default function ManualEntryPage() {
   
   // Apply Template Dialog
   const [isApplyTemplateOpen, setIsApplyTemplateOpen] = useState(false);
+  
+  // Save as Template Dialog
+  const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false);
+  const [templateName, setTemplateName] = useState("");
   
   const { toast } = useToast();
   
@@ -640,14 +644,24 @@ export default function ManualEntryPage() {
                 Preencha os campos financeiros nas abas abaixo
               </p>
             </div>
-            <Button 
-              variant="outline"
-              onClick={() => setIsApplyTemplateOpen(true)}
-              data-testid="button-apply-template"
-            >
-              <LayoutTemplate className="w-4 h-4 mr-2" />
-              Aplicar Template
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline"
+                onClick={() => setIsSaveTemplateOpen(true)}
+                data-testid="button-save-template"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                Salvar como Template
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => setIsApplyTemplateOpen(true)}
+                data-testid="button-apply-template"
+              >
+                <LayoutTemplate className="w-4 h-4 mr-2" />
+                Aplicar Template
+              </Button>
+            </div>
           </div>
           
           <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -692,6 +706,7 @@ export default function ManualEntryPage() {
                 { id: "2", name: "Indústria/Manufatura - Completo", sector: "INDUSTRY", fields: 15 },
                 { id: "3", name: "Comércio/Varejo - Básico", sector: "COMMERCE", fields: 10 },
                 { id: "4", name: "ONGs - Gestão Social", sector: "NGO", fields: 8 },
+                { id: "5", name: "Template HiAto", sector: "SERVICES", fields: 50 },
               ].map((template) => (
                 <Card 
                   key={template.id} 
@@ -723,6 +738,64 @@ export default function ManualEntryPage() {
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsApplyTemplateOpen(false)} data-testid="button-cancel-template">
                 Cancelar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Save as Template Dialog (Mockado) */}
+        <Dialog open={isSaveTemplateOpen} onOpenChange={setIsSaveTemplateOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Salvar como Template</DialogTitle>
+              <DialogDescription>
+                Transforme a configuração de campos atual em um template reutilizável
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="template-name">Nome do Template</Label>
+                <Input
+                  id="template-name"
+                  value={templateName}
+                  onChange={(e) => setTemplateName(e.target.value)}
+                  placeholder="Ex: Template Minha Empresa"
+                  data-testid="input-template-name"
+                />
+              </div>
+              <div className="p-3 bg-muted rounded-md text-sm">
+                <p className="text-muted-foreground">
+                  Este template capturará todos os campos customizados criados em todas as abas da configuração atual de <strong>{selectedBranch?.name}</strong>.
+                </p>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setIsSaveTemplateOpen(false);
+                  setTemplateName("");
+                }} 
+                data-testid="button-cancel-save-template"
+              >
+                Cancelar
+              </Button>
+              <Button 
+                onClick={() => {
+                  toast({
+                    title: "Template criado! (Mockado)",
+                    description: `O template "${templateName}" foi salvo com sucesso.`
+                  });
+                  setIsSaveTemplateOpen(false);
+                  setTemplateName("");
+                }}
+                disabled={!templateName.trim()}
+                data-testid="button-confirm-save-template"
+              >
+                <Save className="h-4 w-4 mr-2" />
+                Salvar Template
               </Button>
             </DialogFooter>
           </DialogContent>
