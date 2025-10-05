@@ -597,6 +597,54 @@ export type ManualFieldFile = typeof manualFieldFiles.$inferSelect;
 export type InsertManualTableRow = z.infer<typeof insertManualTableRowSchema>;
 export type ManualTableRow = typeof manualTableRows.$inferSelect;
 
+// ==== TEMPLATES SYSTEM ====
+
+// Tabela de Templates
+export const templates = pgTable("templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  sector: text("sector").notNull(), // "SERVICES", "INDUSTRY", "COMMERCE", "NGO"
+  description: text("description"),
+  fieldsCount: integer("fields_count").notNull().default(0),
+  tenantId: varchar("tenant_id").notNull().references(() => tenants.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela de Template Fields (campos dentro de um template)
+export const templateFields = pgTable("template_fields", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateId: varchar("template_id").notNull().references(() => templates.id, { onDelete: "cascade" }),
+  label: text("label").notNull(),
+  fieldType: text("field_type").notNull(), // "SIMPLE", "COMPOSITE", "HIERARCHICAL"
+  tab: text("tab"), // Tab name (CAIXA_BANCOS, CONTAS_PAGAR, etc)
+  parentFieldId: varchar("parent_field_id").references((): AnyPgColumn => templateFields.id, { onDelete: "cascade" }),
+  displayOrder: integer("display_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Schemas de inserção
+export const insertTemplateSchema = createInsertSchema(templates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  fieldsCount: true,
+}).extend({
+  sector: z.enum(["SERVICES", "INDUSTRY", "COMMERCE", "NGO"]),
+});
+
+export const insertTemplateFieldSchema = createInsertSchema(templateFields).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Tipos TypeScript
+export type InsertTemplate = z.infer<typeof insertTemplateSchema>;
+export type Template = typeof templates.$inferSelect;
+
+export type InsertTemplateField = z.infer<typeof insertTemplateFieldSchema>;
+export type TemplateField = typeof templateFields.$inferSelect;
+
 // ==== TIPOS TYPESCRIPT (SISTEMA ANTIGO - MANTER POR COMPATIBILIDADE) ====
 
 // Tipos para períodos

@@ -14,13 +14,17 @@ import {
   insertManualFieldValueSchema,
   insertManualFieldFileSchema,
   insertManualTableRowSchema,
+  insertTemplateSchema,
+  insertTemplateFieldSchema,
   type User,
   type Tenant,
   type Session,
   type Branch,
   type ManualEntryPeriod,
   type ManualForm,
-  type ManualField
+  type ManualField,
+  type Template,
+  type TemplateField
 } from "@shared/schema";
 import { z } from "zod";
 import multer from "multer";
@@ -783,6 +787,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(values);
     } catch (error: any) {
       res.status(500).json({ error: "Erro ao buscar valores" });
+    }
+  });
+
+  // === TEMPLATES ===
+
+  // POST /api/templates - Criar template
+  app.post("/api/templates", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { name, sector, description, fields } = req.body;
+      
+      if (!name || !sector || !Array.isArray(fields)) {
+        return res.status(400).json({ error: "Nome, setor e campos são obrigatórios" });
+      }
+      
+      // Create template
+      const template = await storage.createTemplate({
+        name,
+        sector,
+        description: description || "",
+        tenantId: req.tenant!.id
+      });
+      
+      // Create fields
+      for (const field of fields) {
+        await storage.createTemplateField({
+          templateId: template.id,
+          label: field.label,
+          fieldType: field.fieldType,
+          tab: field.tab || null,
+          parentFieldId: field.parentFieldId || null,
+          displayOrder: field.displayOrder || 0
+        });
+      }
+      
+      // Update fields count
+      await storage.updateTemplateFieldsCount(template.id, fields.length);
+      
+      res.json(template);
+    } catch (error: any) {
+      console.error("Erro ao criar template:", error);
+      res.status(500).json({ error: "Erro ao criar template" });
+    }
+  });
+
+  // GET /api/templates - Listar templates do tenant
+  app.get("/api/templates", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const templates = await storage.getTemplates(req.tenant!.id);
+      res.json(templates);
+    } catch (error: any) {
+      console.error("Erro ao buscar templates:", error);
+      res.status(500).json({ error: "Erro ao buscar templates" });
+    }
+  });
+
+  // GET /api/templates/:id - Buscar template específico
+  app.get("/api/templates/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const template = await storage.getTemplate(req.params.id, req.tenant!.id);
+      if (!template) {
+        return res.status(404).json({ error: "Template não encontrado" });
+      }
+      res.json(template);
+    } catch (error: any) {
+      console.error("Erro ao buscar template:", error);
+      res.status(500).json({ error: "Erro ao buscar template" });
+    }
+  });
+
+  // GET /api/templates/:id/fields - Buscar campos de um template
+  app.get("/api/templates/:id/fields", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const fields = await storage.getTemplateFields(req.params.id, req.tenant!.id);
+      res.json(fields);
+    } catch (error: any) {
+      console.error("Erro ao buscar campos do template:", error);
+      res.status(500).json({ error: "Erro ao buscar campos" });
+    }
+  });
+
+  // DELETE /api/templates/:id - Deletar template
+  app.delete("/api/templates/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      await storage.deleteTemplate(req.params.id, req.tenant!.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Erro ao deletar template:", error);
+      res.status(500).json({ error: "Erro ao deletar template" });
     }
   });
 
