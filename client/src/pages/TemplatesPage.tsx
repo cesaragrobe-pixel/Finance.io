@@ -185,9 +185,34 @@ export default function TemplatesPage() {
     }
   };
 
-  const handleViewTemplate = (template: Template) => {
-    setTemplateToView(template);
-    setViewDialogOpen(true);
+  const handleViewTemplate = async (template: Template) => {
+    try {
+      // Buscar campos do template
+      const response = await apiRequest("GET", `/api/templates/${template.id}/fields`);
+      const fields: TemplateField[] = await response.json();
+      
+      // Organizar campos hierarquicamente
+      const parentFields = fields.filter(f => !f.parentFieldId);
+      const fieldsWithSubfields = parentFields.map(parent => ({
+        ...parent,
+        subfields: fields.filter(f => f.parentFieldId === parent.id)
+      }));
+      
+      // Adicionar campos ao template
+      const templateWithFields = {
+        ...template,
+        fields: fieldsWithSubfields
+      };
+      
+      setTemplateToView(templateWithFields as any);
+      setViewDialogOpen(true);
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível carregar os campos do template.",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleDuplicateTemplate = (template: Template) => {
