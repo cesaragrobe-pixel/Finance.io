@@ -797,24 +797,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { name, sector, description, fields } = req.body;
       
+      console.log("[DEBUG] Recebido pedido de criação de template:");
+      console.log(`- Nome: ${name}`);
+      console.log(`- Setor: ${sector}`);
+      console.log(`- Total de campos: ${fields?.length || 0}`);
+      
       if (!name || !sector || !Array.isArray(fields)) {
+        console.log("[ERRO] Validação falhou: faltam dados obrigatórios");
         return res.status(400).json({ error: "Nome, setor e campos são obrigatórios" });
       }
       
+      if (fields.length === 0) {
+        console.log("[ERRO] Nenhum campo fornecido");
+        return res.status(400).json({ error: "É necessário ter pelo menos um campo" });
+      }
+      
       // Create template
+      console.log("[DEBUG] Criando template no banco...");
       const template = await storage.createTemplate({
         name,
         sector,
         description: description || "",
         tenantId: req.tenant!.id
       });
+      console.log(`[DEBUG] Template criado com ID: ${template.id}`);
       
       // Map to track old IDs (from ManualField) to new template field IDs
       const idMap = new Map<string, string>();
       
       // STEP 1: Create parent fields first (fields without parentFieldId)
       const parentFields = fields.filter((f: any) => !f.parentFieldId);
+      console.log(`[DEBUG] Criando ${parentFields.length} campos pais...`);
+      
       for (const field of parentFields) {
+        console.log(`[DEBUG] Campo pai: ${field.label} (tipo: ${field.fieldType})`);
         const createdField = await storage.createTemplateField({
           templateId: template.id,
           label: field.label,
@@ -826,14 +842,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Store mapping from old field ID to new template field ID
         if (field.id) {
           idMap.set(field.id, createdField.id);
+          console.log(`[DEBUG] Mapeamento: ${field.id} -> ${createdField.id}`);
         }
       }
       
       // STEP 2: Create child fields (fields with parentFieldId)
       const childFields = fields.filter((f: any) => f.parentFieldId);
+      console.log(`[DEBUG] Criando ${childFields.length} campos filhos...`);
+      
       for (const field of childFields) {
         // Map the old parentFieldId to the new template field ID
         const newParentId = idMap.get(field.parentFieldId);
+        console.log(`[DEBUG] Campo filho: ${field.label}, parentId antigo: ${field.parentFieldId}, novo: ${newParentId}`);
+        
+        if (!newParentId) {
+          console.log(`[ERRO] Parent ID não encontrado no mapa para campo: ${field.label}`);
+        }
         
         await storage.createTemplateField({
           templateId: template.id,
@@ -847,10 +871,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update fields count
       await storage.updateTemplateFieldsCount(template.id, fields.length);
+      console.log(`[DEBUG] Template salvo com sucesso! Total de campos: ${fields.length}`);
       
       res.json(template);
     } catch (error: any) {
-      console.error("Erro ao criar template:", error);
+      console.error("[ERRO] Erro ao criar template:", error);
       res.status(500).json({ error: "Erro ao criar template" });
     }
   });
