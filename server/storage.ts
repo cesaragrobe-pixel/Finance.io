@@ -205,12 +205,15 @@ export interface IStorage {
   createTemplate(template: InsertTemplate): Promise<Template>;
   getTemplates(tenantId: string): Promise<Template[]>;
   getTemplate(id: string, tenantId: string): Promise<Template | undefined>;
+  updateTemplate(id: string, tenantId: string, updates: { name?: string; sector?: string; description?: string | null }): Promise<Template | undefined>;
   deleteTemplate(id: string, tenantId: string): Promise<void>;
   updateTemplateFieldsCount(templateId: string, count: number): Promise<void>;
   
   // Template Fields
   createTemplateField(field: InsertTemplateField): Promise<TemplateField>;
   getTemplateFields(templateId: string, tenantId: string): Promise<TemplateField[]>;
+  updateTemplateField(fieldId: string, templateId: string, tenantId: string, updates: { label?: string; fieldType?: string; tab?: string | null }): Promise<TemplateField | undefined>;
+  deleteTemplateField(fieldId: string, templateId: string, tenantId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1078,6 +1081,18 @@ export class DatabaseStorage implements IStorage {
       .where(eq(templates.id, templateId));
   }
   
+  async updateTemplate(id: string, tenantId: string, updates: { name?: string; sector?: string; description?: string | null }): Promise<Template | undefined> {
+    const result = await db
+      .update(templates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(
+        eq(templates.id, id),
+        eq(templates.tenantId, tenantId)
+      ))
+      .returning();
+    return result[0];
+  }
+  
   async createTemplateField(field: InsertTemplateField): Promise<TemplateField> {
     const result = await db
       .insert(templateFields)
@@ -1105,6 +1120,40 @@ export class DatabaseStorage implements IStorage {
         eq(templates.tenantId, tenantId)
       ))
       .orderBy(templateFields.displayOrder);
+  }
+  
+  async updateTemplateField(fieldId: string, templateId: string, tenantId: string, updates: { label?: string; fieldType?: string; tab?: string | null }): Promise<TemplateField | undefined> {
+    // Verificar se o template pertence ao tenant
+    const template = await this.getTemplate(templateId, tenantId);
+    if (!template) {
+      throw new Error("Template não encontrado ou não pertence ao tenant");
+    }
+    
+    const result = await db
+      .update(templateFields)
+      .set(updates)
+      .where(and(
+        eq(templateFields.id, fieldId),
+        eq(templateFields.templateId, templateId)
+      ))
+      .returning();
+    
+    return result[0];
+  }
+  
+  async deleteTemplateField(fieldId: string, templateId: string, tenantId: string): Promise<void> {
+    // Verificar se o template pertence ao tenant
+    const template = await this.getTemplate(templateId, tenantId);
+    if (!template) {
+      throw new Error("Template não encontrado ou não pertence ao tenant");
+    }
+    
+    await db
+      .delete(templateFields)
+      .where(and(
+        eq(templateFields.id, fieldId),
+        eq(templateFields.templateId, templateId)
+      ));
   }
 }
 
@@ -1819,6 +1868,9 @@ export class MemStorage implements IStorage {
   async getTemplate(id: string, tenantId: string): Promise<Template | undefined> {
     throw new Error("MemStorage não suporta templates - use DatabaseStorage");
   }
+  async updateTemplate(id: string, tenantId: string, updates: { name?: string; sector?: string; description?: string | null }): Promise<Template | undefined> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
   async deleteTemplate(id: string, tenantId: string): Promise<void> {
     throw new Error("MemStorage não suporta templates - use DatabaseStorage");
   }
@@ -1829,6 +1881,12 @@ export class MemStorage implements IStorage {
     throw new Error("MemStorage não suporta templates - use DatabaseStorage");
   }
   async getTemplateFields(templateId: string, tenantId: string): Promise<TemplateField[]> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async updateTemplateField(fieldId: string, templateId: string, tenantId: string, updates: { label?: string; fieldType?: string; tab?: string | null }): Promise<TemplateField | undefined> {
+    throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  async deleteTemplateField(fieldId: string, templateId: string, tenantId: string): Promise<void> {
     throw new Error("MemStorage não suporta templates - use DatabaseStorage");
   }
 }

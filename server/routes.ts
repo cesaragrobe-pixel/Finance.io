@@ -916,6 +916,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PUT /api/templates/:id - Atualizar template
+  app.put("/api/templates/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const updateData = insertTemplateSchema.partial().parse(req.body);
+      const template = await storage.updateTemplate(req.params.id, req.tenant!.id, updateData);
+      
+      if (!template) {
+        return res.status(404).json({ error: "Template não encontrado" });
+      }
+      
+      res.json(template);
+    } catch (error: any) {
+      console.error("Erro ao atualizar template:", error);
+      res.status(400).json({ error: "Erro ao atualizar template" });
+    }
+  });
+
   // DELETE /api/templates/:id - Deletar template
   app.delete("/api/templates/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
@@ -924,6 +941,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Erro ao deletar template:", error);
       res.status(500).json({ error: "Erro ao deletar template" });
+    }
+  });
+
+  // POST /api/templates/:templateId/fields - Adicionar campo ao template
+  app.post("/api/templates/:templateId/fields", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const fieldData = insertTemplateFieldSchema.parse({
+        ...req.body,
+        templateId: req.params.templateId
+      });
+      
+      const field = await storage.createTemplateField(fieldData);
+      
+      // Atualizar contagem de campos
+      const fields = await storage.getTemplateFields(req.params.templateId, req.tenant!.id);
+      await storage.updateTemplateFieldsCount(req.params.templateId, fields.length);
+      
+      res.json(field);
+    } catch (error: any) {
+      console.error("Erro ao adicionar campo:", error);
+      res.status(400).json({ error: "Erro ao adicionar campo" });
+    }
+  });
+
+  // PUT /api/templates/:templateId/fields/:fieldId - Atualizar campo do template
+  app.put("/api/templates/:templateId/fields/:fieldId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const updateData = insertTemplateFieldSchema.partial().parse(req.body);
+      const field = await storage.updateTemplateField(
+        req.params.fieldId,
+        req.params.templateId,
+        req.tenant!.id,
+        updateData
+      );
+      
+      if (!field) {
+        return res.status(404).json({ error: "Campo não encontrado" });
+      }
+      
+      res.json(field);
+    } catch (error: any) {
+      console.error("Erro ao atualizar campo:", error);
+      res.status(400).json({ error: "Erro ao atualizar campo" });
+    }
+  });
+
+  // DELETE /api/templates/:templateId/fields/:fieldId - Deletar campo do template
+  app.delete("/api/templates/:templateId/fields/:fieldId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      await storage.deleteTemplateField(
+        req.params.fieldId,
+        req.params.templateId,
+        req.tenant!.id
+      );
+      
+      // Atualizar contagem de campos
+      const fields = await storage.getTemplateFields(req.params.templateId, req.tenant!.id);
+      await storage.updateTemplateFieldsCount(req.params.templateId, fields.length);
+      
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Erro ao deletar campo:", error);
+      res.status(500).json({ error: "Erro ao deletar campo" });
     }
   });
 

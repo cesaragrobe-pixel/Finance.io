@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,8 @@ import { PageTransition, FadeIn } from "@/components/PageTransition";
 import { AddFieldDialog } from "@/components/AddFieldDialog";
 import { DynamicField } from "@/components/DynamicField";
 import { HierarchicalField } from "@/components/HierarchicalField";
-import { Badge } from "@/components/ui/badge";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Template, TemplateField } from "@shared/schema";
 
 const TAB_CONFIGS = [
   { key: "CAIXA_BANCOS", label: "Caixa e Bancos" },
@@ -32,115 +34,92 @@ const SECTOR_OPTIONS = [
   { value: "NGO", label: "ONGs", icon: "❤️" }
 ];
 
-// Mock template field structure
-interface TemplateField {
-  id: string;
-  label: string;
-  fieldType: "SIMPLE" | "COMPOSITE" | "HIERARCHICAL";
-  tab: string;
-  subfields?: TemplateField[];
-}
-
-// Mock Template HiAto
-const MOCK_TEMPLATE_HIATO = {
-  id: "hiato",
-  name: "Template HiAto",
-  sector: "SERVICES" as const,
-  description: "Configuração da HiAto Consultoria (50 campos em 5 abas)",
-  fieldsCount: 50,
-  createdAt: "2025-10-05",
-  fields: [
-    // CAIXA_BANCOS (6 campos)
-    { id: "h1", label: "Caixa Cofre", fieldType: "SIMPLE" as const, tab: "CAIXA_BANCOS" },
-    { id: "h2", label: "Caixa 1", fieldType: "SIMPLE" as const, tab: "CAIXA_BANCOS" },
-    { id: "h3", label: "Caixa 2", fieldType: "SIMPLE" as const, tab: "CAIXA_BANCOS" },
-    { id: "h4", label: "Banco 1", fieldType: "SIMPLE" as const, tab: "CAIXA_BANCOS" },
-    { id: "h5", label: "Banco 2", fieldType: "SIMPLE" as const, tab: "CAIXA_BANCOS" },
-    { id: "h6", label: "Banco 3", fieldType: "SIMPLE" as const, tab: "CAIXA_BANCOS" },
-    // CONTAS_PAGAR (8 campos - 2 calculados + 6 subcampos)
-    { id: "h7", label: "Contas a Pagar Curto Prazo", fieldType: "HIERARCHICAL" as const, tab: "CONTAS_PAGAR", subfields: [
-      { id: "h7-1", label: "CP Cp Fornecedores", fieldType: "SIMPLE" as const, tab: "CONTAS_PAGAR" },
-      { id: "h7-2", label: "CP Cp Emprést./Financ.", fieldType: "SIMPLE" as const, tab: "CONTAS_PAGAR" },
-      { id: "h7-3", label: "CP Cp Impostos/Folha", fieldType: "SIMPLE" as const, tab: "CONTAS_PAGAR" }
-    ]},
-    { id: "h8", label: "Contas a Pagar Longo Prazo", fieldType: "HIERARCHICAL" as const, tab: "CONTAS_PAGAR", subfields: [
-      { id: "h8-1", label: "CP Lp Fornecedores", fieldType: "SIMPLE" as const, tab: "CONTAS_PAGAR" },
-      { id: "h8-2", label: "CP Lp Emprést./Financ.", fieldType: "SIMPLE" as const, tab: "CONTAS_PAGAR" },
-      { id: "h8-3", label: "CP Lp Impostos/Folha", fieldType: "SIMPLE" as const, tab: "CONTAS_PAGAR" }
-    ]},
-    // CONTAS_RECEBER (8 campos - 2 calculados + 6 subcampos)
-    { id: "h9", label: "Contas a Receber Curto Prazo", fieldType: "HIERARCHICAL" as const, tab: "CONTAS_RECEBER", subfields: [
-      { id: "h9-1", label: "CR Cp Clientes", fieldType: "SIMPLE" as const, tab: "CONTAS_RECEBER" },
-      { id: "h9-2", label: "CR Cp Venda Imobilizado", fieldType: "SIMPLE" as const, tab: "CONTAS_RECEBER" },
-      { id: "h9-3", label: "CR Cp Empréstimos Concedidos", fieldType: "SIMPLE" as const, tab: "CONTAS_RECEBER" }
-    ]},
-    { id: "h10", label: "Contas a Receber Longo Prazo", fieldType: "HIERARCHICAL" as const, tab: "CONTAS_RECEBER", subfields: [
-      { id: "h10-1", label: "CR Lp Clientes", fieldType: "SIMPLE" as const, tab: "CONTAS_RECEBER" },
-      { id: "h10-2", label: "CR Lp Venda Imobilizado", fieldType: "SIMPLE" as const, tab: "CONTAS_RECEBER" },
-      { id: "h10-3", label: "CR Lp Empréstimos Concedidos", fieldType: "SIMPLE" as const, tab: "CONTAS_RECEBER" }
-    ]},
-    // ESTOQUES (16 campos - 4 categorias calculadas + 12 itens)
-    { id: "h11", label: "Categoria A", fieldType: "HIERARCHICAL" as const, tab: "ESTOQUES", subfields: [
-      { id: "h11-1", label: "Item A1", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h11-2", label: "Item A2", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h11-3", label: "Item A3", fieldType: "SIMPLE" as const, tab: "ESTOQUES" }
-    ]},
-    { id: "h12", label: "Categoria B", fieldType: "HIERARCHICAL" as const, tab: "ESTOQUES", subfields: [
-      { id: "h12-1", label: "Item B1", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h12-2", label: "Item B2", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h12-3", label: "Item B3", fieldType: "SIMPLE" as const, tab: "ESTOQUES" }
-    ]},
-    { id: "h13", label: "Categoria C", fieldType: "HIERARCHICAL" as const, tab: "ESTOQUES", subfields: [
-      { id: "h13-1", label: "Item C1", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h13-2", label: "Item C2", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h13-3", label: "Item C3", fieldType: "SIMPLE" as const, tab: "ESTOQUES" }
-    ]},
-    { id: "h14", label: "Categoria D", fieldType: "HIERARCHICAL" as const, tab: "ESTOQUES", subfields: [
-      { id: "h14-1", label: "Item D1", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h14-2", label: "Item D2", fieldType: "SIMPLE" as const, tab: "ESTOQUES" },
-      { id: "h14-3", label: "Item D3", fieldType: "SIMPLE" as const, tab: "ESTOQUES" }
-    ]},
-    // IMOBILIZADO (12 campos - 3 grupos calculados + 9 itens)
-    { id: "h15", label: "Grupo 1", fieldType: "HIERARCHICAL" as const, tab: "IMOBILIZADO", subfields: [
-      { id: "h15-1", label: "Item 1.1", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" },
-      { id: "h15-2", label: "Item 1.2", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" },
-      { id: "h15-3", label: "Item 1.3", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" }
-    ]},
-    { id: "h16", label: "Grupo 2", fieldType: "HIERARCHICAL" as const, tab: "IMOBILIZADO", subfields: [
-      { id: "h16-1", label: "Item 2.1", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" },
-      { id: "h16-2", label: "Item 2.2", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" },
-      { id: "h16-3", label: "Item 2.3", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" }
-    ]},
-    { id: "h17", label: "Grupo 3", fieldType: "HIERARCHICAL" as const, tab: "IMOBILIZADO", subfields: [
-      { id: "h17-1", label: "Item 3.1", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" },
-      { id: "h17-2", label: "Item 3.2", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" },
-      { id: "h17-3", label: "Item 3.3", fieldType: "SIMPLE" as const, tab: "IMOBILIZADO" }
-    ]}
-  ]
-};
-
 export default function EditTemplatePage() {
   const [, params] = useRoute("/templates/:id/edit");
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const templateId = params?.id || "";
   
-  // Template state (mockado - apenas Template HiAto)
-  const [templateName, setTemplateName] = useState(MOCK_TEMPLATE_HIATO.name);
-  const [templateSector, setTemplateSector] = useState(MOCK_TEMPLATE_HIATO.sector);
-  const [templateFields, setTemplateFields] = useState<TemplateField[]>(MOCK_TEMPLATE_HIATO.fields);
+  // Template state
+  const [templateName, setTemplateName] = useState("");
+  const [templateSector, setTemplateSector] = useState<"SERVICES" | "INDUSTRY" | "COMMERCE" | "NGO">("SERVICES");
+  const [templateDescription, setTemplateDescription] = useState("");
   const [activeTab, setActiveTab] = useState(TAB_CONFIGS[0].key);
+
+  // Buscar template do backend
+  const { data: template, isLoading: isLoadingTemplate } = useQuery<Template>({
+    queryKey: ["/api/templates", templateId],
+    enabled: !!templateId
+  });
+
+  // Buscar campos do template
+  const { data: fields = [], isLoading: isLoadingFields } = useQuery<TemplateField[]>({
+    queryKey: ["/api/templates", templateId, "fields"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/templates/${templateId}/fields`);
+      return response.json();
+    },
+    enabled: !!templateId
+  });
+
+  // Atualizar states quando dados chegarem
+  useEffect(() => {
+    if (template) {
+      setTemplateName(template.name);
+      setTemplateSector(template.sector as any);
+      setTemplateDescription(template.description || "");
+    }
+  }, [template]);
+
+  // Mutation para atualizar template
+  const updateTemplateMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("PUT", `/api/templates/${templateId}`, {
+        name: templateName,
+        sector: templateSector,
+        description: templateDescription || null
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/templates"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/templates", templateId] });
+      toast({
+        title: "Template atualizado!",
+        description: `O template "${templateName}" foi salvo com sucesso.`
+      });
+      navigate("/templates");
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível salvar o template.",
+        variant: "destructive"
+      });
+    }
+  });
 
   const handleBack = () => {
     navigate("/templates");
   };
 
   const handleSave = () => {
-    toast({
-      title: "Template salvo! (Mockado)",
-      description: `O template "${templateName}" foi atualizado com sucesso.`
-    });
-    navigate("/templates");
+    updateTemplateMutation.mutate();
   };
+
+  if (isLoadingTemplate || isLoadingFields) {
+    return (
+      <PageTransition>
+        <div className="p-6 flex items-center justify-center">
+          <p className="text-muted-foreground">Carregando template...</p>
+        </div>
+      </PageTransition>
+    );
+  }
+
+  // Contar apenas campos pai para exibição
+  const parentFieldsCount = fields.filter(f => !f.parentFieldId).length;
+  const tabsWithFieldsCount = Array.from(new Set(fields.map(f => f.tab))).length;
 
   return (
     <PageTransition>
@@ -212,9 +191,7 @@ export default function EditTemplatePage() {
                   <div className="flex items-center gap-2 pt-2">
                     <Building2 className="w-4 h-4 text-muted-foreground" />
                     <span className="text-sm text-muted-foreground">
-                      {templateFields.length} campos configurados em {
-                        Array.from(new Set(templateFields.map(f => f.tab))).length
-                      } abas
+                      {parentFieldsCount} campos configurados em {tabsWithFieldsCount} abas
                     </span>
                   </div>
                 </CardContent>
@@ -240,10 +217,10 @@ export default function EditTemplatePage() {
             {TAB_CONFIGS.map((tab) => (
               <TabsContent key={tab.key} value={tab.key} className="mt-6">
                 <TemplateTabContent
+                  templateId={templateId}
                   tabName={tab.key}
                   tabLabel={tab.label}
-                  fields={templateFields}
-                  onFieldsChange={setTemplateFields}
+                  fields={fields}
                 />
               </TabsContent>
             ))}
@@ -253,11 +230,11 @@ export default function EditTemplatePage() {
           <div className="mt-6 flex justify-end">
             <Button 
               onClick={handleSave}
-              disabled={!templateName.trim()}
+              disabled={!templateName.trim() || updateTemplateMutation.isPending}
               data-testid="button-save-template"
             >
               <Save className="w-4 h-4 mr-2" />
-              Salvar Template
+              {updateTemplateMutation.isPending ? "Salvando..." : "Salvar Template"}
             </Button>
           </div>
         </FadeIn>
@@ -266,127 +243,143 @@ export default function EditTemplatePage() {
   );
 }
 
-// Tab Content Component (adaptado da ManualEntryPage)
+// Tab Content Component
 function TemplateTabContent({ 
+  templateId,
   tabName, 
   tabLabel,
-  fields,
-  onFieldsChange
+  fields
 }: { 
+  templateId: string;
   tabName: string; 
   tabLabel: string;
   fields: TemplateField[];
-  onFieldsChange: (fields: TemplateField[]) => void;
 }) {
   const { toast } = useToast();
   const [isAddFieldOpen, setIsAddFieldOpen] = useState(false);
   
-  // Filter fields for this tab
-  const tabFields = fields.filter(f => f.tab === tabName && !f.id.includes('-'));
+  // Filtrar campos desta aba (apenas campos pai - sem parentFieldId)
+  const tabParentFields = fields
+    .filter(f => f.tab === tabName && !f.parentFieldId)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
   
+  // Mutation para adicionar campo
+  const addFieldMutation = useMutation({
+    mutationFn: async (fieldData: { label: string; fieldType: string; parentFieldId?: string }) => {
+      const response = await apiRequest("POST", `/api/templates/${templateId}/fields`, {
+        label: fieldData.label,
+        fieldType: fieldData.fieldType,
+        tab: tabName,
+        parentFieldId: fieldData.parentFieldId || null,
+        displayOrder: tabParentFields.length
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/templates", templateId, "fields"] });
+      toast({
+        title: "Campo adicionado!",
+        description: "O campo foi adicionado com sucesso."
+      });
+      setIsAddFieldOpen(false);
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível adicionar o campo.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Mutation para atualizar campo
+  const updateFieldMutation = useMutation({
+    mutationFn: async ({ fieldId, label }: { fieldId: string; label: string }) => {
+      const response = await apiRequest("PUT", `/api/templates/${templateId}/fields/${fieldId}`, {
+        label
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/templates", templateId, "fields"] });
+      toast({
+        title: "Campo atualizado!",
+        description: "O campo foi renomeado com sucesso."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível atualizar o campo.",
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Mutation para deletar campo
+  const deleteFieldMutation = useMutation({
+    mutationFn: async (fieldId: string) => {
+      const response = await apiRequest("DELETE", `/api/templates/${templateId}/fields/${fieldId}`);
+      return response.ok;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/templates", templateId, "fields"] });
+      toast({
+        title: "Campo removido!",
+        description: "O campo foi removido com sucesso."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível remover o campo.",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleAddField = (fieldData: any) => {
-    const newField: TemplateField = {
-      id: `field_${Date.now()}`,
-      label: fieldData.label,
-      fieldType: fieldData.fieldType,
-      tab: tabName,
-      subfields: fieldData.subfields?.map((sf: any, idx: number) => ({
-        id: `field_${Date.now()}_${idx}`,
-        label: sf.label,
-        fieldType: "SIMPLE" as const,
-        tab: tabName
-      }))
-    };
-    
-    onFieldsChange([...fields, newField]);
-    
-    toast({
-      title: "Campo adicionado! (Mockado)",
-      description: `O campo "${fieldData.label}" foi adicionado com sucesso.`
-    });
-    setIsAddFieldOpen(false);
+    addFieldMutation.mutate(fieldData);
   };
 
   const handleEditField = (fieldId: string, newLabel: string) => {
-    const updatedFields = fields.map(f => {
-      if (f.id === fieldId) {
-        return { ...f, label: newLabel };
-      }
-      // Se for subcampo, atualizar também
-      if (f.subfields) {
-        return {
-          ...f,
-          subfields: f.subfields.map(sf => 
-            sf.id === fieldId ? { ...sf, label: newLabel } : sf
-          )
-        };
-      }
-      return f;
-    });
-    
-    onFieldsChange(updatedFields);
-    
-    toast({
-      title: "Campo atualizado! (Mockado)",
-      description: `O campo foi renomeado para "${newLabel}".`
-    });
+    updateFieldMutation.mutate({ fieldId, label: newLabel });
   };
 
   const handleDeleteField = (fieldId: string) => {
     if (confirm("Tem certeza que deseja remover este campo?")) {
-      const updatedFields = fields.filter(f => f.id !== fieldId && !f.id.startsWith(`${fieldId}-`));
-      onFieldsChange(updatedFields);
-      
-      toast({
-        title: "Campo removido! (Mockado)",
-        description: "O campo foi removido com sucesso."
-      });
+      deleteFieldMutation.mutate(fieldId);
     }
   };
 
   const handleAddSubfield = (parentFieldId: string, subfieldLabel: string) => {
-    const updatedFields = fields.map(f => {
-      if (f.id === parentFieldId) {
-        const newSubfield: TemplateField = {
-          id: `${parentFieldId}_${Date.now()}`,
-          label: subfieldLabel,
-          fieldType: "SIMPLE" as const,
-          tab: f.tab
-        };
-        return {
-          ...f,
-          subfields: [...(f.subfields || []), newSubfield]
-        };
-      }
-      return f;
-    });
-    
-    onFieldsChange(updatedFields);
-    
-    toast({
-      title: "Subcampo adicionado! (Mockado)",
-      description: `O subcampo "${subfieldLabel}" foi adicionado com sucesso.`
+    addFieldMutation.mutate({
+      label: subfieldLabel,
+      fieldType: "SIMPLE",
+      parentFieldId
     });
   };
 
-  const handleDeleteSubfield = (parentFieldId: string, subfieldId: string) => {
-    const updatedFields = fields.map(f => {
-      if (f.id === parentFieldId && f.subfields) {
-        return {
-          ...f,
-          subfields: f.subfields.filter(sf => sf.id !== subfieldId)
-        };
-      }
-      return f;
-    });
-    
-    onFieldsChange(updatedFields);
-    
-    toast({
-      title: "Subcampo removido! (Mockado)",
-      description: "O subcampo foi removido com sucesso."
-    });
+  const handleDeleteSubfield = (subfieldId: string) => {
+    if (confirm("Tem certeza que deseja remover este subcampo?")) {
+      deleteFieldMutation.mutate(subfieldId);
+    }
   };
+
+  // Converter TemplateField para o formato esperado pelos componentes existentes
+  const existingFieldsForDialog = tabParentFields.map(f => ({
+    id: f.id,
+    formId: templateId,
+    tabName: f.tab || tabName,
+    label: f.label,
+    fieldKey: f.id,
+    fieldType: f.fieldType === "HIERARCHICAL" ? "CALCULATED" : "MONEY",
+    displayOrder: f.displayOrder,
+    isUserCreated: true,
+    isActive: true,
+    parentFieldId: f.parentFieldId,
+    value: null
+  })) as any[];
 
   return (
     <Card>
@@ -400,6 +393,7 @@ function TemplateTabContent({
           </div>
           <Button
             onClick={() => setIsAddFieldOpen(true)}
+            disabled={addFieldMutation.isPending}
             data-testid={`button-add-field-${tabName.toLowerCase()}`}
           >
             <Plus className="w-4 h-4 mr-2" />
@@ -408,9 +402,9 @@ function TemplateTabContent({
         </div>
       </CardHeader>
       <CardContent>
-        {tabFields.length > 0 ? (
+        {tabParentFields.length > 0 ? (
           <div className="space-y-4" data-testid={`fields-container-${tabName.toLowerCase()}`}>
-            {tabFields.map((field) => (
+            {tabParentFields.map((field) => (
               <TemplateFieldRenderer
                 key={field.id}
                 field={field}
@@ -418,7 +412,7 @@ function TemplateTabContent({
                 onEditField={handleEditField}
                 onDeleteField={handleDeleteField}
                 onAddSubfield={(subfieldLabel) => handleAddSubfield(field.id, subfieldLabel)}
-                onDeleteSubfield={(subfieldId) => handleDeleteSubfield(field.id, subfieldId)}
+                onDeleteSubfield={handleDeleteSubfield}
               />
             ))}
           </div>
@@ -434,8 +428,8 @@ function TemplateTabContent({
         isOpen={isAddFieldOpen}
         onClose={() => setIsAddFieldOpen(false)}
         onAdd={handleAddField}
-        isPending={false}
-        existingFields={[]} // Mockado - não valida duplicatas
+        isPending={addFieldMutation.isPending}
+        existingFields={existingFieldsForDialog}
       />
     </Card>
   );
@@ -457,7 +451,8 @@ function TemplateFieldRenderer({
   onAddSubfield: (subfieldLabel: string) => void;
   onDeleteSubfield: (subfieldId: string) => void;
 }) {
-  const subfields = field.subfields || [];
+  // Buscar subcampos deste campo
+  const subfields = allFields.filter(f => f.parentFieldId === field.id);
   const hasSubfields = subfields.length > 0 || field.fieldType === "HIERARCHICAL";
 
   // Converter TemplateField para ManualField para usar com DynamicField/HierarchicalField
@@ -468,13 +463,11 @@ function TemplateFieldRenderer({
     label: f.label,
     fieldKey: f.id,
     fieldType: f.fieldType === "HIERARCHICAL" ? "CALCULATED" : "MONEY",
-    displayOrder: 0,
+    displayOrder: f.displayOrder,
     isUserCreated: true,
     isActive: true,
-    parentFieldId: parentId || null,
-    value: null,
-    // Adicionar onEdit específico para este campo
-    _onEdit: (newLabel: string) => onEditField(f.id, newLabel)
+    parentFieldId: parentId || f.parentFieldId,
+    value: null
   });
 
   const manualField = toManualField(field);
@@ -487,7 +480,7 @@ function TemplateFieldRenderer({
         field={manualField}
         allFields={allManualFields}
         formId="template-mock"
-        tabName={field.tab}
+        tabName={field.tab || ""}
         onEdit={(newLabel) => onEditField(field.id, newLabel)}
         onEditSubfield={(subfieldId, newLabel) => onEditField(subfieldId, newLabel)}
         onDelete={() => onDeleteField(field.id)}
@@ -504,7 +497,7 @@ function TemplateFieldRenderer({
       onEdit={(newLabel) => onEditField(field.id, newLabel)}
       onDelete={() => onDeleteField(field.id)}
       formId="template-mock"
-      tabName={field.tab}
+      tabName={field.tab || ""}
       isMockMode={true}
     />
   );
