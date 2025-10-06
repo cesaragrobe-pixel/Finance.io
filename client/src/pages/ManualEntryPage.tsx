@@ -851,9 +851,10 @@ export default function ManualEntryPage() {
                     sector: templateSector,
                     description: `Template baseado em ${selectedBranch?.name}`,
                     fields: allFormFields.map((field: ManualField, index: number) => ({
+                      id: field.id,
                       label: field.label,
                       fieldType: field.fieldType,
-                      tab: field.tab,
+                      tab: field.tabName,
                       parentFieldId: field.parentFieldId,
                       displayOrder: index
                     }))

@@ -809,14 +809,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tenantId: req.tenant!.id
       });
       
-      // Create fields
-      for (const field of fields) {
+      // Map to track old IDs (from ManualField) to new template field IDs
+      const idMap = new Map<string, string>();
+      
+      // STEP 1: Create parent fields first (fields without parentFieldId)
+      const parentFields = fields.filter((f: any) => !f.parentFieldId);
+      for (const field of parentFields) {
+        const createdField = await storage.createTemplateField({
+          templateId: template.id,
+          label: field.label,
+          fieldType: field.fieldType,
+          tab: field.tab || null,
+          parentFieldId: null,
+          displayOrder: field.displayOrder || 0
+        });
+        // Store mapping from old field ID to new template field ID
+        if (field.id) {
+          idMap.set(field.id, createdField.id);
+        }
+      }
+      
+      // STEP 2: Create child fields (fields with parentFieldId)
+      const childFields = fields.filter((f: any) => f.parentFieldId);
+      for (const field of childFields) {
+        // Map the old parentFieldId to the new template field ID
+        const newParentId = idMap.get(field.parentFieldId);
+        
         await storage.createTemplateField({
           templateId: template.id,
           label: field.label,
           fieldType: field.fieldType,
           tab: field.tab || null,
-          parentFieldId: field.parentFieldId || null,
+          parentFieldId: newParentId || null,
           displayOrder: field.displayOrder || 0
         });
       }
