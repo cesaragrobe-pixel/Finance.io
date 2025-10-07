@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueries } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -75,33 +75,31 @@ export function HierarchicalField({
     .filter(f => f.parentFieldId === field.id)
     .sort((a, b) => a.displayOrder - b.displayOrder);
   
-  // Query: fetch all field values for subfields (reactive - refetches when values change)
-  // Disabled in mock mode
-  const subfieldIds = subfields.map(sf => sf.id);
-  const { data: allValues } = useQuery<Record<string, ManualFieldValue[]>>({
-    queryKey: ["/api/manual-field-values", "multiple", subfieldIds.join(",")],
-    queryFn: async () => {
-      const results: Record<string, ManualFieldValue[]> = {};
-      for (const id of subfieldIds) {
-        const response = await apiRequest("GET", `/api/manual-field-values/${id}`);
-        const values = await response.json();
-        results[id] = values || [];
-      }
-      return results;
-    },
-    enabled: !isMockMode && subfieldIds.length > 0,
-    // This query will automatically refetch when /api/manual-field-values cache is invalidated
-    refetchOnMount: true,
-    staleTime: 0
+  // Query: fetch values for each subfield using useQueries (parallel, stable)
+  const subfieldQueries = useQueries({
+    queries: isMockMode ? [] : subfields.map(subfield => ({
+      queryKey: ["/api/manual-field-values", subfield.id],
+      queryFn: async () => {
+        const response = await apiRequest("GET", `/api/manual-field-values/${subfield.id}`);
+        return await response.json() as ManualFieldValue[];
+      },
+      staleTime: 0,
+      refetchOnMount: true
+    }))
   });
   
   // Calculate sum of subfields
   const calculateSum = (): string => {
-    if (!allValues || subfields.length === 0) return "0";
+    // In mock mode, can't calculate sum
+    if (isMockMode || subfields.length === 0) return "0";
+    
+    // Check if all queries have loaded
+    const allLoaded = subfieldQueries.every(q => q.isSuccess);
+    if (!allLoaded) return "0";
     
     let sum = 0;
-    subfields.forEach(subfield => {
-      const values = allValues[subfield.id];
+    subfieldQueries.forEach(query => {
+      const values = query.data;
       if (values && values.length > 0) {
         const value = parseFloat(values[0].value);
         if (!isNaN(value)) {
