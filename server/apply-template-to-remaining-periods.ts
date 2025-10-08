@@ -1,5 +1,6 @@
 import { db } from './db';
 import { sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
 
 const TEMPLATE_ID = '636ed607-0565-4025-97f6-59d67c76c42c';
 const BRANCH_ID = 'b70f1afe-a999-4a43-8d06-e3626ec3f598';
@@ -103,55 +104,75 @@ async function main() {
       const fieldIdMap = new Map<string, string>();
       const fieldValuesMap = new Map<string, string>();
 
-      // Preparar batch de campos + valores
-      const fieldInserts: string[] = [];
-      const valueInserts: string[] = [];
-
-      // Processar pais
+      // Inserir campos pais primeiro (parametrizado e seguro)
       for (const field of fields.filter(f => !f.parentFieldId)) {
-        const newFieldId = crypto.randomUUID();
+        const newFieldId = randomUUID();
         fieldIdMap.set(field.id, newFieldId);
 
-        fieldInserts.push(`('${newFieldId}', '${period.form_id}', '${field.tab}', '${field.id}', '${field.label.replace(/'/g, "''")}', '${field.fieldType}', NULL, ${field.displayOrder}, false, true)`);
+        await db.execute(sql`
+          INSERT INTO manual_fields (
+            id, form_id, tab_name, field_key, label, field_type,
+            parent_field_id, display_order, is_user_created, is_active
+          ) VALUES (
+            ${newFieldId},
+            ${period.form_id},
+            ${field.tab},
+            ${field.id},
+            ${field.label},
+            ${field.fieldType},
+            NULL,
+            ${field.displayOrder},
+            false,
+            true
+          )
+        `);
 
         if (field.fieldType === 'MONEY') {
           const value = generateRealisticValue(field.label, period.year, period.month);
           fieldValuesMap.set(newFieldId, value);
-          const valueId = crypto.randomUUID();
-          valueInserts.push(`('${valueId}', '${newFieldId}', '${value}', 'MONEY')`);
+          
+          const valueId = randomUUID();
+          await db.execute(sql`
+            INSERT INTO manual_field_values (id, field_id, value, value_type)
+            VALUES (${valueId}, ${newFieldId}, ${value}, 'MONEY')
+          `);
         }
       }
 
-      // Processar filhos
+      // Inserir campos filhos (parametrizado e seguro)
       for (const field of fields.filter(f => f.parentFieldId)) {
-        const newFieldId = crypto.randomUUID();
+        const newFieldId = randomUUID();
         const newParentId = fieldIdMap.get(field.parentFieldId);
         fieldIdMap.set(field.id, newFieldId);
 
-        fieldInserts.push(`('${newFieldId}', '${period.form_id}', '${field.tab}', '${field.id}', '${field.label.replace(/'/g, "''")}', '${field.fieldType}', '${newParentId}', ${field.displayOrder}, false, true)`);
+        await db.execute(sql`
+          INSERT INTO manual_fields (
+            id, form_id, tab_name, field_key, label, field_type,
+            parent_field_id, display_order, is_user_created, is_active
+          ) VALUES (
+            ${newFieldId},
+            ${period.form_id},
+            ${field.tab},
+            ${field.id},
+            ${field.label},
+            ${field.fieldType},
+            ${newParentId},
+            ${field.displayOrder},
+            false,
+            true
+          )
+        `);
 
         if (field.fieldType === 'MONEY') {
           const value = generateRealisticValue(field.label, period.year, period.month);
           fieldValuesMap.set(newFieldId, value);
-          const valueId = crypto.randomUUID();
-          valueInserts.push(`('${valueId}', '${newFieldId}', '${value}', 'MONEY')`);
+          
+          const valueId = randomUUID();
+          await db.execute(sql`
+            INSERT INTO manual_field_values (id, field_id, value, value_type)
+            VALUES (${valueId}, ${newFieldId}, ${value}, 'MONEY')
+          `);
         }
-      }
-
-      // BATCH INSERT campos
-      if (fieldInserts.length > 0) {
-        await db.execute(sql.raw(`
-          INSERT INTO manual_fields (id, form_id, tab_name, field_key, label, field_type, parent_field_id, display_order, is_user_created, is_active)
-          VALUES ${fieldInserts.join(', ')}
-        `));
-      }
-
-      // BATCH INSERT valores
-      if (valueInserts.length > 0) {
-        await db.execute(sql.raw(`
-          INSERT INTO manual_field_values (id, field_id, value, value_type)
-          VALUES ${valueInserts.join(', ')}
-        `));
       }
 
       // Calcular campos CALCULATED
@@ -170,7 +191,7 @@ async function main() {
 
         if (childrenValues.length > 0) {
           const calculatedValue = calculateParentValue(childrenValues);
-          const valueId = crypto.randomUUID();
+          const valueId = randomUUID();
           await db.execute(sql`
             INSERT INTO manual_field_values (id, field_id, value, value_type)
             VALUES (${valueId}, ${parentId}, ${calculatedValue}, 'MONEY')

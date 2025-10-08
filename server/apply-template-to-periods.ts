@@ -1,5 +1,6 @@
 import { db } from './db';
 import { sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
 
 const TEMPLATE_ID = '636ed607-0565-4025-97f6-59d67c76c42c';
 const BRANCH_ID = 'b70f1afe-a999-4a43-8d06-e3626ec3f598';
@@ -197,7 +198,7 @@ async function main() {
 
       // 3.3 Inserir campos pais primeiro
       for (const field of fields.filter(f => !f.parentFieldId)) {
-        const newFieldId = crypto.randomUUID();
+        const newFieldId = randomUUID();
         fieldIdMap.set(field.id, newFieldId);
 
         await db.execute(sql`
@@ -223,7 +224,7 @@ async function main() {
           const value = generateRealisticValue(field.label, period.year, period.month);
           fieldValuesMap.set(newFieldId, value);
 
-          const valueId = crypto.randomUUID();
+          const valueId = randomUUID();
           await db.execute(sql`
             INSERT INTO manual_field_values (
               id, field_id, value, value_type
@@ -239,7 +240,7 @@ async function main() {
 
       // 3.4 Inserir campos filhos
       for (const field of fields.filter(f => f.parentFieldId)) {
-        const newFieldId = crypto.randomUUID();
+        const newFieldId = randomUUID();
         const newParentId = fieldIdMap.get(field.parentFieldId);
 
         if (!newParentId) {
@@ -271,7 +272,7 @@ async function main() {
           const value = generateRealisticValue(field.label, period.year, period.month);
           fieldValuesMap.set(newFieldId, value);
 
-          const valueId = crypto.randomUUID();
+          const valueId = randomUUID();
           await db.execute(sql`
             INSERT INTO manual_field_values (
               id, field_id, value, value_type
@@ -304,7 +305,7 @@ async function main() {
         if (childrenValues.length > 0) {
           const calculatedValue = calculateParentValue(childrenValues);
           
-          const valueId = crypto.randomUUID();
+          const valueId = randomUUID();
           await db.execute(sql`
             INSERT INTO manual_field_values (
               id, field_id, value, value_type
