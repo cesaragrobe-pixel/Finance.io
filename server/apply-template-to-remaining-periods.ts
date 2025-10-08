@@ -1,0 +1,193 @@
+import { db } from './db';
+import { sql } from 'drizzle-orm';
+
+const TEMPLATE_ID = '636ed607-0565-4025-97f6-59d67c76c42c';
+const BRANCH_ID = 'b70f1afe-a999-4a43-8d06-e3626ec3f598';
+
+// Função para gerar valor aleatório realista em centavos (string)
+function generateRealisticValue(label: string, year: number, month: number): string {
+  const yearFactor = 1 + ((year - 2020) * 0.05);
+  const seasonFactor = (month === 11 || month === 12) ? 1.2 : (month === 1 || month === 2) ? 0.9 : 1.0;
+  
+  let baseValue = 0;
+  
+  if (label.includes('Caixa')) baseValue = 5000 + Math.random() * 45000;
+  else if (label.includes('CC ') || label.includes('Aplicação')) baseValue = 15000 + Math.random() * 85000;
+  else if (label === 'Pão Francês') baseValue = 80000 + Math.random() * 40000;
+  else if (label === 'Pão de Forma') baseValue = 45000 + Math.random() * 25000;
+  else if (label === 'Salgados Fritos') baseValue = 35000 + Math.random() * 20000;
+  else if (label === 'Bolo Simples') baseValue = 30000 + Math.random() * 20000;
+  else if (label === 'Bolo Decorado') baseValue = 50000 + Math.random() * 30000;
+  else if (label === 'Tortas') baseValue = 25000 + Math.random() * 15000;
+  else if (label === 'Farinha de Trigo') baseValue = 8000 + Math.random() * 4000;
+  else if (label === 'Farinha Integral' || label === 'Fermento Biológico') baseValue = 3000 + Math.random() * 2000;
+  else if (label === 'Leite Integral' || label === 'Ovos') baseValue = 4000 + Math.random() * 2500;
+  else if (label === 'Manteiga') baseValue = 5000 + Math.random() * 3000;
+  else if (label.includes('Açúcar') || label === 'Margarina') baseValue = 3500 + Math.random() * 2000;
+  else if (label === 'Embalagens') baseValue = 2500 + Math.random() * 1500;
+  else if (label === 'Ingredientes Especiais') baseValue = 4000 + Math.random() * 2500;
+  else if (label === 'Material de Limpeza') baseValue = 1500 + Math.random() * 1000;
+  else if (label === 'Forno Industrial') baseValue = 45000 + Math.random() * 15000;
+  else if (label === 'Batedeira Industrial') baseValue = 12000 + Math.random() * 5000;
+  else if (label === 'Masseira') baseValue = 18000 + Math.random() * 7000;
+  else if (label === 'Van de Entregas') baseValue = 55000 + Math.random() * 20000;
+  else if (label === 'Moto Delivery') baseValue = 8000 + Math.random() * 3000;
+  else if (label === 'Utilitário') baseValue = 40000 + Math.random() * 15000;
+  else if (label === 'Balcões de Atendimento') baseValue = 8000 + Math.random() * 3000;
+  else if (label === 'Estantes e Prateleiras') baseValue = 5000 + Math.random() * 2000;
+  else if (label === 'Freezers e Refrigeradores') baseValue = 15000 + Math.random() * 7000;
+  else if (label === 'Aluguel') baseValue = 12000 + Math.random() * 3000;
+  else if (label === 'Energia Elétrica') baseValue = 4500 + Math.random() * 2000;
+  else if (label === 'Água e Esgoto') baseValue = 800 + Math.random() * 400;
+  else if (label === 'Telefone e Internet') baseValue = 500 + Math.random() * 200;
+  else if (label === 'Salários e Encargos') baseValue = 35000 + Math.random() * 15000;
+  else if (label === 'Marketing e Publicidade') baseValue = 2500 + Math.random() * 1500;
+  else if (label === 'Manutenção e Reparos') baseValue = 1800 + Math.random() * 1200;
+  else if (label === 'Combustível') baseValue = 3500 + Math.random() * 1500;
+  else if (label === 'Material de Escritório') baseValue = 600 + Math.random() * 400;
+  else if (label === 'Despesas Administrativas') baseValue = 2200 + Math.random() * 1300;
+  else if (label === 'CMV') baseValue = 85000 + Math.random() * 45000;
+  else if (label === 'Comissões sobre Venda') baseValue = 8000 + Math.random() * 4000;
+  else if (label === 'Simples Nacional') baseValue = 12000 + Math.random() * 6000;
+  else if (label === 'ICMS') baseValue = 15000 + Math.random() * 8000;
+  else if (label === 'PIS') baseValue = 3500 + Math.random() * 2000;
+  else if (label === 'Cofins') baseValue = 6500 + Math.random() * 3500;
+  else if (label.includes('CR Cp') || label.includes('CR Lp')) baseValue = 15000 + Math.random() * 25000;
+  else if (label.includes('CP Cp') || label.includes('CP Lp')) baseValue = 10000 + Math.random() * 20000;
+  
+  const finalValue = Math.round(baseValue * yearFactor * seasonFactor * 100);
+  return finalValue.toString();
+}
+
+function calculateParentValue(childrenValues: string[]): string {
+  const sum = childrenValues.reduce((acc, val) => acc + BigInt(val || '0'), BigInt(0));
+  return sum.toString();
+}
+
+async function main() {
+  console.log('🚀 Processando períodos restantes (2022-08 em diante)...\n');
+
+  try {
+    // 1. Buscar campos do template
+    const templateFields = await db.execute(sql`
+      SELECT 
+        id, label, field_type as "fieldType", tab,
+        parent_field_id as "parentFieldId", display_order as "displayOrder"
+      FROM template_fields
+      WHERE template_id = ${TEMPLATE_ID}
+      ORDER BY CASE WHEN parent_field_id IS NULL THEN 0 ELSE 1 END, display_order
+    `);
+    const fields = templateFields.rows as any[];
+
+    // 2. Buscar períodos restantes (de 2022-08 em diante)
+    const periodsResult = await db.execute(sql`
+      SELECT mep.id as period_id, mep.year, mep.month, mf.id as form_id
+      FROM manual_entry_periods mep
+      LEFT JOIN manual_forms mf ON mf.period_id = mep.id
+      WHERE mep.branch_id = ${BRANCH_ID}
+        AND (mep.year > 2022 OR (mep.year = 2022 AND mep.month >= 8))
+      ORDER BY mep.year, mep.month
+    `);
+    const periods = periodsResult.rows as any[];
+    console.log(`✅ ${periods.length} períodos para processar\n`);
+
+    // 3. Processar cada período com batch
+    for (let i = 0; i < periods.length; i++) {
+      const period = periods[i];
+      const periodLabel = `${period.year}-${String(period.month).padStart(2, '0')}`;
+      console.log(`📝 ${periodLabel} (${i + 1}/${periods.length})...`);
+
+      // Deletar campos antigos
+      await db.execute(sql`DELETE FROM manual_fields WHERE form_id = ${period.form_id}`);
+
+      const fieldIdMap = new Map<string, string>();
+      const fieldValuesMap = new Map<string, string>();
+
+      // Preparar batch de campos + valores
+      const fieldInserts: string[] = [];
+      const valueInserts: string[] = [];
+
+      // Processar pais
+      for (const field of fields.filter(f => !f.parentFieldId)) {
+        const newFieldId = crypto.randomUUID();
+        fieldIdMap.set(field.id, newFieldId);
+
+        fieldInserts.push(`('${newFieldId}', '${period.form_id}', '${field.tab}', '${field.id}', '${field.label.replace(/'/g, "''")}', '${field.fieldType}', NULL, ${field.displayOrder}, false, true)`);
+
+        if (field.fieldType === 'MONEY') {
+          const value = generateRealisticValue(field.label, period.year, period.month);
+          fieldValuesMap.set(newFieldId, value);
+          const valueId = crypto.randomUUID();
+          valueInserts.push(`('${valueId}', '${newFieldId}', '${value}', 'MONEY')`);
+        }
+      }
+
+      // Processar filhos
+      for (const field of fields.filter(f => f.parentFieldId)) {
+        const newFieldId = crypto.randomUUID();
+        const newParentId = fieldIdMap.get(field.parentFieldId);
+        fieldIdMap.set(field.id, newFieldId);
+
+        fieldInserts.push(`('${newFieldId}', '${period.form_id}', '${field.tab}', '${field.id}', '${field.label.replace(/'/g, "''")}', '${field.fieldType}', '${newParentId}', ${field.displayOrder}, false, true)`);
+
+        if (field.fieldType === 'MONEY') {
+          const value = generateRealisticValue(field.label, period.year, period.month);
+          fieldValuesMap.set(newFieldId, value);
+          const valueId = crypto.randomUUID();
+          valueInserts.push(`('${valueId}', '${newFieldId}', '${value}', 'MONEY')`);
+        }
+      }
+
+      // BATCH INSERT campos
+      if (fieldInserts.length > 0) {
+        await db.execute(sql.raw(`
+          INSERT INTO manual_fields (id, form_id, tab_name, field_key, label, field_type, parent_field_id, display_order, is_user_created, is_active)
+          VALUES ${fieldInserts.join(', ')}
+        `));
+      }
+
+      // BATCH INSERT valores
+      if (valueInserts.length > 0) {
+        await db.execute(sql.raw(`
+          INSERT INTO manual_field_values (id, field_id, value, value_type)
+          VALUES ${valueInserts.join(', ')}
+        `));
+      }
+
+      // Calcular campos CALCULATED
+      for (const field of fields.filter(f => f.fieldType === 'CALCULATED')) {
+        const parentId = fieldIdMap.get(field.id);
+        if (!parentId) continue;
+
+        const childrenIds = fields
+          .filter(f => f.parentFieldId === field.id)
+          .map(f => fieldIdMap.get(f.id))
+          .filter(id => id);
+
+        const childrenValues = childrenIds
+          .map(id => fieldValuesMap.get(id!))
+          .filter(val => val) as string[];
+
+        if (childrenValues.length > 0) {
+          const calculatedValue = calculateParentValue(childrenValues);
+          const valueId = crypto.randomUUID();
+          await db.execute(sql`
+            INSERT INTO manual_field_values (id, field_id, value, value_type)
+            VALUES (${valueId}, ${parentId}, ${calculatedValue}, 'MONEY')
+          `);
+        }
+      }
+
+      console.log(`   ✓ Concluído`);
+    }
+
+    console.log(`\n🎉 Processamento concluído!`);
+    console.log(`   Total de períodos: ${periods.length}`);
+
+  } catch (error) {
+    console.error('❌ Erro:', error);
+    throw error;
+  }
+}
+
+main();
