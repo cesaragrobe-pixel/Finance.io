@@ -403,6 +403,11 @@ export default function ManualEntryPage() {
       if (matchingPeriod && matchingPeriod.id !== selectedPeriod?.id) {
         setSelectedPeriod(matchingPeriod);
       }
+    } else if (selectedYear !== null && selectedMonth === null) {
+      // Year selected but no month yet - clear period if it doesn't match the year
+      if (selectedPeriod && selectedPeriod.year !== selectedYear) {
+        setSelectedPeriod(null);
+      }
     }
   }, [selectedYear, selectedMonth, periods, selectedPeriod]);
   
