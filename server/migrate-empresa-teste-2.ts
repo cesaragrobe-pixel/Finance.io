@@ -19,7 +19,8 @@ interface FieldMapping {
   newParentLabel: string;
 }
 
-const CONTAS_PAGAR_MAPPING: FieldMapping[] = [
+// Campos CURTO PRAZO que mapeiam 1:1
+const CONTAS_PAGAR_CP_MAPPING: FieldMapping[] = [
   {
     oldFieldKey: 'pagar_fornecedores',
     oldLabel: 'Fornecedores',
@@ -34,7 +35,8 @@ const CONTAS_PAGAR_MAPPING: FieldMapping[] = [
   }
 ];
 
-const CONTAS_PAGAR_SUM_MAPPING = {
+// Campo CURTO PRAZO que soma múltiplos campos antigos
+const CONTAS_PAGAR_CP_SUM_MAPPING = {
   newLabel: 'CP Cp Impostos / Folha de Pgt',
   newParentLabel: 'Contas a Pagar Curto Prazo (Até 365 dias)',
   oldFields: [
@@ -43,7 +45,15 @@ const CONTAS_PAGAR_SUM_MAPPING = {
   ]
 };
 
-const CONTAS_RECEBER_SUM_MAPPING = {
+// Campos LONGO PRAZO (criar vazios com valor 0)
+const CONTAS_PAGAR_LP_FIELDS = [
+  'CP Lp Fornecedores',
+  'CP Lp Emprést. / Financ.',
+  'CP Lp Impostos'
+];
+
+// Campo CURTO PRAZO que soma múltiplos campos antigos
+const CONTAS_RECEBER_CP_SUM_MAPPING = {
   newLabel: 'CR Cp Clientes',
   newParentLabel: 'Contas a Receber Curto Prazo (Até 365 dias)',
   oldFields: [
@@ -52,6 +62,19 @@ const CONTAS_RECEBER_SUM_MAPPING = {
     { key: 'receber_cart_es_a_receber', label: 'Cartões a Receber' }
   ]
 };
+
+// Campos LONGO PRAZO (criar vazios com valor 0)
+const CONTAS_RECEBER_LP_FIELDS = [
+  'CR Lp Clientes',
+  'CR Lp Venda de Imobilizado',
+  'CR Lp Empréstimos Concedidos'
+];
+
+// Campos CURTO PRAZO adicionais (criar vazios com valor 0)
+const CONTAS_RECEBER_CP_ADDITIONAL = [
+  'CR Cp Venda de Imobilizado',
+  'CR Cp Empréstimos Concedidos'
+];
 
 async function main() {
   console.log('🚀 Iniciando migração da Empresa Teste 2...\n');
@@ -96,14 +119,14 @@ async function main() {
 async function migrateContasPagar(formId: string, month: number, year: number) {
   console.log('  💰 Migrando CONTAS_PAGAR...');
 
-  // 1. Criar campos pais hierárquicos se não existirem
+  // 1. Criar campos pais hierárquicos
   const curtoPrazoId = await ensureParentField(
     formId,
     'CONTAS_PAGAR',
     'Contas a Pagar Curto Prazo (Até 365 dias)',
     'CALCULATED',
     null,
-    1
+    10
   );
 
   const longoPrazoId = await ensureParentField(
@@ -112,11 +135,11 @@ async function migrateContasPagar(formId: string, month: number, year: number) {
     'Contas a Pagar Longo Prazo (Mais de 365 dias)',
     'CALCULATED',
     null,
-    100
+    20
   );
 
-  // 2. Migrar campos simples (1 para 1)
-  for (const mapping of CONTAS_PAGAR_MAPPING) {
+  // 2. Migrar campos CURTO PRAZO simples (1:1)
+  for (const mapping of CONTAS_PAGAR_CP_MAPPING) {
     await migrateSimpleField(
       formId,
       'CONTAS_PAGAR',
@@ -126,16 +149,16 @@ async function migrateContasPagar(formId: string, month: number, year: number) {
     );
   }
 
-  // 3. Migrar campos que precisam ser somados (Impostos + Salários)
+  // 3. Migrar campo CURTO PRAZO com soma (Impostos + Salários)
   await migrateSumFields(
     formId,
     'CONTAS_PAGAR',
-    CONTAS_PAGAR_SUM_MAPPING.oldFields,
-    CONTAS_PAGAR_SUM_MAPPING.newLabel,
+    CONTAS_PAGAR_CP_SUM_MAPPING.oldFields,
+    CONTAS_PAGAR_CP_SUM_MAPPING.newLabel,
     curtoPrazoId
   );
 
-  // 4. Manter CP Cp Atrasadas (já existe com field_key dinâmico, só atualizar parent)
+  // 4. Atualizar parent de "CP Cp Atrasadas" (já existe)
   await updateFieldParent(
     formId,
     'CONTAS_PAGAR',
@@ -143,7 +166,19 @@ async function migrateContasPagar(formId: string, month: number, year: number) {
     curtoPrazoId
   );
 
-  // 5. Desativar campos antigos
+  // 5. Criar campos LONGO PRAZO vazios (valor = "0")
+  let lpPosition = 30;
+  for (const fieldLabel of CONTAS_PAGAR_LP_FIELDS) {
+    await createEmptyField(
+      formId,
+      'CONTAS_PAGAR',
+      fieldLabel,
+      longoPrazoId,
+      lpPosition++
+    );
+  }
+
+  // 6. Desativar campos antigos
   await deactivateOldFields(formId, 'CONTAS_PAGAR', [
     'pagar_fornecedores',
     'pagar_impostos_a_pagar',
@@ -164,7 +199,7 @@ async function migrateContasReceber(formId: string, month: number, year: number)
     'Contas a Receber Curto Prazo (Até 365 dias)',
     'CALCULATED',
     null,
-    1
+    10
   );
 
   const longoPrazoId = await ensureParentField(
@@ -173,15 +208,15 @@ async function migrateContasReceber(formId: string, month: number, year: number)
     'Contas a Receber Longo Prazo (+de 365 dias)',
     'CALCULATED',
     null,
-    100
+    20
   );
 
-  // 2. Migrar campos que precisam ser somados (Duplicatas + Cheques + Cartões)
+  // 2. Migrar campo CURTO PRAZO com soma (Duplicatas + Cheques + Cartões → CR Cp Clientes)
   await migrateSumFields(
     formId,
     'CONTAS_RECEBER',
-    CONTAS_RECEBER_SUM_MAPPING.oldFields,
-    CONTAS_RECEBER_SUM_MAPPING.newLabel,
+    CONTAS_RECEBER_CP_SUM_MAPPING.oldFields,
+    CONTAS_RECEBER_CP_SUM_MAPPING.newLabel,
     curtoPrazoId
   );
 
@@ -193,7 +228,7 @@ async function migrateContasReceber(formId: string, month: number, year: number)
     'CR Cp Inadimplentes'
   );
 
-  // 4. Atualizar parent de CR Cp Inadimplentes
+  // 4. Atualizar parent de "CR Cp Inadimplentes"
   await updateFieldParent(
     formId,
     'CONTAS_RECEBER',
@@ -201,7 +236,31 @@ async function migrateContasReceber(formId: string, month: number, year: number)
     curtoPrazoId
   );
 
-  // 5. Desativar campos antigos
+  // 5. Criar campos CURTO PRAZO adicionais vazios (valor = "0")
+  let cpPosition = 15;
+  for (const fieldLabel of CONTAS_RECEBER_CP_ADDITIONAL) {
+    await createEmptyField(
+      formId,
+      'CONTAS_RECEBER',
+      fieldLabel,
+      curtoPrazoId,
+      cpPosition++
+    );
+  }
+
+  // 6. Criar campos LONGO PRAZO vazios (valor = "0")
+  let lpPosition = 30;
+  for (const fieldLabel of CONTAS_RECEBER_LP_FIELDS) {
+    await createEmptyField(
+      formId,
+      'CONTAS_RECEBER',
+      fieldLabel,
+      longoPrazoId,
+      lpPosition++
+    );
+  }
+
+  // 7. Desativar campos antigos
   await deactivateOldFields(formId, 'CONTAS_RECEBER', [
     'receber_duplicatas_a_receber',
     'receber_cheques_a_receber',
@@ -414,6 +473,31 @@ async function updateFieldParent(
   `);
 }
 
+async function createEmptyField(
+  formId: string,
+  tabName: string,
+  label: string,
+  parentFieldId: string,
+  displayOrder: number
+) {
+  // Criar campo vazio
+  const fieldId = await ensureParentField(
+    formId,
+    tabName,
+    label,
+    'MONEY',
+    parentFieldId,
+    displayOrder
+  );
+
+  // Inserir valor "0"
+  await db.execute(sql`
+    INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
+    VALUES (gen_random_uuid(), ${fieldId}, '0', NOW(), NOW())
+    ON CONFLICT (field_id) DO UPDATE SET value = '0', updated_at = NOW()
+  `);
+}
+
 async function deactivateOldFields(
   formId: string,
   tabName: string,
@@ -432,7 +516,12 @@ async function deactivateOldFields(
 
 function sumStringValues(values: string[]): string {
   const total = values.reduce((acc, val) => {
-    const num = BigInt(val.replace(/\D/g, '') || '0');
+    // Preservar sinal negativo e remover apenas espaços
+    const cleanValue = val.trim();
+    if (!cleanValue || cleanValue === '0') return acc;
+    
+    // Parse como BigInt preservando o sinal
+    const num = BigInt(cleanValue);
     return acc + num;
   }, BigInt(0));
   return total.toString();
