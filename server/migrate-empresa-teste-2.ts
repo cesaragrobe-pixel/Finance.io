@@ -99,13 +99,37 @@ async function main() {
 
     for (const row of periodsAndForms.rows) {
       const { period_id, month, year, form_id, branch_name } = row as any;
-      console.log(`\n📅 Migrando ${month}/${year} - ${branch_name} (form: ${form_id})`);
+      console.log(`\n📅 Processando ${month}/${year} - ${branch_name} (form: ${form_id})`);
 
-      // ===== MIGRAÇÃO CONTAS_PAGAR =====
-      await migrateContasPagar(form_id, month, year);
+      // Verificar se CONTAS_PAGAR já foi migrado
+      const cpMigrated = await db.execute(sql`
+        SELECT 1 FROM manual_fields
+        WHERE form_id = ${form_id}
+          AND label = 'Contas a Pagar Curto Prazo (Até 365 dias)'
+          AND is_active = true
+      `);
 
-      // ===== MIGRAÇÃO CONTAS_RECEBER =====
-      await migrateContasReceber(form_id, month, year);
+      if (cpMigrated.rows.length === 0) {
+        console.log('  💰 Migrando CONTAS_PAGAR...');
+        await migrateContasPagar(form_id, month, year);
+      } else {
+        console.log('  ⏭️  CONTAS_PAGAR já migrado');
+      }
+
+      // Verificar se CONTAS_RECEBER já foi migrado
+      const crMigrated = await db.execute(sql`
+        SELECT 1 FROM manual_fields
+        WHERE form_id = ${form_id}
+          AND label = 'Contas a Receber Curto Prazo (Até 365 dias)'
+          AND is_active = true
+      `);
+
+      if (crMigrated.rows.length === 0) {
+        console.log('  💸 Migrando CONTAS_RECEBER...');
+        await migrateContasReceber(form_id, month, year);
+      } else {
+        console.log('  ⏭️  CONTAS_RECEBER já migrado');
+      }
     }
 
     console.log('\n\n✅ Migração concluída com sucesso!');
@@ -355,11 +379,25 @@ async function migrateSimpleField(
 
   // Copiar valor se existir
   if (value) {
-    await db.execute(sql`
-      INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
-      VALUES (gen_random_uuid(), ${newFieldId}, ${value}, NOW(), NOW())
-      ON CONFLICT (field_id) DO UPDATE SET value = ${value}, updated_at = NOW()
+    // Verificar se já existe valor para este campo
+    const existingValue = await db.execute(sql`
+      SELECT id FROM manual_field_values WHERE field_id = ${newFieldId}
     `);
+
+    if (existingValue.rows.length > 0) {
+      // Atualizar valor existente
+      await db.execute(sql`
+        UPDATE manual_field_values
+        SET value = ${value}, updated_at = NOW()
+        WHERE field_id = ${newFieldId}
+      `);
+    } else {
+      // Inserir novo valor
+      await db.execute(sql`
+        INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
+        VALUES (gen_random_uuid(), ${newFieldId}, ${value}, NOW(), NOW())
+      `);
+    }
   }
 }
 
@@ -405,11 +443,26 @@ async function migrateSumFields(
   // Somar valores
   if (values.length > 0) {
     const total = sumStringValues(values);
-    await db.execute(sql`
-      INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
-      VALUES (gen_random_uuid(), ${newFieldId}, ${total}, NOW(), NOW())
-      ON CONFLICT (field_id) DO UPDATE SET value = ${total}, updated_at = NOW()
+    
+    // Verificar se já existe valor para este campo
+    const existingValue = await db.execute(sql`
+      SELECT id FROM manual_field_values WHERE field_id = ${newFieldId}
     `);
+
+    if (existingValue.rows.length > 0) {
+      // Atualizar valor existente
+      await db.execute(sql`
+        UPDATE manual_field_values
+        SET value = ${total}, updated_at = NOW()
+        WHERE field_id = ${newFieldId}
+      `);
+    } else {
+      // Inserir novo valor
+      await db.execute(sql`
+        INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
+        VALUES (gen_random_uuid(), ${newFieldId}, ${total}, NOW(), NOW())
+      `);
+    }
   }
 }
 
@@ -450,11 +503,24 @@ async function sumIntoExistingField(
   const total = sumStringValues([sourceValue, targetValue || '0']);
 
   // Atualizar valor do campo destino
-  await db.execute(sql`
-    INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
-    VALUES (gen_random_uuid(), ${field_id}, ${total}, NOW(), NOW())
-    ON CONFLICT (field_id) DO UPDATE SET value = ${total}, updated_at = NOW()
+  const existingValue = await db.execute(sql`
+    SELECT id FROM manual_field_values WHERE field_id = ${field_id}
   `);
+
+  if (existingValue.rows.length > 0) {
+    // Atualizar valor existente
+    await db.execute(sql`
+      UPDATE manual_field_values
+      SET value = ${total}, updated_at = NOW()
+      WHERE field_id = ${field_id}
+    `);
+  } else {
+    // Inserir novo valor
+    await db.execute(sql`
+      INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
+      VALUES (gen_random_uuid(), ${field_id}, ${total}, NOW(), NOW())
+    `);
+  }
 }
 
 async function updateFieldParent(
@@ -491,11 +557,24 @@ async function createEmptyField(
   );
 
   // Inserir valor "0"
-  await db.execute(sql`
-    INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
-    VALUES (gen_random_uuid(), ${fieldId}, '0', NOW(), NOW())
-    ON CONFLICT (field_id) DO UPDATE SET value = '0', updated_at = NOW()
+  const existingValue = await db.execute(sql`
+    SELECT id FROM manual_field_values WHERE field_id = ${fieldId}
   `);
+
+  if (existingValue.rows.length > 0) {
+    // Atualizar valor existente
+    await db.execute(sql`
+      UPDATE manual_field_values
+      SET value = '0', updated_at = NOW()
+      WHERE field_id = ${fieldId}
+    `);
+  } else {
+    // Inserir novo valor
+    await db.execute(sql`
+      INSERT INTO manual_field_values (id, field_id, value, created_at, updated_at)
+      VALUES (gen_random_uuid(), ${fieldId}, '0', NOW(), NOW())
+    `);
+  }
 }
 
 async function deactivateOldFields(
