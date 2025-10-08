@@ -584,8 +584,8 @@ export default function ManualEntryPage() {
                         {periods && periods.length > 0 && (
                           <div>
                             <Label>Selecionar Período Existente</Label>
-                            <div className="grid grid-cols-2 gap-3 mt-2">
-                              <div>
+                            <div className="flex flex-wrap items-end gap-3 mt-2">
+                              <div className="flex-1">
                                 <Label className="text-xs text-muted-foreground">Ano</Label>
                                 <Select 
                                   value={selectedYear?.toString() || ""} 
@@ -607,7 +607,7 @@ export default function ManualEntryPage() {
                                 </Select>
                               </div>
                               
-                              <div>
+                              <div className="flex-1">
                                 <Label className="text-xs text-muted-foreground">Mês</Label>
                                 <Select 
                                   value={selectedMonth?.toString() || ""} 
@@ -626,6 +626,16 @@ export default function ManualEntryPage() {
                                   </SelectContent>
                                 </Select>
                               </div>
+                              
+                              {selectedPeriod && (
+                                <Button
+                                  onClick={handleContinue}
+                                  disabled={createFormMutation.isPending}
+                                  data-testid="button-continue-to-form"
+                                >
+                                  Continuar para Formulário
+                                </Button>
+                              )}
                             </div>
                             
                             {selectedPeriod && (
@@ -698,19 +708,6 @@ export default function ManualEntryPage() {
                     )}
                   </CardContent>
                 </Card>
-              )}
-              
-              {/* Continue Button */}
-              {selectedBranch && selectedPeriod && (
-                <Button
-                  onClick={handleContinue}
-                  disabled={createFormMutation.isPending}
-                  size="lg"
-                  className="w-full"
-                  data-testid="button-continue-to-form"
-                >
-                  Continuar para Formulário
-                </Button>
               )}
             </div>
           </FadeIn>
