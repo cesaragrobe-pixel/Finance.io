@@ -110,6 +110,21 @@ const CURRENCIES = [
   { value: "EUR", label: "Euro (€)" }
 ];
 
+// Helper functions for year/month extraction
+const getAvailableYears = (periods: ManualEntryPeriod[] | undefined): number[] => {
+  if (!periods || periods.length === 0) return [];
+  const years = new Set(periods.map(p => p.year));
+  return Array.from(years).sort((a, b) => b - a); // Most recent first
+};
+
+const getAvailableMonths = (periods: ManualEntryPeriod[] | undefined, year: number | null): number[] => {
+  if (!periods || periods.length === 0 || !year) return [];
+  const months = periods
+    .filter(p => p.year === year)
+    .map(p => p.month);
+  return Array.from(new Set(months)).sort((a, b) => a - b);
+};
+
 export default function ManualEntryPage() {
   // Read URL parameters - try both routes
   const [matchFull, paramsFull] = useRoute("/entrada-manual/:branchId/:periodId");
@@ -125,6 +140,10 @@ export default function ManualEntryPage() {
   const [currentForm, setCurrentForm] = useState<ManualForm | null>(null);
   const [activeTab, setActiveTab] = useState(TAB_CONFIGS[0].key);
   const [isLoadingFromUrl, setIsLoadingFromUrl] = useState(false);
+  
+  // Year and Month selection for period picker
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
   
   // New branch/period creation
   const [newBranchName, setNewBranchName] = useState("");
@@ -369,6 +388,24 @@ export default function ManualEntryPage() {
     }
   }, [step, selectedBranch, selectedPeriod, currentForm, isLoadingFromUrl]);
   
+  // Sync selectedPeriod -> selectedYear/selectedMonth (when period is selected or loaded from URL)
+  useEffect(() => {
+    if (selectedPeriod) {
+      setSelectedYear(selectedPeriod.year);
+      setSelectedMonth(selectedPeriod.month);
+    }
+  }, [selectedPeriod]);
+  
+  // Sync selectedYear/selectedMonth -> selectedPeriod (when user picks year/month from dropdowns)
+  useEffect(() => {
+    if (selectedYear !== null && selectedMonth !== null && periods && periods.length > 0) {
+      const matchingPeriod = periods.find(p => p.year === selectedYear && p.month === selectedMonth);
+      if (matchingPeriod && matchingPeriod.id !== selectedPeriod?.id) {
+        setSelectedPeriod(matchingPeriod);
+      }
+    }
+  }, [selectedYear, selectedMonth, periods, selectedPeriod]);
+  
   const handleCreateBranch = () => {
     if (!newBranchName.trim()) {
       toast({ 
@@ -541,30 +578,61 @@ export default function ManualEntryPage() {
                       <>
                         {periods && periods.length > 0 && (
                           <div>
-                            <Label>Períodos Existentes</Label>
-                            <div className="grid gap-2 mt-2">
-                              {periods.map((period) => (
-                                <button
-                                  key={period.id}
-                                  onClick={() => setSelectedPeriod(period)}
-                                  data-testid={`button-select-period-${period.id}`}
-                                  className={`
-                                    p-4 border rounded-md text-left transition-colors hover-elevate
-                                    ${selectedPeriod?.id === period.id 
-                                      ? 'border-primary bg-primary/5' 
-                                      : 'border-border'
-                                    }
-                                  `}
+                            <Label>Selecionar Período Existente</Label>
+                            <div className="grid grid-cols-2 gap-3 mt-2">
+                              <div>
+                                <Label className="text-xs text-muted-foreground">Ano</Label>
+                                <Select 
+                                  value={selectedYear?.toString() || ""} 
+                                  onValueChange={(v) => {
+                                    setSelectedYear(parseInt(v));
+                                    setSelectedMonth(null); // Reset month when year changes
+                                  }}
                                 >
-                                  <p className="font-medium text-foreground">
-                                    {MONTHS[period.month - 1].label} / {period.year}
-                                  </p>
-                                  <p className="text-sm text-muted-foreground">
-                                    Moeda: {period.currency}
-                                  </p>
-                                </button>
-                              ))}
+                                  <SelectTrigger data-testid="select-existing-year">
+                                    <SelectValue placeholder="Selecione o ano" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {getAvailableYears(periods).map((year) => (
+                                      <SelectItem key={year} value={year.toString()}>
+                                        {year}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              
+                              <div>
+                                <Label className="text-xs text-muted-foreground">Mês</Label>
+                                <Select 
+                                  value={selectedMonth?.toString() || ""} 
+                                  onValueChange={(v) => setSelectedMonth(parseInt(v))}
+                                  disabled={!selectedYear}
+                                >
+                                  <SelectTrigger data-testid="select-existing-month">
+                                    <SelectValue placeholder="Selecione o mês" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {getAvailableMonths(periods, selectedYear).map((month) => (
+                                      <SelectItem key={month} value={month.toString()}>
+                                        {MONTHS[month - 1].label}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             </div>
+                            
+                            {selectedPeriod && (
+                              <div className="mt-3 p-3 bg-primary/5 border border-primary/20 rounded-md">
+                                <p className="text-sm font-medium text-foreground">
+                                  Período selecionado: {MONTHS[selectedPeriod.month - 1].label}/{selectedPeriod.year}
+                                </p>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  Moeda: {selectedPeriod.currency}
+                                </p>
+                              </div>
+                            )}
                           </div>
                         )}
                         
