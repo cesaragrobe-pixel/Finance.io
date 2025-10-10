@@ -718,10 +718,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/manual-fields - Criar campo
   app.post("/api/manual-fields", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
+      console.log("[DEBUG] POST /api/manual-fields req.body:", JSON.stringify(req.body, null, 2));
       const validatedData = insertManualFieldSchema.parse(req.body);
       const field = await storage.createManualField(validatedData);
       res.json(field);
     } catch (error: any) {
+      console.error("[DEBUG] POST /api/manual-fields error:", error);
+      console.error("[DEBUG] Error message:", error.message);
+      console.error("[DEBUG] Error issues:", error.issues);
       res.status(400).json({ error: error.message || "Erro ao criar campo" });
     }
   });

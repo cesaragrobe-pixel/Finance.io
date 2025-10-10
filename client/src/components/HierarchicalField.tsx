@@ -246,7 +246,7 @@ export function HierarchicalField({
             )}
           </div>
         </div>
-        <div className="text-2xl font-bold text-primary" data-testid={`calculated-sum-${field.id}`}>
+        <div className="text-2xl font-bold text-foreground" data-testid={`calculated-sum-${field.id}`}>
           {formatCurrencyFromString(calculateSum())}
         </div>
       </div>
