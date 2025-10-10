@@ -253,15 +253,26 @@
     box-shadow: inset 0 0 20px 20px hsl(var(--background));
   }
 
-  /* Force input text color in dark mode */
+  /* Force input text color globally - always visible */
+  input,
+  textarea {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  input::placeholder,
+  textarea::placeholder {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+  
+  /* Ensure dark mode also works correctly */
   .dark input,
   .dark textarea {
-    color: hsl(var(--foreground));
+    color: hsl(var(--foreground)) !important;
   }
   
   .dark input::placeholder,
   .dark textarea::placeholder {
-    color: hsl(var(--muted-foreground));
+    color: hsl(var(--muted-foreground)) !important;
   }
 
   /* Placeholder styling for contentEditable div */
