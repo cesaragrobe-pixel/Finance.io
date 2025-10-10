@@ -990,7 +990,7 @@ function TabContent({
   
   const handleAddField = (fieldData: any) => {
     const displayOrder = (fields?.length || 0) + 1;
-    const payload = {
+    createFieldMutation.mutate({
       formId,
       tabName,
       fieldKey: `field_${Date.now()}`,
@@ -998,9 +998,7 @@ function TabContent({
       isUserCreated: true,
       isActive: true,
       ...fieldData
-    };
-    console.log("🔷 [FRONTEND] handleAddField payload:", JSON.stringify(payload, null, 2));
-    createFieldMutation.mutate(payload);
+    });
   };
   
   return (
