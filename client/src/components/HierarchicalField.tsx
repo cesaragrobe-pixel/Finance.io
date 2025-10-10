@@ -304,7 +304,7 @@ export function HierarchicalField({
               value={subfieldLabel}
               onChange={(e) => setSubfieldLabel(e.target.value)}
               placeholder="Nome do subcampo"
-              className="flex-1 p-2 border rounded-md text-sm"
+              className="flex-1 p-2 border rounded-md text-sm text-foreground placeholder:text-muted-foreground"
               data-testid={`input-subfield-label-${field.id}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleAddSubfield();
