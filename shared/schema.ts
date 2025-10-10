@@ -396,7 +396,7 @@ export const TAB_NAMES = [
   "ESTOQUES",
   "IMOBILIZADO",
   "DESPESAS",
-  "VENDAS",
+  "RECEITAS",
   "CUSTOS_VARIAVEIS"
 ] as const;
 export const tabNameSchema = z.enum(TAB_NAMES);
