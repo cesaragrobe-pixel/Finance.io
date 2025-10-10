@@ -1,161 +1,194 @@
 # FinanceIA - SaaS de Análise Financeira com IA
 
 ## Overview
-
-FinanceIA is a multi-tenant SaaS platform for AI-powered financial analysis. It allows businesses to upload financial reports, generate automated insights, and access industry benchmarks. The platform provides automated DRE generation, comprehensive cash flow analysis, cost center reporting, balance sheets, and AI-driven recommendations. Operating on a freemium model, it offers basic features for data collection and advanced functionalities through paid subscriptions. Data is collected via manual input, AI-driven document extraction, and API integrations, aiming to streamline financial analysis and provide actionable, AI-powered insights.
+Multi-tenant SaaS for AI-powered financial analysis for Brazilian businesses. Features 8-tab direct-entry interface, multi-branch operations, hierarchical field calculations, Template System, and comprehensive financial reports (DRE, Balance Sheet, Cash Flow, Cost Centers, KPIs). Freemium model with basic data collection and advanced paid features.
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+**Communication**: Portuguese, simple everyday language, non-technical.
 
-### Working Preferences
-
-- **Responsabilidades do Agente (CRÍTICO):** O agente deve ser **EXTREMAMENTE ATENTO** em todos os aspectos técnicos: prevenção de bugs, testes obrigatórios (usar `run_test` tool sempre que aplicável), diagnóstico proativo, correção completa, comunicação clara (sem jargões técnicos), e qualidade inquestionável.
-- **Regra de Proatividade:** **SEMPRE** que o agente quiser propor uma funcionalidade ou regra de negócio que **NÃO está nas solicitações do usuário**, deve **PRIMEIRO consultar o usuário** e aguardar aprovação. Esta regra se aplica a comportamentos do sistema, regras de negócio, fluxos de trabalho e recursos adicionais não solicitados. Não se aplica a decisões técnicas, arquitetura de código ou escolha de ferramentas.
-- **Otimização de Custos - Abordagem Template-First:** **SEMPRE antes de codificar do zero:** buscar integrações Replit, verificar GitHub por templates/bibliotecas open-source, procurar pacotes npm existentes, e usar frameworks e ferramentas estabelecidas (Shadcn/UI, Drizzle, etc.).
-- **Abordagem Híbrida de Desenvolvimento:**
-    - Para **funcionalidades NOVAS ou INCERTAS**: Desenvolver primeiro o frontend com dados mockados para aprovação do usuário, e somente após aprovação, implementar o backend.
-    - Para **funcionalidades BEM DEFINIDAS**: Desenvolver frontend e backend juntos.
-    - O agente deve propor a abordagem, mas o usuário tem a palavra final.
-- **Protocolo de Testes:** Todos os testes de funcionalidade devem ser feitos em **Nova Aba** (navegador real), não no Preview do Replit. O console do navegador (F12) deve ser aberto para verificar erros, e o cache limpo se necessário.
-- **Estratégia de Testes Automáticos (App Testing):** Usar a ferramenta `run_test` do Replit Agent para todas as funcionalidades críticas/novas, lógicas complexas, fluxos críticos, integrações com APIs externas e mudanças importantes. Não usar para mudanças triviais de texto, cores, espaçamentos ou correções visuais sem lógica. O Agent deve gerar vídeos de teste e executar testes em "Nova Aba".
-- **Metodologia: Desenvolvimento em Fases Curtas:** **SEMPRE** planejar e executar o projeto em **fases curtas e incrementais**, quebrando funcionalidades grandes em entregas de 2-3 dias. Cada fase deve ser testável e aprovável independentemente.
+### Working Preferences (CRITICAL)
+- **Extreme Attention**: Bug prevention, mandatory testing (`run_test` when applicable), proactive diagnosis, complete fixes, clear communication
+- **Proactivity Rule**: ALWAYS consult user FIRST before proposing business rules/features NOT explicitly requested
+- **Cost Optimization**: Template-first approach (Replit integrations, GitHub templates, npm packages, established frameworks)
+- **Hybrid Development**: New/uncertain features → mock frontend first → user approval → backend. Well-defined features → full-stack together
+- **Testing Protocol**: All tests in NEW TAB (real browser), F12 console open, clear cache if needed
+- **Automated Testing**: Use `run_test` for critical/new features, complex logic, critical flows, external API integrations
+- **Phased Development**: ALWAYS short phases (2-3 days), independently testable deliveries
 
 ## System Architecture
 
-### UI/UX Decisions
-- **Framework**: React 18 with TypeScript (Vite).
-- **UI Library**: Shadcn/ui components with Radix UI primitives.
-- **Styling**: Tailwind CSS, inspired by Stripe Dashboard and Linear, with a professional financial color palette (deep blue primary #215 85% 25%), Inter font, and mobile-first responsiveness.
-- **Charts**: Recharts for financial data visualization.
+### Tech Stack
+- **Frontend**: React 18 + TypeScript + Vite, Shadcn/UI, Tailwind CSS, Wouter routing, TanStack Query
+- **Backend**: Node.js + Express + TypeScript, Drizzle ORM, PostgreSQL (Neon)
+- **Design**: Stripe/Linear inspired, deep blue primary (#215 85% 25%), Inter font, mobile-first
+- **Auth**: Session-based with roles (User, Developer, Admin)
 
-### Technical Implementations
-- **Backend**: Node.js with Express.js and TypeScript.
-- **Database ORM**: Drizzle ORM with PostgreSQL.
-- **State Management**: TanStack React Query.
-- **Routing**: Wouter.
-- **Multi-tenancy**: Isolated tenant data with shared benchmark aggregations.
-- **Authentication & Authorization**: User, Developer, Admin roles with feature-gated access and secure session management.
-
-### Feature Specifications
-- **Data Architecture**: Structured schemas for DRE, balance sheets, cash flows, and cost center data.
-- **AI Integration**: Document processing pipeline for financial report extraction with confidence scoring.
-- **Benchmark System**: Aggregated industry data segmented by sector, size, and region.
-- **Core Business Rules**:
-    - **Field Cloning**: Automatically copies field structure from the previous period to a new period for the same branch, without copying values.
-    - **Field Inheritance**: New branches inherit field structure from headquarters for the same period; branch-specific customizations are preserved for that branch in subsequent periods.
-    - **Pre-configured Templates (Planned)**: System for 2-3 industry-specific templates (Services, Manufacturing/Industry, Retail/Commerce, NGOs) for rapid onboarding, managed by Developer/Admin roles.
-- **Template System**:
-    - **Database Schema**: `templates` table (id, name, description, sector, userId, createdAt) and `template_fields` table (id, templateId, label, fieldType, tabName, parentFieldId, position) with hierarchical relationship and cascade delete.
-    - **Backend APIs**: `POST /api/templates` (creates template with fields), `GET /api/templates` (lists user templates), `GET /api/templates/:id/fields` (fetches fields for a template), `DELETE /api/templates/:id` (deletes template and fields). Zod validation and authentication required.
-    - **Frontend**: "Salvar como Template" functionality in ManualEntryPage, TemplatesPage for listing, viewing, editing (navigation), and deleting templates with cache invalidation and feedback.
-
-## External Dependencies
-
-### Core Infrastructure
-- **Database**: PostgreSQL (Neon serverless).
-
-### UI & Design
-- **Component Library**: Radix UI primitives.
-- **Icons**: Lucide React.
-- **Fonts**: Google Fonts (Inter).
-- **Charts**: Recharts.
-
-### Data Processing
-- **File Uploads**: React Dropzone.
-- **Form Handling**: React Hook Form.
-- **Validation**: Zod.
-- **Date Processing**: Date-fns.
-
-### Development & Deployment
-- **Package Management**: NPM.
-- **Type Checking**: TypeScript.
-
-## Project Status & Roadmap
-
-### ✅ **Completed Features**
-
-#### **1. Infrastructure & Base System**
-- Multi-tenant architecture with data isolation (requireAuth middleware, tenant-scoped queries)
-- Authentication & authorization (session-based with role middleware)
-- PostgreSQL database configured
-- File upload system (local storage with tenant isolation)
-- Responsive professional interface
-
-#### **2. Data Entry System**
-- **Template System**: Create, edit, reuse field structures
-- **Manual Entry Interface**: 8 tabs (Caixa/Bancos, Vendas, Estoques, Contas a Receber CP/LP, Contas a Pagar CP/LP, Imobilizado, Folha, Encargos)
-- **Hierarchical Fields**: Parent-child with automatic calculations
-- **Multi-branch**: Manage multiple business units
+### Core Features
+- **Multi-tenancy**: Isolated tenant data
+- **Template System**: Reusable field structures (create, edit, apply to periods)
+- **8-Tab Manual Entry**: Caixa/Bancos, Vendas, Estoques, Contas a Receber CP/LP, Contas a Pagar CP/LP, Imobilizado, Folha, Encargos
+- **Hierarchical Fields**: Parent-child with automatic calculations (currently 2 levels, expanding to 3)
+- **Multi-branch**: Multiple business units per tenant
 - **Historical Periods**: Navigate through time periods
-- **Sample Data**: 60 periods (Jan 2020 - Dec 2024) for HiAto - Indústria Alimentícia with 83 fields
+- **Business Rules**: Field cloning (structure only), field inheritance (HQ → branches)
 
-#### **3. Report Interfaces (with mock data)**
-- DRE (Income Statement)
-- Balance Sheet
-- Cash Flow (Direct, Indirect, Projected)
-- Cost Center
-- KPIs & Indicators
+### Planned Structure Updates
 
-### 🔴 **Pending for Client Deployment**
+#### Receitas Tab - 3-Level Hierarchical Structure (IN PROGRESS)
+The "Vendas" tab will be renamed to "Receitas" to accommodate both operational and non-operational revenues:
 
-#### **1. Link Real Data to Reports** ⚠️ **(CRITICAL - Next Phase)**
-- **Design & implement** data aggregation APIs (transform Manual Entry → Reports)
-- **Define field mapping** from 8-tab structure to financial reports (awaiting Excel from user)
-- Build transformation layer to process mapped fields
-- Replace mock data with real aggregated data from Manual Entry
-- **Blockers**: Need Excel mapping AND aggregation API implementation
+```
+📂 RECEITAS (tab)
+  ├─ 💰 Receitas de Vendas (parent level 1)
+  │   ├─ 📦 Categoria 1 (parent level 2)
+  │   │   ├─ Produto A (level 3 - leaf)
+  │   │   └─ Produto B (level 3 - leaf)
+  │   ├─ 📦 Categoria 2 (parent level 2)
+  │   │   ├─ Produto C
+  │   │   └─ Produto D
+  │   └─ ... (more categories)
+  └─ 💼 Receitas Não Operacionais (parent level 1)
+      └─ (future fields)
+```
 
-#### **2. Essential Features**
-- Comparative reports (current vs previous period, budget vs actual)
-- PDF/Excel export functionality
-- Executive dashboards (company overview)
-- AI-powered analysis (automated insights)
+**Key Changes**:
+- Tab renamed: "Vendas" → "Receitas"
+- Added parent field "Receitas de Vendas" to group sales categories
+- Added parent field "Receitas Não Operacionais" for non-operational revenues
+- Existing categories (Categoria 1-6) now children of "Receitas de Vendas"
+- Products remain at level 3 (deepest nesting)
+- Automatic parent calculations work across all 3 levels
 
-#### **3. Pre-configured Templates**
-- Services template
-- Retail/Commerce template
-- Manufacturing/Industry template (draft exists)
-- NGO template
+## Completed Features ✅
+- Multi-tenant infrastructure with authentication & authorization
+- PostgreSQL database with Drizzle ORM
+- Template System (create/edit/delete/apply)
+- 8-tab Manual Entry interface with **3-level hierarchical fields**
+- Multi-branch support
+- Historical period management
+- Sample data: HiAto - Indústria Alimentícia (60 periods, Jan 2020 - Dec 2024, 83+ fields with realistic mock data)
+- Report interfaces (DRE, Balance Sheet, Cash Flow, Cost Centers, KPIs) - **currently with mock data**
 
-#### **4. Client Onboarding**
-- Initial setup wizard
-- Historical data import
-- Interactive tutorial
+## DRE Dinâmico - Visão Completa & Roadmap
 
-#### **5. Production Readiness**
-- Comprehensive automated tests
-- User documentation
-- Subscription plans (freemium + paid tiers)
+### 🎯 Visão Geral
+DRE interativo e configurável com múltiplos parâmetros de análise, permitindo ao usuário personalizar completamente sua visualização e comparações financeiras.
 
-### 🎯 **Development Phases (Priority Order)**
+### 📊 Parâmetros de Configuração (Menu Superior Fixo)
 
-#### **PHASE 1: Functional Reports** ⭐ **(MOST URGENT)**
-1. Receive Excel field mapping from user
-2. Create data aggregation APIs
-3. Connect real data to reports
-4. Validate with HiAto data
+#### PARÂMETRO 1 - Análise Vertical (A.V)
+- Opções: Não / Sim
+- Se Sim: Dropdown para selecionar colunas que mostrarão A.V (% sobre Receita Líquida)
 
-#### **PHASE 2: MVP Features**
-1. PDF report export
-2. Period-to-period comparisons
-3. Basic executive dashboard
+#### PARÂMETRO 2 - Análise Horizontal (A.H)
+- Opções: Não / Sim  
+- Se Sim: Dropdown para selecionar colunas que mostrarão A.H (variação vs período comparativo)
 
-#### **PHASE 3: Templates & Onboarding**
-1. Create 3-4 industry-specific templates
-2. Initial setup wizard
-3. Getting started tutorial
+#### PARÂMETRO 3 - Análise Comparativa
+- Dropdown com opções:
+  - **Ponto Zero**: 1ª apuração de resultados (baseline evolutivo)
+  - Média dos últimos 12 meses
+  - Média dos últimos 6 meses
+  - Média dos últimos 3 meses
+  - Mês anterior
+  - Mesmo mês ano anterior
 
-#### **PHASE 4: AI & Insights**
-1. Automatic indicator analysis
-2. Alerts and recommendations
-3. Industry benchmarking
+#### PARÂMETRO 4 - Mostrar Períodos Anteriores
+- Exibe múltiplos meses na tela entre média e período vigente
+- Opções: 3 meses / 6 meses / 12 meses
 
-#### **PHASE 5: Production**
-1. Complete testing suite
-2. Payment plans
-3. Final documentation
-4. Client deployment
+#### PARÂMETRO 5 - Mostrar Centros de Custo (C/C)
+- Exibe desdobramento de 1º nível dos C/C ao lado de cada conta
 
-### 📌 **Current Status Summary**
-The system has a **solid foundation** with complete data entry capabilities and template management. The **critical next step** is to connect Manual Entry data to financial reports. Once the user provides the Excel field mapping, Phase 1 can be completed to deliver a functional MVP for client testing.
+#### Botões de Controle
+- **"Ir para Análise de Centros de Custo"**: Atalho para relatório detalhado de C/C
+- **"Fixar Padrão"**: Salva configurações atuais como padrão para próximos acessos
+- **"Restaurar Padrão"**: Retorna às configurações salvas
+
+### ⚠️ Pontos de Atenção & Soluções
+
+#### 1. Complexidade Visual
+- **Problema**: Com todos parâmetros ativos (12 meses + A.V + A.H + C/C) = 20+ colunas
+- **Solução**: 
+  - Scroll horizontal com colunas fixas à esquerda (nomes das contas)
+  - Hierarquia visual clara com cores e indentação
+
+#### 2. Performance de Cálculo
+- **Problema**: Calcular múltiplos períodos + médias + A.V/A.H pode ser lento
+- **Solução**:
+  - Cache de cálculos agregados
+  - Loading progressivo (dados básicos primeiro, análises depois)
+  - Otimização de queries SQL
+
+#### 3. Responsividade Mobile
+- **Problema**: Tantas colunas são inviáveis em telas pequenas
+- **Solução**:
+  - Versão mobile simplificada (modo "cards" colapsáveis)
+  - Priorizar visualização de 1-2 períodos no mobile
+  - Botão "Ver mais períodos" para expandir
+
+#### 4. UX do Menu de Parâmetros
+- **Problema**: 5 parâmetros + botões pode poluir interface
+- **Solução**:
+  - Agrupamento visual claro (ícones + labels)
+  - Menu dropdown compacto (collapsible)
+  - Indicadores visuais de quais parâmetros estão ativos
+
+### 💡 Sugestões Extras
+
+1. **Exportar para Excel**: Download completo com todas colunas ativas
+2. **Presets de Análise**: Além de "Padrão", salvar múltiplos favoritos:
+   - "Análise Mensal Rápida"
+   - "Visão Trimestral"
+   - "Comparativo Anual"
+3. **Tooltips Educativos**: Explicar "Ponto Zero", "A.V", "A.H" para usuários iniciantes
+4. **Gráficos Dinâmicos**: Visualização gráfica dos períodos selecionados
+
+### 🚀 Plano de Implementação em Fases
+
+#### FASE 1: DRE Básico com Análise Vertical ⭐ **(PRIORIDADE)**
+**ANTES DE TUDO**: Receber Excel de mapeamento campos → relatórios
+- Criar APIs de agregação (transformar Manual Entry → estrutura DRE)
+- Conectar dados reais da HiAto ao DRE
+- Estrutura clássica: Receitas → Custos → Despesas → Resultado
+- Seletor de filial e período (mês/ano)
+- Implementar Parâmetro 1 (Análise Vertical)
+- Visual profissional com hierarquia clara
+
+#### FASE 2: Análise Horizontal + Comparativo
+- Implementar Parâmetro 2 (Análise Horizontal)
+- Implementar Parâmetro 3 (Análise Comparativa: Ponto Zero, médias, comparações)
+- Indicadores visuais de variação (↑↓, cores)
+
+#### FASE 3: Múltiplos Períodos
+- Implementar Parâmetro 4 (3/6/12 meses lado a lado)
+- Sistema de scroll horizontal com colunas fixas
+- Gráficos de evolução temporal
+
+#### FASE 4: Centros de Custo + Preferências
+- Implementar Parâmetro 5 (C/C breakdown)
+- Botões "Fixar Padrão" e "Restaurar Padrão"
+- Link para relatório detalhado de C/C
+
+#### FASE 5: Refinamentos & Extras
+- Exportação Excel/PDF
+- Presets de análise (favoritos)
+- Tooltips educativos
+- Otimizações de performance
+
+### 📸 Referência Visual
+Design inspirado na imagem fornecida: estrutura hierárquica clara, cores para destacar níveis (azul para seções, branco para itens), A.V em %, valores monetários formatados em R$.
+
+## Current Status
+**System Ready**: Complete data entry system with Template functionality and 60 periods of realistic mock data for HiAto tenant.
+
+**IN PROGRESS**: Restructuring "Receitas" tab to support 3-level hierarchy (Receitas de Vendas → Categories → Products + Receitas Não Operacionais).
+
+**NEXT CRITICAL STEP**: Awaiting Excel field mapping from user to connect Manual Entry data → Financial Reports (starting with DRE Phase 1).
+
+## Key IDs for Development
+- Template Indústria: `636ed607-0565-4025-97f6-59d67c76c42c` (83+ fields)
+- Tenant HiAto: `051324c4-3537-4772-8743-f5b4ed3e3519`
+- Branch HiAto: `b70f1afe-a999-4a43-8d06-e3626ec3f598`
+- 60 periods populated: Jan 2020 - Dec 2024
