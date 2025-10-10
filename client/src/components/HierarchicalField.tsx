@@ -253,17 +253,40 @@ export function HierarchicalField({
       
       {/* Subfields */}
       <div className="space-y-4 ml-6 border-l-2 border-border pl-6">
-        {subfields.map((subfield) => (
-          <DynamicField
-            key={subfield.id}
-            field={subfield}
-            formId={formId}
-            tabName={tabName}
-            onEdit={onEditSubfield ? (newLabel) => onEditSubfield(subfield.id, newLabel) : undefined}
-            onDelete={subfield.isUserCreated ? () => handleDeleteSubfield(subfield.id, subfield.label) : undefined}
-            isMockMode={isMockMode}
-          />
-        ))}
+        {subfields.map((subfield) => {
+          // Check if this subfield has children (for 3-level hierarchy support)
+          const subfieldHasChildren = allFields.some(f => f.parentFieldId === subfield.id);
+          
+          if (subfieldHasChildren) {
+            // Render as HierarchicalField for recursive hierarchy
+            return (
+              <HierarchicalField
+                key={subfield.id}
+                field={subfield}
+                allFields={allFields}
+                formId={formId}
+                tabName={tabName}
+                onEditSubfield={onEditSubfield}
+                onDeleteSubfield={onDeleteSubfield}
+                onDelete={subfield.isUserCreated ? () => handleDeleteSubfield(subfield.id, subfield.label) : undefined}
+                isMockMode={isMockMode}
+              />
+            );
+          }
+          
+          // Render as DynamicField for leaf nodes
+          return (
+            <DynamicField
+              key={subfield.id}
+              field={subfield}
+              formId={formId}
+              tabName={tabName}
+              onEdit={onEditSubfield ? (newLabel) => onEditSubfield(subfield.id, newLabel) : undefined}
+              onDelete={subfield.isUserCreated ? () => handleDeleteSubfield(subfield.id, subfield.label) : undefined}
+              isMockMode={isMockMode}
+            />
+          );
+        })}
         
         {subfields.length === 0 && !isAddingSubfield && (
           <p className="text-sm text-muted-foreground italic">

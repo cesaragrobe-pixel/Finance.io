@@ -85,7 +85,7 @@ const TAB_CONFIGS = [
   { key: "ESTOQUES", label: "Estoques" },
   { key: "IMOBILIZADO", label: "Imobilizado" },
   { key: "DESPESAS", label: "Despesas" },
-  { key: "VENDAS", label: "Vendas" },
+  { key: "RECEITAS", label: "Receitas" },
   { key: "CUSTOS_VARIAVEIS", label: "Custos Variáveis" }
 ];
 
