@@ -33,32 +33,55 @@ Multi-tenant SaaS for AI-powered financial analysis for Brazilian businesses. Fe
 - **Historical Periods**: Navigate through time periods
 - **Business Rules**: Field cloning (structure only), field inheritance (HQ → branches)
 
-### Planned Structure Updates
+### Current Data Structure - HiAto Tenant
 
-#### Receitas Tab - 3-Level Hierarchical Structure (IN PROGRESS)
-The "Vendas" tab will be renamed to "Receitas" to accommodate both operational and non-operational revenues:
-
+#### Tab RECEITAS - Hierarchical Structure (IMPLEMENTED)
 ```
 📂 RECEITAS (tab)
-  ├─ 💰 Receitas de Vendas (parent level 1)
-  │   ├─ 📦 Categoria 1 (parent level 2)
-  │   │   ├─ Produto A (level 3 - leaf)
-  │   │   └─ Produto B (level 3 - leaf)
-  │   ├─ 📦 Categoria 2 (parent level 2)
-  │   │   ├─ Produto C
-  │   │   └─ Produto D
-  │   └─ ... (more categories)
-  └─ 💼 Receitas Não Operacionais (parent level 1)
-      └─ (future fields)
+  ├─ 💰 Receitas de Vendas (COMPOSITE - nível 1)
+  │   ├─ 📦 Pães e Salgados (CALCULATED - nível 2)
+  │   │   ├─ Pão Francês (MONEY - nível 3)
+  │   │   ├─ Pão de Forma (MONEY - nível 3)
+  │   │   └─ Salgados Fritos (MONEY - nível 3)
+  │   ├─ 📦 Bolos e Tortas (CALCULATED - nível 2)
+  │   │   ├─ Bolo Simples (MONEY - nível 3)
+  │   │   ├─ Bolo Decorado (MONEY - nível 3)
+  │   │   └─ Tortas (MONEY - nível 3)
+  │   ├─ 📦 Confeitaria Fina (CALCULATED - nível 2)
+  │   ├─ 📦 Bebidas (CALCULATED - nível 2)
+  │   └─ 📦 Outros Produtos (CALCULATED - nível 2)
+  └─ 💼 Receitas Não Operacionais (COMPOSITE - nível 1)
+      ├─ Juros Cobrados (MONEY)
+      ├─ Multas Cobradas (MONEY)
+      └─ Outras Receitas Não Operacionais (MONEY)
 ```
 
-**Key Changes**:
-- Tab renamed: "Vendas" → "Receitas"
-- Added parent field "Receitas de Vendas" to group sales categories
-- Added parent field "Receitas Não Operacionais" for non-operational revenues
-- Existing categories (Categoria 1-6) now children of "Receitas de Vendas"
-- Products remain at level 3 (deepest nesting)
-- Automatic parent calculations work across all 3 levels
+#### Tab DESPESAS - Hierarchical Structure (IMPLEMENTED)
+```
+📂 DESPESAS (tab)
+  ├─ 💼 Despesas Operacionais (PARENT - nível 1)
+  │   ├─ Aluguel (MONEY)
+  │   ├─ Energia Elétrica (MONEY)
+  │   ├─ Água e Esgoto (MONEY)
+  │   ├─ Telefone e Internet (MONEY)
+  │   ├─ Salários e Encargos (MONEY)
+  │   ├─ Marketing e Publicidade (MONEY)
+  │   ├─ Manutenção e Reparos (MONEY)
+  │   ├─ Combustível (MONEY)
+  │   ├─ Material de Escritório (MONEY)
+  │   └─ Despesas Administrativas (MONEY)
+  └─ 💼 Despesas Não Operacionais (PARENT - nível 1)
+      ├─ Juros Pagos (MONEY)
+      ├─ Multas Pagas (MONEY)
+      └─ Outras despesas não operacionais (MONEY)
+```
+
+**Key Implementation Details**:
+- Tab renamed: "VENDAS" → "RECEITAS"
+- 2-group structure in both tabs: Operacionais/Não Operacionais
+- RECEITAS uses COMPOSITE parents for auto-sum calculation
+- DESPESAS uses PARENT type for grouping
+- Full 3-level hierarchy with automatic calculations
 
 ## Completed Features ✅
 - Multi-tenant infrastructure with authentication & authorization
@@ -67,7 +90,7 @@ The "Vendas" tab will be renamed to "Receitas" to accommodate both operational a
 - 8-tab Manual Entry interface with **3-level hierarchical fields**
 - Multi-branch support
 - Historical period management
-- Sample data: HiAto - Indústria Alimentícia (60 periods, Jan 2020 - Dec 2024, 83+ fields with realistic mock data)
+- Sample data: HiAto - Padaria (60 periods, Jan 2020 - Dec 2024, 83+ fields with realistic data)
 - Report interfaces (DRE, Balance Sheet, Cash Flow, Cost Centers, KPIs) - **currently with mock data**
 
 ## DRE Dinâmico - Visão Completa & Roadmap
@@ -180,15 +203,47 @@ DRE interativo e configurável com múltiplos parâmetros de análise, permitind
 ### 📸 Referência Visual
 Design inspirado na imagem fornecida: estrutura hierárquica clara, cores para destacar níveis (azul para seções, branco para itens), A.V em %, valores monetários formatados em R$.
 
-## Current Status
-**System Ready**: Complete data entry system with Template functionality and 60 periods of realistic mock data for HiAto tenant.
+## HiAto Tenant - Real Data Parameters
 
-**IN PROGRESS**: Restructuring "Receitas" tab to support 3-level hierarchy (Receitas de Vendas → Categories → Products + Receitas Não Operacionais).
+**Business Type**: Padaria (Bakery)
+
+**Data Range**: 60 períodos (Jan 2020 - Dec 2024)
+
+### Financial Metrics (Real Database Values)
+- **Receita Mínima**: R$ 289.495,52 (período inicial)
+- **Receita Máxima**: R$ 519.373,94 (período final)
+- **Receita Média**: R$ 377.219,36/mês
+- **Crescimento**: 1.79x (79% em 60 meses)
+- **Despesa Média**: R$ 85.340,51/mês (22,74% da receita)
+
+### Product Categories (RECEITAS tab)
+**Receitas de Vendas (Operacionais)**:
+- Pães e Salgados: Pão Francês, Pão de Forma, Salgados Fritos
+- Bolos e Tortas: Bolo Simples, Bolo Decorado, Tortas
+- Confeitaria Fina
+- Bebidas
+- Outros Produtos
+
+**Receitas Não Operacionais**:
+- Juros Cobrados, Multas Cobradas, Outras Receitas Não Operacionais
+
+### Expense Categories (DESPESAS tab)
+**Despesas Operacionais**: Aluguel, Energia, Água, Telefone, Salários, Marketing, Manutenção, Combustível, Material Escritório, Desp. Administrativas
+
+**Despesas Não Operacionais**: Juros Pagos, Multas Pagas, Outras Despesas Não Operacionais
+
+## Current Status
+**System Ready**: Complete data entry system with Template functionality and 60 periods of REAL data for HiAto tenant (Padaria).
+
+**COMPLETED**: 
+- Restructured RECEITAS tab with 3-level hierarchy (Receitas de Vendas → Categories → Products + Receitas Não Operacionais)
+- Restructured DESPESAS tab with 2-group structure (Operacionais/Não Operacionais)
+- Documentation updated with real database parameters
 
 **NEXT CRITICAL STEP**: Awaiting Excel field mapping from user to connect Manual Entry data → Financial Reports (starting with DRE Phase 1).
 
 ## Key IDs for Development
-- Template Indústria: `636ed607-0565-4025-97f6-59d67c76c42c` (83+ fields)
+- Template Padaria: `636ed607-0565-4025-97f6-59d67c76c42c` (83+ fields)
 - Tenant HiAto: `051324c4-3537-4772-8743-f5b4ed3e3519`
 - Branch HiAto: `b70f1afe-a999-4a43-8d06-e3626ec3f598`
 - 60 periods populated: Jan 2020 - Dec 2024
