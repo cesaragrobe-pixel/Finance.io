@@ -259,15 +259,23 @@ function MoneyField({
       }
       
       const valueInCents = Math.round(valueInReais * 100).toString();
+      const formatted = formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true });
+      
       onSave(valueInCents, "MONEY");
-      setDisplayValue(formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true }));
+      setDisplayValue(formatted);
+      
+      // Aguarda um pouco antes de desativar edição para garantir que cache atualize
+      setTimeout(() => {
+        isEditingRef.current = false;
+      }, 100);
     } else if (!e.target.value.trim()) {
       onSave("0", "MONEY");
       setDisplayValue("");
+      
+      setTimeout(() => {
+        isEditingRef.current = false;
+      }, 100);
     }
-    
-    // Desativa edição DEPOIS
-    isEditingRef.current = false;
   };
   
   return (
