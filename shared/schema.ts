@@ -464,6 +464,7 @@ export const manualFields = pgTable("manual_fields", {
   displayOrder: integer("display_order").notNull().default(0), // Ordem de exibição
   isUserCreated: boolean("is_user_created").notNull().default(false), // Campo criado pelo usuário?
   isActive: boolean("is_active").notNull().default(true),
+  isDeductive: boolean("is_deductive").notNull().default(false), // Campo dedutivo (valor sempre negativo)
   metadata: text("metadata"), // JSON com configurações adicionais do campo
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -620,6 +621,7 @@ export const templateFields = pgTable("template_fields", {
   tab: text("tab"), // Tab name (CAIXA_BANCOS, CONTAS_PAGAR, etc)
   parentFieldId: varchar("parent_field_id").references((): AnyPgColumn => templateFields.id, { onDelete: "cascade" }),
   displayOrder: integer("display_order").notNull().default(0),
+  isDeductive: boolean("is_deductive").notNull().default(false), // Campo dedutivo (valor sempre negativo)
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
