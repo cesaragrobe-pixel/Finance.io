@@ -1111,6 +1111,7 @@ export class DatabaseStorage implements IStorage {
         tab: templateFields.tab,
         parentFieldId: templateFields.parentFieldId,
         displayOrder: templateFields.displayOrder,
+        isDeductive: templateFields.isDeductive,
         createdAt: templateFields.createdAt
       })
       .from(templateFields)
