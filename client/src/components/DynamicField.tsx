@@ -239,10 +239,17 @@ function MoneyField({
   }, [getCurrentValue, isDeductive, isEditing]);
   
   const handleFocus = () => {
+    console.log('🎯 FOCUS - Iniciando edição');
     setIsEditing(true);
   };
   
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('✏️ CHANGE:', e.target.value);
+    setDisplayValue(e.target.value);
+  };
+  
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    console.log('💾 BLUR - Finalizando edição');
     setIsEditing(false);
     const parsed = parseCurrency(e.target.value);
     if (parsed) {
@@ -293,7 +300,7 @@ function MoneyField({
       </div>
       <Input
         value={displayValue}
-        onChange={(e) => setDisplayValue(e.target.value)}
+        onChange={handleChange}
         onFocus={handleFocus}
         onBlur={handleBlur}
         placeholder="R$ 0,00"
