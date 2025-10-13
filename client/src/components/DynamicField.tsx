@@ -254,7 +254,7 @@ function MoneyField({
   
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     console.log('💾 BLUR - Finalizando edição');
-    setIsEditing(false);
+    
     const parsed = parseCurrency(e.target.value);
     if (parsed) {
       let valueInReais = parseFloat(parsed);
@@ -271,6 +271,9 @@ function MoneyField({
       onSave("0", "MONEY");
       setDisplayValue("");
     }
+    
+    // Só desativa edição DEPOIS de tudo
+    setIsEditing(false);
   };
   
   return (
