@@ -93,12 +93,60 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockM
     enabled: !isMockMode && !!field.id
   });
   
-  // Mutation: save field value
+  // Mutation: save field value com OPTIMISTIC UPDATE
   const saveValueMutation = useMutation({
     mutationFn: (data: { fieldId: string; value: string; valueType: string; componentKey?: string }) =>
       apiRequest("POST", "/api/manual-field-values", data),
+    onMutate: async (newData) => {
+      // Cancela refetches em andamento
+      await queryClient.cancelQueries({ queryKey: ["/api/manual-field-values", field.id] });
+      
+      // Snapshot do valor anterior
+      const previousValue = queryClient.getQueryData(["/api/manual-field-values", field.id]);
+      
+      // Atualiza cache IMEDIATAMENTE com optimistic value
+      queryClient.setQueryData(["/api/manual-field-values", field.id], (old: ManualFieldValue[] | undefined) => {
+        if (!old || old.length === 0) {
+          return [{
+            id: "temp-" + Date.now(),
+            fieldId: newData.fieldId,
+            value: newData.value,
+            componentKey: newData.componentKey,
+            createdAt: new Date().toISOString()
+          }];
+        }
+        
+        const existing = newData.componentKey 
+          ? old.find(v => v.componentKey === newData.componentKey)
+          : old[0];
+        
+        if (existing) {
+          return old.map(v => 
+            v.id === existing.id 
+              ? { ...v, value: newData.value }
+              : v
+          );
+        }
+        
+        return [...old, {
+          id: "temp-" + Date.now(),
+          fieldId: newData.fieldId,
+          value: newData.value,
+          componentKey: newData.componentKey,
+          createdAt: new Date().toISOString()
+        }];
+      });
+      
+      return { previousValue };
+    },
+    onError: (_err, _newData, context) => {
+      // Reverte em caso de erro
+      if (context?.previousValue) {
+        queryClient.setQueryData(["/api/manual-field-values", field.id], context.previousValue);
+      }
+    },
     onSuccess: () => {
-      // Invalidate ALL field value queries to trigger re-fetch in all components
+      // Invalida para garantir sincronização com servidor
       queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values"] });
     }
   });
