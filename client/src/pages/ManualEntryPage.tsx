@@ -1081,7 +1081,7 @@ function FieldRenderer({
 }) {
   const { toast } = useToast();
   const subfields = allFields.filter(f => f.parentFieldId === field.id);
-  const hasSubfields = subfields.length > 0 || field.fieldType === "CALCULATED";
+  const hasSubfields = subfields.length > 0 || field.fieldType === "CALCULATED" || field.fieldType === "COMPOSITE";
   
   // Mutation: delete field
   const deleteFieldMutation = useMutation({
