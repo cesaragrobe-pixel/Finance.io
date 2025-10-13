@@ -740,6 +740,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/manual-fields/form/:formId/tab/:tabName", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const fields = await storage.getManualFieldsByTab(req.params.formId, req.params.tabName, req.tenant!.id);
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
       res.json(fields);
     } catch (error: any) {
       res.status(500).json({ error: "Erro ao buscar campos da aba" });
