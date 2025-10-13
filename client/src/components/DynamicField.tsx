@@ -216,6 +216,15 @@ function MoneyField({
   const [displayValue, setDisplayValue] = useState("");
   const isDeductive = field.isDeductive || false;
   
+  // DEBUG: Log para verificar se isDeductive está chegando
+  if (field.label === 'Devoluções de Vendas') {
+    console.log('[FRONTEND DEBUG] Devoluções de Vendas field:', { 
+      id: field.id, 
+      isDeductive: field.isDeductive,
+      fullField: field 
+    });
+  }
+  
   useEffect(() => {
     const value = getCurrentValue();
     if (value) {
