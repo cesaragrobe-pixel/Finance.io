@@ -214,9 +214,13 @@ function MoneyField({
   onEdit?: () => void;
 }) {
   const [displayValue, setDisplayValue] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
   const isDeductive = field.isDeductive || false;
   
   useEffect(() => {
+    // Só atualiza se não estiver editando
+    if (isEditing) return;
+    
     const value = getCurrentValue();
     if (value) {
       // Convert from cents (stored as string) to reais for display
@@ -232,9 +236,14 @@ function MoneyField({
         setDisplayValue(formatted);
       }
     }
-  }, [getCurrentValue, isDeductive]);
+  }, [getCurrentValue, isDeductive, isEditing]);
+  
+  const handleFocus = () => {
+    setIsEditing(true);
+  };
   
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    setIsEditing(false);
     const parsed = parseCurrency(e.target.value);
     if (parsed) {
       let valueInReais = parseFloat(parsed);
@@ -285,6 +294,7 @@ function MoneyField({
       <Input
         value={displayValue}
         onChange={(e) => setDisplayValue(e.target.value)}
+        onFocus={handleFocus}
         onBlur={handleBlur}
         placeholder="R$ 0,00"
         data-testid={`input-money-${field.id}`}
