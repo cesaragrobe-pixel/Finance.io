@@ -90,7 +90,7 @@ Multi-tenant SaaS for AI-powered financial analysis for Brazilian businesses. Fe
 - 8-tab Manual Entry interface with **3-level hierarchical fields**
 - Multi-branch support
 - Historical period management
-- Sample data: HiAto - Padaria (60 periods, Jan 2020 - Dec 2024, 83+ fields with realistic data)
+- Sample data: HiAto - Panificação (60 periods, Jan 2020 - Dec 2024, 83+ fields with realistic data)
 - Report interfaces (DRE, Balance Sheet, Cash Flow, Cost Centers, KPIs) - **currently with mock data**
 
 ## DRE Dinâmico - Visão Completa & Roadmap
@@ -205,7 +205,7 @@ Design inspirado na imagem fornecida: estrutura hierárquica clara, cores para d
 
 ## HiAto Tenant - Real Data Parameters
 
-**Business Type**: Padaria (Bakery)
+**Business Type**: Panificação (Bakery)
 
 **Data Range**: 60 períodos (Jan 2020 - Dec 2024)
 
@@ -233,7 +233,7 @@ Design inspirado na imagem fornecida: estrutura hierárquica clara, cores para d
 **Despesas Não Operacionais**: Juros Pagos, Multas Pagas, Outras Despesas Não Operacionais
 
 ## Current Status
-**System Ready**: Complete data entry system with Template functionality and 60 periods of REAL data for HiAto tenant (Padaria).
+**System Ready**: Complete data entry system with Template functionality and 60 periods of REAL data for HiAto tenant (Panificação).
 
 **COMPLETED**: 
 - Restructured RECEITAS tab with 3-level hierarchy (Receitas de Vendas → Categories → Products + Receitas Não Operacionais)
@@ -243,7 +243,7 @@ Design inspirado na imagem fornecida: estrutura hierárquica clara, cores para d
 **NEXT CRITICAL STEP**: Awaiting Excel field mapping from user to connect Manual Entry data → Financial Reports (starting with DRE Phase 1).
 
 ## Key IDs for Development
-- Template Padaria: `636ed607-0565-4025-97f6-59d67c76c42c` (83+ fields)
+- Template Panificação: `636ed607-0565-4025-97f6-59d67c76c42c` (83+ fields)
 - Tenant HiAto: `051324c4-3537-4772-8743-f5b4ed3e3519`
 - Branch HiAto: `b70f1afe-a999-4a43-8d06-e3626ec3f598`
 - 60 periods populated: Jan 2020 - Dec 2024
