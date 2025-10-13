@@ -297,7 +297,7 @@ function MoneyField({
         data-testid={`input-money-${field.id}`}
         className={
           displayValue.startsWith("-") || isDeductive
-            ? "text-red-600 dark:text-red-400 font-semibold"
+            ? "!text-red-600 dark:!text-red-400 font-semibold"
             : ""
         }
       />
