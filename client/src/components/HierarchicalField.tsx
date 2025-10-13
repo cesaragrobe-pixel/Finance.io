@@ -97,18 +97,20 @@ export function HierarchicalField({
     const allLoaded = subfieldQueries.every(q => q.isSuccess);
     if (!allLoaded) return "0";
     
-    let sum = 0;
+    let sumInCents = 0;
     subfieldQueries.forEach(query => {
       const values = query.data;
       if (values && values.length > 0) {
-        const value = parseFloat(values[0].value);
-        if (!isNaN(value)) {
-          sum += value;
+        const valueInCents = parseFloat(values[0].value);
+        if (!isNaN(valueInCents)) {
+          sumInCents += valueInCents;
         }
       }
     });
     
-    return sum.toFixed(2);
+    // Convert from cents to reais for display
+    const sumInReais = (sumInCents / 100).toFixed(2);
+    return sumInReais;
   };
   
   // Mutation: create subfield

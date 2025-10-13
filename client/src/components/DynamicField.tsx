@@ -209,14 +209,22 @@ function MoneyField({
   useEffect(() => {
     const value = getCurrentValue();
     if (value) {
-      setDisplayValue(formatCurrencyFromString(value));
+      // Convert from cents (stored as string) to reais for display
+      const valueInCents = parseFloat(value);
+      if (!isNaN(valueInCents)) {
+        const valueInReais = (valueInCents / 100).toFixed(2);
+        setDisplayValue(formatCurrencyFromString(valueInReais));
+      }
     }
   }, [getCurrentValue]);
   
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const parsed = parseCurrency(e.target.value);
     if (parsed) {
-      onSave(parsed, "MONEY");
+      // Convert from reais to cents for storage
+      const valueInReais = parseFloat(parsed);
+      const valueInCents = Math.round(valueInReais * 100).toString();
+      onSave(valueInCents, "MONEY");
       setDisplayValue(formatCurrencyFromString(parsed));
     } else if (!e.target.value.trim()) {
       onSave("0", "MONEY");
