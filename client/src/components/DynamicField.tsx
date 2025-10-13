@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Input } from "@/components/ui/input";
@@ -141,14 +141,14 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockM
     }
   });
   
-  // Get current value
-  const getCurrentValue = (componentKey?: string): string => {
+  // Get current value - ESTÁVEL com useCallback para evitar re-render do useEffect
+  const getCurrentValue = useCallback((componentKey?: string): string => {
     if (!fieldValues || fieldValues.length === 0) return "";
     const fieldValue = componentKey 
       ? fieldValues.find(v => v.componentKey === componentKey)
       : fieldValues[0];
     return fieldValue?.value || "";
-  };
+  }, [fieldValues]);
   
   // Save value with debounce (disabled in mock mode)
   const handleSaveValue = (value: string, valueType: string = "MONEY", componentKey?: string) => {
@@ -215,7 +215,6 @@ function MoneyField({
 }) {
   const [displayValue, setDisplayValue] = useState("");
   const isEditingRef = useRef(false);
-  const lastSavedValueRef = useRef<string | null>(null);
   const isDeductive = field.isDeductive || false;
   
   useEffect(() => {
@@ -225,11 +224,6 @@ function MoneyField({
     }
     
     const value = getCurrentValue();
-    
-    // Se acabamos de salvar esse valor, não sobrescrever
-    if (lastSavedValueRef.current === value) {
-      return;
-    }
     
     if (value) {
       // Convert from cents (stored as string) to reais for display
@@ -249,7 +243,6 @@ function MoneyField({
   
   const handleFocus = () => {
     isEditingRef.current = true;
-    lastSavedValueRef.current = null; // Reset ao começar edição
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -269,17 +262,12 @@ function MoneyField({
       const valueInCents = Math.round(valueInReais * 100).toString();
       const formatted = formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true });
       
-      // Marca que salvamos esse valor
-      lastSavedValueRef.current = valueInCents;
-      
       onSave(valueInCents, "MONEY");
       setDisplayValue(formatted);
       
       // Desativa edição imediatamente
       isEditingRef.current = false;
     } else if (!e.target.value.trim()) {
-      lastSavedValueRef.current = "0";
-      
       onSave("0", "MONEY");
       setDisplayValue("");
       
