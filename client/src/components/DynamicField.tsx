@@ -17,7 +17,10 @@ import { useToast } from "@/hooks/use-toast";
 const parseCurrency = (value: string): string | undefined => {
   if (!value || value.trim() === "") return undefined;
   
-  let cleaned = value.replace(/[R$\s]/g, "");
+  // Check if value is negative
+  const isNegative = value.includes("-");
+  
+  let cleaned = value.replace(/[R$\s-]/g, "");
   
   if (cleaned.includes(",")) {
     const parts = cleaned.split(",");
@@ -32,20 +35,26 @@ const parseCurrency = (value: string): string | undefined => {
   
   if (!/^\d+(\.\d+)?$/.test(cleaned)) return undefined;
   
-  return cleaned;
+  return isNegative ? `-${cleaned}` : cleaned;
 };
 
-const formatCurrencyFromString = (numericStr: string): string => {
+const formatCurrencyFromString = (numericStr: string, options?: { showNegativeSign?: boolean }): string => {
   if (!numericStr || numericStr === "0") return "";
   
-  const parts = numericStr.split(".");
+  const isNegative = numericStr.startsWith("-");
+  const absoluteValue = isNegative ? numericStr.substring(1) : numericStr;
+  
+  const parts = absoluteValue.split(".");
   const integerPart = parts[0];
   const decimalPart = parts[1] || "00";
   
   const formattedInteger = addThousandsSeparator(integerPart);
   const formattedDecimal = (decimalPart + "00").substring(0, 2);
   
-  return `R$ ${formattedInteger},${formattedDecimal}`;
+  const formatted = `R$ ${formattedInteger},${formattedDecimal}`;
+  
+  // Return with negative sign if needed
+  return isNegative && options?.showNegativeSign !== false ? `-${formatted}` : formatted;
 };
 
 const addThousandsSeparator = (numStr: string): string => {
@@ -213,7 +222,7 @@ function MoneyField({
       const valueInCents = parseFloat(value);
       if (!isNaN(valueInCents)) {
         const valueInReais = (valueInCents / 100).toFixed(2);
-        setDisplayValue(formatCurrencyFromString(valueInReais));
+        setDisplayValue(formatCurrencyFromString(valueInReais, { showNegativeSign: true }));
       }
     }
   }, [getCurrentValue]);
@@ -225,7 +234,7 @@ function MoneyField({
       const valueInReais = parseFloat(parsed);
       const valueInCents = Math.round(valueInReais * 100).toString();
       onSave(valueInCents, "MONEY");
-      setDisplayValue(formatCurrencyFromString(parsed));
+      setDisplayValue(formatCurrencyFromString(parsed, { showNegativeSign: true }));
     } else if (!e.target.value.trim()) {
       onSave("0", "MONEY");
       setDisplayValue("");
@@ -267,6 +276,9 @@ function MoneyField({
         onBlur={handleBlur}
         placeholder="R$ 0,00"
         data-testid={`input-money-${field.id}`}
+        className={cn(
+          displayValue.startsWith("-") && "text-red-600 dark:text-red-400 font-semibold"
+        )}
       />
     </div>
   );

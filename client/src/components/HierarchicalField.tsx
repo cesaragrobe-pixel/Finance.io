@@ -7,6 +7,7 @@ import { Plus, Trash2, Pencil } from "lucide-react";
 import { DynamicField } from "./DynamicField";
 import { EditFieldDialog } from "./EditFieldDialog";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import type { ManualField, ManualFieldValue } from "@shared/schema";
 
 interface HierarchicalFieldProps {
@@ -23,17 +24,23 @@ interface HierarchicalFieldProps {
 }
 
 // Currency formatting utilities
-const formatCurrencyFromString = (numericStr: string): string => {
+const formatCurrencyFromString = (numericStr: string, options?: { showNegativeSign?: boolean }): string => {
   if (!numericStr || numericStr === "0") return "R$ 0,00";
   
-  const parts = numericStr.split(".");
+  const isNegative = numericStr.startsWith("-");
+  const absoluteValue = isNegative ? numericStr.substring(1) : numericStr;
+  
+  const parts = absoluteValue.split(".");
   const integerPart = parts[0];
   const decimalPart = parts[1] || "00";
   
   const formattedInteger = addThousandsSeparator(integerPart);
   const formattedDecimal = (decimalPart + "00").substring(0, 2);
   
-  return `R$ ${formattedInteger},${formattedDecimal}`;
+  const formatted = `R$ ${formattedInteger},${formattedDecimal}`;
+  
+  // Return with negative sign if needed
+  return isNegative && options?.showNegativeSign !== false ? `-${formatted}` : formatted;
 };
 
 const addThousandsSeparator = (numStr: string): string => {
@@ -88,7 +95,7 @@ export function HierarchicalField({
     }))
   });
   
-  // Calculate sum of subfields
+  // Calculate sum of subfields (with support for negative/deductive values)
   const calculateSum = (): string => {
     // In mock mode, can't calculate sum
     if (isMockMode || subfields.length === 0) return "0";
@@ -103,6 +110,7 @@ export function HierarchicalField({
       if (values && values.length > 0) {
         const valueInCents = parseFloat(values[0].value);
         if (!isNaN(valueInCents)) {
+          // Add value (if negative, it will subtract automatically)
           sumInCents += valueInCents;
         }
       }
@@ -248,8 +256,16 @@ export function HierarchicalField({
             )}
           </div>
         </div>
-        <div className="text-2xl font-bold text-foreground" data-testid={`calculated-sum-${field.id}`}>
-          {formatCurrencyFromString(calculateSum())}
+        <div 
+          className={cn(
+            "text-2xl font-bold",
+            parseFloat(calculateSum()) < 0 
+              ? "text-red-600 dark:text-red-400" 
+              : "text-foreground"
+          )}
+          data-testid={`calculated-sum-${field.id}`}
+        >
+          {formatCurrencyFromString(calculateSum(), { showNegativeSign: true })}
         </div>
       </div>
       
