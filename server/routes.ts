@@ -740,13 +740,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/manual-fields/form/:formId/tab/:tabName", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const fields = await storage.getManualFieldsByTab(req.params.formId, req.params.tabName, req.tenant!.id);
-      
-      // DEBUG: Log para verificar isDeductive
-      const devField = fields.find(f => f.label === 'Devoluções de Vendas');
-      if (devField) {
-        console.log('[DEBUG] Devoluções de Vendas:', { id: devField.id, isDeductive: devField.isDeductive });
-      }
-      
       res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
       res.set('Pragma', 'no-cache');
       res.set('Expires', '0');

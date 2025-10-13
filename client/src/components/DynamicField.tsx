@@ -216,42 +216,23 @@ function MoneyField({
   const [displayValue, setDisplayValue] = useState("");
   const isDeductive = field.isDeductive || false;
   
-  // DEBUG: Log para verificar se isDeductive está chegando
-  if (field.label === 'Devoluções de Vendas') {
-    console.log('[FRONTEND DEBUG] Devoluções de Vendas field:', { 
-      id: field.id, 
-      isDeductive: field.isDeductive,
-      fullField: field 
-    });
-  }
-  
   useEffect(() => {
     const value = getCurrentValue();
-    if (field.label === 'Devoluções de Vendas') {
-      console.log('[USEEFFECT DEBUG]', { 
-        rawValue: value, 
-        isDeductive,
-        displayValueBefore: displayValue 
-      });
-    }
     if (value) {
       // Convert from cents (stored as string) to reais for display
-      const valueInCents = parseFloat(value);
+      let valueInCents = parseFloat(value);
       if (!isNaN(valueInCents)) {
+        // Se campo dedutivo: garantir que valor seja sempre negativo na exibição
+        if (isDeductive && valueInCents > 0) {
+          valueInCents = -valueInCents;
+        }
+        
         const valueInReais = (valueInCents / 100).toFixed(2);
         const formatted = formatCurrencyFromString(valueInReais, { showNegativeSign: true });
-        if (field.label === 'Devoluções de Vendas') {
-          console.log('[USEEFFECT DEBUG] Formatting:', { 
-            valueInCents, 
-            valueInReais, 
-            formatted,
-            willStartWithMinus: formatted.startsWith('-')
-          });
-        }
         setDisplayValue(formatted);
       }
     }
-  }, [getCurrentValue]);
+  }, [getCurrentValue, isDeductive]);
   
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const parsed = parseCurrency(e.target.value);

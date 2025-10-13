@@ -1,0 +1,44 @@
+[FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '', isDeductive: true, displayValueBefore: ''}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: ''}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: 'R$ 12.300,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: 'R$ 12.300,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: 'R$ 12.300,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: 'R$ 12.300,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: 'R$ 12.300,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: '-R$ 1.500,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: 'R$ 12.300,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:231 [USEEFFECT DEBUG] {rawValue: '1230000', isDeductive: true, displayValueBefore: 'R$ 12.300,00'}
+DynamicField.tsx:244 [USEEFFECT DEBUG] Formatting: {valueInCents: 1230000, valueInReais: '12300.00', formatted: 'R$ 12.300,00', willStartWithMinus: false}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
