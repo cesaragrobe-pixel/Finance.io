@@ -215,6 +215,7 @@ function MoneyField({
 }) {
   const [displayValue, setDisplayValue] = useState("");
   const isEditingRef = useRef(false);
+  const lastSavedValueRef = useRef<string | null>(null);
   const isDeductive = field.isDeductive || false;
   
   useEffect(() => {
@@ -224,6 +225,12 @@ function MoneyField({
     }
     
     const value = getCurrentValue();
+    
+    // Se acabamos de salvar esse valor, não sobrescrever
+    if (lastSavedValueRef.current === value) {
+      return;
+    }
+    
     if (value) {
       // Convert from cents (stored as string) to reais for display
       let valueInCents = parseFloat(value);
@@ -242,6 +249,7 @@ function MoneyField({
   
   const handleFocus = () => {
     isEditingRef.current = true;
+    lastSavedValueRef.current = null; // Reset ao começar edição
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -261,20 +269,21 @@ function MoneyField({
       const valueInCents = Math.round(valueInReais * 100).toString();
       const formatted = formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true });
       
+      // Marca que salvamos esse valor
+      lastSavedValueRef.current = valueInCents;
+      
       onSave(valueInCents, "MONEY");
       setDisplayValue(formatted);
       
-      // Aguarda um pouco antes de desativar edição para garantir que cache atualize
-      setTimeout(() => {
-        isEditingRef.current = false;
-      }, 100);
+      // Desativa edição imediatamente
+      isEditingRef.current = false;
     } else if (!e.target.value.trim()) {
+      lastSavedValueRef.current = "0";
+      
       onSave("0", "MONEY");
       setDisplayValue("");
       
-      setTimeout(() => {
-        isEditingRef.current = false;
-      }, 100);
+      isEditingRef.current = false;
     }
   };
   
