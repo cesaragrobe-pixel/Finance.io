@@ -227,12 +227,28 @@ function MoneyField({
   
   useEffect(() => {
     const value = getCurrentValue();
+    if (field.label === 'Devoluções de Vendas') {
+      console.log('[USEEFFECT DEBUG]', { 
+        rawValue: value, 
+        isDeductive,
+        displayValueBefore: displayValue 
+      });
+    }
     if (value) {
       // Convert from cents (stored as string) to reais for display
       const valueInCents = parseFloat(value);
       if (!isNaN(valueInCents)) {
         const valueInReais = (valueInCents / 100).toFixed(2);
-        setDisplayValue(formatCurrencyFromString(valueInReais, { showNegativeSign: true }));
+        const formatted = formatCurrencyFromString(valueInReais, { showNegativeSign: true });
+        if (field.label === 'Devoluções de Vendas') {
+          console.log('[USEEFFECT DEBUG] Formatting:', { 
+            valueInCents, 
+            valueInReais, 
+            formatted,
+            willStartWithMinus: formatted.startsWith('-')
+          });
+        }
+        setDisplayValue(formatted);
       }
     }
   }, [getCurrentValue]);

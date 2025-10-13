@@ -1,0 +1,152 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+translate.google.com/gen204?nca=te_li&client=te_lib&logld=vTE_20251007:1  GET https://translate.google.com/gen204?nca=te_li&client=te_lib&logld=vTE_20251007 net::ERR_BLOCKED_BY_CLIENT
+Image
+zm @ VM1471:195
+eval @ VM1471:452
+eval @ VM1471:457
+xhr.onreadystatechange @ m=el_conf:415
+XMLHttpRequest.send
+onLoadJavascript @ m=el_conf:417
+(anonymous) @ m=el_conf:614
+(anonymous) @ m=el_conf:615
+(anonymous) @ m=el_conf:616
+translate.google.com/gen204?sl=en&tl=pt&textlen=9&ttt=835&ttl=355&ttf=2590&sr=1&ef=sda&nca=te_time&client=te_lib&logld=vTE_20251007:1  GET https://translate.google.com/gen204?sl=en&tl=pt&textlen=9&ttt=835&ttl=355&ttf=2590&sr=1&ef=sda&nca=te_time&client=te_lib&logld=vTE_20251007 net::ERR_BLOCKED_BY_CLIENT
+Image
+zm @ VM1471:195
+_.l.Zj @ VM1471:390
+_.l.bg @ VM1471:378
+_.l.Cg @ VM1471:381
+Cv.J @ VM1471:338
+Av.A @ VM1471:335
+setTimeout
+Bv @ VM1471:334
+Av.add @ VM1471:334
+Cv.D @ VM1471:337
+b @ VM1471:360
+ew.A @ VM1471:347
+(anonymous) @ m=el_conf:490
+eval @ VM1471:353
+Ei @ VM1471:35
+Gi.next @ VM1471:36
+b @ VM1471:36
+Promise.then
+f @ VM1471:36
+eval @ VM1471:36
+Hi @ VM1471:36
+_.Ii @ VM1471:36
+Kw @ VM1471:352
+eval @ VM1471:360
+fw @ VM1471:347
+Uw.translate @ VM1471:360
+_.l.Ej @ VM1471:374
+Cv.J @ VM1471:338
+Av.A @ VM1471:335
+setTimeout
+Bv @ VM1471:334
+Av.add @ VM1471:334
+_.l.vj @ VM1471:368
+attributes
+renderHTML @ framer-motion.js?v=6de0dc6e:6635
+VisualElement.render @ framer-motion.js?v=6de0dc6e:7238
+triggerCallback @ framer-motion.js?v=6de0dc6e:249
+process @ framer-motion.js?v=6de0dc6e:283
+processBatch @ framer-motion.js?v=6de0dc6e:334
+requestAnimationFrame
+processBatch @ framer-motion.js?v=6de0dc6e:339
+requestAnimationFrame
+wake @ framer-motion.js?v=6de0dc6e:346
+acc.<computed> @ framer-motion.js?v=6de0dc6e:353
+scheduleResolve @ framer-motion.js?v=6de0dc6e:651
+AcceleratedAnimation @ framer-motion.js?v=6de0dc6e:2341
+(anonymous) @ framer-motion.js?v=6de0dc6e:2672
+(anonymous) @ framer-motion.js?v=6de0dc6e:2953
+start @ framer-motion.js?v=6de0dc6e:2951
+animateTarget @ framer-motion.js?v=6de0dc6e:3091
+(anonymous) @ framer-motion.js?v=6de0dc6e:3115
+animateVariant @ framer-motion.js?v=6de0dc6e:3125
+animateVisualElement @ framer-motion.js?v=6de0dc6e:3153
+(anonymous) @ framer-motion.js?v=6de0dc6e:3190
+(anonymous) @ framer-motion.js?v=6de0dc6e:3190
+animateChanges @ framer-motion.js?v=6de0dc6e:3317
+(anonymous) @ framer-motion.js?v=6de0dc6e:6388
+commitHookEffectListMount @ chunk-WERSD76P.js?v=6de0dc6e:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=6de0dc6e:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=6de0dc6e:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=6de0dc6e:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=6de0dc6e:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=6de0dc6e:19447
+commitRootImpl @ chunk-WERSD76P.js?v=6de0dc6e:19416
+commitRoot @ chunk-WERSD76P.js?v=6de0dc6e:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=6de0dc6e:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=6de0dc6e:9119
+(anonymous) @ chunk-WERSD76P.js?v=6de0dc6e:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=6de0dc6e:555
+flush @ @tanstack_react-query.js?v=6de0dc6e:569
+batch @ @tanstack_react-query.js?v=6de0dc6e:587
+dispatch_fn @ @tanstack_react-query.js?v=6de0dc6e:996
+setData @ @tanstack_react-query.js?v=6de0dc6e:696
+onSuccess @ @tanstack_react-query.js?v=6de0dc6e:897
+resolve @ @tanstack_react-query.js?v=6de0dc6e:456
+Promise.then
+run @ @tanstack_react-query.js?v=6de0dc6e:498
+start @ @tanstack_react-query.js?v=6de0dc6e:536
+fetch @ @tanstack_react-query.js?v=6de0dc6e:926
+executeFetch_fn @ @tanstack_react-query.js?v=6de0dc6e:2211
+setOptions @ @tanstack_react-query.js?v=6de0dc6e:1955
+(anonymous) @ @tanstack_react-query.js?v=6de0dc6e:3032
+commitHookEffectListMount @ chunk-WERSD76P.js?v=6de0dc6e:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=6de0dc6e:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=6de0dc6e:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=6de0dc6e:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=6de0dc6e:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=6de0dc6e:19447
+(anonymous) @ chunk-WERSD76P.js?v=6de0dc6e:19328
+workLoop @ chunk-WERSD76P.js?v=6de0dc6e:197
+flushWork @ chunk-WERSD76P.js?v=6de0dc6e:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=6de0dc6e:384
+VM1471:85  POST https://translate.googleapis.com/element/log?format=json&hasfast=true&authuser=0 net::ERR_BLOCKED_BY_CLIENT
+eval @ VM1471:85
+Ei @ VM1471:35
+Gi.next @ VM1471:36
+eval @ VM1471:36
+Hi @ VM1471:36
+_.Ii @ VM1471:36
+Xk.send @ VM1471:85
+p @ VM1471:81
+eval @ VM1471:81
+Promise.then
+Ok.flush @ VM1471:81
+eval @ VM1471:74
+ok.tick @ VM1471:69
+eval @ VM1471:68
+setTimeout
+ok.start @ VM1471:68
+Ok.log @ VM1471:77
+_.Rk @ VM1471:74
+Iq.log @ VM1471:180
+Zq @ VM1471:190
+mx @ VM1471:385
+Rx @ VM1471:451
+onTranslateElementLoad @ m=el_conf:352
+eval @ VM1471:453
+eval @ VM1471:453
+eval @ VM1471:457
+xhr.onreadystatechange @ m=el_conf:415
+XMLHttpRequest.send
+onLoadJavascript @ m=el_conf:417
+(anonymous) @ m=el_conf:614
+(anonymous) @ m=el_conf:615
+(anonymous) @ m=el_conf:616
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
+DynamicField.tsx:221 [FRONTEND DEBUG] Devoluções de Vendas field: {id: 'b6ad8d67-ced3-4f51-bf96-62a0abfbc0f6', isDeductive: true, fullField: {…}}
