@@ -214,6 +214,7 @@ function MoneyField({
   onEdit?: () => void;
 }) {
   const [displayValue, setDisplayValue] = useState("");
+  const isDeductive = field.isDeductive || false;
   
   useEffect(() => {
     const value = getCurrentValue();
@@ -230,11 +231,16 @@ function MoneyField({
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const parsed = parseCurrency(e.target.value);
     if (parsed) {
-      // Convert from reais to cents for storage
-      const valueInReais = parseFloat(parsed);
+      let valueInReais = parseFloat(parsed);
+      
+      // Se campo dedutivo: garantir que valor seja sempre negativo
+      if (isDeductive && valueInReais > 0) {
+        valueInReais = -valueInReais;
+      }
+      
       const valueInCents = Math.round(valueInReais * 100).toString();
       onSave(valueInCents, "MONEY");
-      setDisplayValue(formatCurrencyFromString(parsed, { showNegativeSign: true }));
+      setDisplayValue(formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true }));
     } else if (!e.target.value.trim()) {
       onSave("0", "MONEY");
       setDisplayValue("");
@@ -277,7 +283,7 @@ function MoneyField({
         placeholder="R$ 0,00"
         data-testid={`input-money-${field.id}`}
         className={cn(
-          displayValue.startsWith("-") && "text-red-600 dark:text-red-400 font-semibold"
+          (displayValue.startsWith("-") || isDeductive) && "text-red-600 dark:text-red-400 font-semibold"
         )}
       />
     </div>
