@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Input } from "@/components/ui/input";
@@ -214,17 +214,15 @@ function MoneyField({
   onEdit?: () => void;
 }) {
   const [displayValue, setDisplayValue] = useState("");
-  const [isEditing, setIsEditing] = useState(false);
+  const isEditingRef = useRef(false);
   const isDeductive = field.isDeductive || false;
   
   useEffect(() => {
     // Só atualiza se não estiver editando
-    if (isEditing) {
-      console.log('⏭️ useEffect BLOQUEADO (isEditing=true)');
+    if (isEditingRef.current) {
       return;
     }
     
-    console.log('🔄 useEffect RODANDO (isEditing=false)');
     const value = getCurrentValue();
     if (value) {
       // Convert from cents (stored as string) to reais for display
@@ -240,21 +238,17 @@ function MoneyField({
         setDisplayValue(formatted);
       }
     }
-  }, [getCurrentValue, isDeductive, isEditing]);
+  }, [getCurrentValue, isDeductive]);
   
   const handleFocus = () => {
-    console.log('🎯 FOCUS - Iniciando edição');
-    setIsEditing(true);
+    isEditingRef.current = true;
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('✏️ CHANGE:', e.target.value);
     setDisplayValue(e.target.value);
   };
   
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    console.log('💾 BLUR - Finalizando edição');
-    
     const parsed = parseCurrency(e.target.value);
     if (parsed) {
       let valueInReais = parseFloat(parsed);
@@ -272,8 +266,8 @@ function MoneyField({
       setDisplayValue("");
     }
     
-    // Só desativa edição DEPOIS de tudo
-    setIsEditing(false);
+    // Desativa edição DEPOIS
+    isEditingRef.current = false;
   };
   
   return (
