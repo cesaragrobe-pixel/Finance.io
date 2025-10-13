@@ -743,7 +743,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
       res.set('Pragma', 'no-cache');
       res.set('Expires', '0');
-      res.json(fields);
+      res.set('ETag', `"${Date.now()}"`);
+      res.status(200).json(fields);
     } catch (error: any) {
       res.status(500).json({ error: "Erro ao buscar campos da aba" });
     }
