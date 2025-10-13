@@ -1,0 +1,71 @@
+🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: Object
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: true, fieldIsDeductive: true, displayValue: '-R$ 15.300,00'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 97.866,20'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 50.386,40'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 37.492,78'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 40.908,41'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 70.246,88'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 34.676,90'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 8.421,74'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 58.045,94'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 54.766,60'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 81.893,95'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 38.574,77'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 46.595,79'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 62.617,89'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 36.932,51'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 61.781,70'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 8.421,74'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 58.045,94'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 54.766,60'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 81.893,95'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 38.574,77'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 46.595,79'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 62.617,89'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 36.932,51'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 61.781,70'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: true, fieldIsDeductive: true, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: ''}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: true, fieldIsDeductive: true, displayValue: '-R$ 15.300,00'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 97.866,20'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 50.386,40'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 37.492,78'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 40.908,41'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 70.246,88'}
+DynamicField.tsx:219 🔍 MoneyField DEBUG: {fieldName: undefined, isDeductive: false, fieldIsDeductive: false, displayValue: 'R$ 34.676,90'}
