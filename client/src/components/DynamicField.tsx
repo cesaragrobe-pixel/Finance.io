@@ -216,6 +216,13 @@ function MoneyField({
   const [displayValue, setDisplayValue] = useState("");
   const isDeductive = field.isDeductive || false;
   
+  console.log('🔍 MoneyField DEBUG:', {
+    fieldName: field.name,
+    isDeductive,
+    fieldIsDeductive: field.isDeductive,
+    displayValue
+  });
+  
   useEffect(() => {
     const value = getCurrentValue();
     if (value) {
