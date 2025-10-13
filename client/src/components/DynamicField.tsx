@@ -261,36 +261,28 @@ function MoneyField({
   onDelete?: () => void;
   onEdit?: () => void;
 }) {
-  const [displayValue, setDisplayValue] = useState("");
-  const isEditingRef = useRef(false);
   const isDeductive = field.isDeductive || false;
   
-  useEffect(() => {
-    // Só atualiza se não estiver editando
-    if (isEditingRef.current) {
-      return;
-    }
-    
+  // Inicializa displayValue APENAS UMA VEZ no mount
+  const getInitialValue = () => {
     const value = getCurrentValue();
+    if (!value) return "";
     
-    if (value) {
-      // Convert from cents (stored as string) to reais for display
-      let valueInCents = parseFloat(value);
-      if (!isNaN(valueInCents)) {
-        // Se campo dedutivo: garantir que valor seja sempre negativo na exibição
-        if (isDeductive && valueInCents > 0) {
-          valueInCents = -valueInCents;
-        }
-        
-        const valueInReais = (valueInCents / 100).toFixed(2);
-        const formatted = formatCurrencyFromString(valueInReais, { showNegativeSign: true });
-        setDisplayValue(formatted);
-      }
+    let valueInCents = parseFloat(value);
+    if (isNaN(valueInCents)) return "";
+    
+    if (isDeductive && valueInCents > 0) {
+      valueInCents = -valueInCents;
     }
-  }, [getCurrentValue, isDeductive]);
+    
+    const valueInReais = (valueInCents / 100).toFixed(2);
+    return formatCurrencyFromString(valueInReais, { showNegativeSign: true });
+  };
+  
+  const [displayValue, setDisplayValue] = useState(getInitialValue);
   
   const handleFocus = () => {
-    isEditingRef.current = true;
+    // Nada aqui
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -310,16 +302,14 @@ function MoneyField({
       const valueInCents = Math.round(valueInReais * 100).toString();
       const formatted = formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true });
       
-      onSave(valueInCents, "MONEY");
+      // Atualiza display PRIMEIRO
       setDisplayValue(formatted);
       
-      // Desativa edição imediatamente
-      isEditingRef.current = false;
+      // Depois salva
+      onSave(valueInCents, "MONEY");
     } else if (!e.target.value.trim()) {
-      onSave("0", "MONEY");
       setDisplayValue("");
-      
-      isEditingRef.current = false;
+      onSave("0", "MONEY");
     }
   };
   
