@@ -288,9 +288,11 @@ function MoneyField({
         onBlur={handleBlur}
         placeholder="R$ 0,00"
         data-testid={`input-money-${field.id}`}
-        className={cn(
-          (displayValue.startsWith("-") || isDeductive) && "text-red-600 dark:text-red-400 font-semibold"
-        )}
+        className={
+          displayValue.startsWith("-") || isDeductive
+            ? "text-red-600 dark:text-red-400 font-semibold"
+            : ""
+        }
       />
     </div>
   );
