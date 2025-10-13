@@ -4,6 +4,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
+app.set('etag', false); // Disable ETag to prevent 304 responses
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
