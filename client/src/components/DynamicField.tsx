@@ -219,8 +219,12 @@ function MoneyField({
   
   useEffect(() => {
     // Só atualiza se não estiver editando
-    if (isEditing) return;
+    if (isEditing) {
+      console.log('⏭️ useEffect BLOQUEADO (isEditing=true)');
+      return;
+    }
     
+    console.log('🔄 useEffect RODANDO (isEditing=false)');
     const value = getCurrentValue();
     if (value) {
       // Convert from cents (stored as string) to reais for display
