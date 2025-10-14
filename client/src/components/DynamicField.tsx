@@ -266,7 +266,10 @@ function MoneyField({
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setLocalValue(e.target.value);
+    // Permite apenas números, vírgulas e pontos durante digitação
+    const input = e.target.value;
+    const cleaned = input.replace(/[^\d,.-]/g, "");
+    setLocalValue(cleaned);
   };
   
   const saveValue = (value: string) => {
@@ -289,12 +292,7 @@ function MoneyField({
       
       const valueInCents = Math.round(valueInReais * 100).toString();
       
-      console.log(`[MoneyField ${field.label}] SAVING:`, {
-        input: value,
-        parsed,
-        valueInReais,
-        valueInCents
-      });
+      console.log(`[MoneyField ${field.label}] Você digitou "${value}" → Salvando como R$ ${(parseFloat(valueInCents) / 100).toFixed(2).replace('.', ',')}`);
       
       onSave(valueInCents, "MONEY");
     } else if (!value.trim()) {
