@@ -90,8 +90,15 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, periodI
   
   // Query: fetch field values (disabled in mock mode)
   const { data: fieldValues } = useQuery<ManualFieldValue[]>({
-    queryKey: ["/api/manual-field-values", field.id],
-    enabled: !isMockMode && !!field.id
+    queryKey: ["/api/manual-field-values", field.id, periodId],
+    queryFn: async () => {
+      const url = periodId 
+        ? `/api/manual-field-values/${field.id}?periodId=${periodId}`
+        : `/api/manual-field-values/${field.id}`;
+      const response = await apiRequest("GET", url);
+      return await response.json() as ManualFieldValue[];
+    },
+    enabled: !isMockMode && !!field.id && !!periodId
   });
   
   // Mutation: save field value (SEM optimistic update)
@@ -99,8 +106,8 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, periodI
     mutationFn: (data: { fieldId: string; value: string; valueType: string; componentKey?: string }) =>
       apiRequest("POST", "/api/manual-field-values", data),
     onSuccess: () => {
-      // Invalida field-values para refetch
-      queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values", field.id] });
+      // Invalida field-values para refetch (com periodId)
+      queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values", field.id, periodId] });
       
       // Invalida manual-fields para atualizar cálculos COMPOSITE/CALCULATED
       if (formId && tabName) {
@@ -109,10 +116,10 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, periodI
         });
       }
 
-      // Se este campo tem parent, invalida o cálculo do parent (CALCULATED)
+      // Se este campo tem parent, invalida o cálculo do parent (CALCULATED) com periodId
       if (field.parentFieldId) {
         queryClient.invalidateQueries({ 
-          queryKey: ["/api/manual-field-calculated-sum", field.parentFieldId] 
+          queryKey: ["/api/manual-field-calculated-sum", field.parentFieldId, periodId] 
         });
       }
     },
@@ -637,9 +644,14 @@ function CalculatedField({ field, periodId, onEdit }: { field: ManualField; peri
   const childrenQueries = useQuery({
     queryKey: ["/api/manual-field-calculated-sum", field.id, periodId],
     queryFn: async () => {
+      if (!periodId) {
+        return [];
+      }
+      
       const values = await Promise.all(
         childFields.map(async (child) => {
-          const response = await fetch(`/api/manual-field-values/${child.id}?periodId=${periodId}`);
+          const url = `/api/manual-field-values/${child.id}?periodId=${periodId}`;
+          const response = await fetch(url);
           const data = await response.json();
           return data.length > 0 ? data[0].value : "0";
         })
@@ -647,6 +659,8 @@ function CalculatedField({ field, periodId, onEdit }: { field: ManualField; peri
       return values;
     },
     enabled: childFields.length > 0 && !!periodId,
+    staleTime: 0,
+    refetchOnMount: true,
   });
 
   // Calcula a soma usando BigInt para precisão

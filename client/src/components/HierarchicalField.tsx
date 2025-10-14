@@ -87,13 +87,17 @@ export function HierarchicalField({
   // Query: fetch values for each subfield using useQueries (parallel, stable)
   const subfieldQueries = useQueries({
     queries: isMockMode ? [] : subfields.map(subfield => ({
-      queryKey: ["/api/manual-field-values", subfield.id],
+      queryKey: ["/api/manual-field-values", subfield.id, periodId],
       queryFn: async () => {
-        const response = await apiRequest("GET", `/api/manual-field-values/${subfield.id}`);
+        const url = periodId 
+          ? `/api/manual-field-values/${subfield.id}?periodId=${periodId}`
+          : `/api/manual-field-values/${subfield.id}`;
+        const response = await apiRequest("GET", url);
         return await response.json() as ManualFieldValue[];
       },
       staleTime: 0,
-      refetchOnMount: true
+      refetchOnMount: true,
+      enabled: !!periodId
     }))
   });
   
