@@ -229,7 +229,8 @@ function MoneyField({
   onEdit?: () => void;
 }) {
   const isDeductive = field.isDeductive || false;
-  const isFocusedRef = useRef(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [localValue, setLocalValue] = useState("");
   
   const formatValue = (value: string) => {
     if (!value) return "";
@@ -245,23 +246,19 @@ function MoneyField({
     return formatCurrencyFromString(valueInReais, { showNegativeSign: true });
   };
   
-  // SOLUÇÃO: Calcular displayValue diretamente ao invés de useState
-  // Isso permite re-render quando getCurrentValue() muda (via TanStack Query)
-  const currentValue = getCurrentValue();
-  const computedDisplay = isFocusedRef.current ? undefined : formatValue(currentValue);
+  // Valor atual do servidor (formatado)
+  const serverValue = formatValue(getCurrentValue());
   
-  const [editingValue, setEditingValue] = useState("");
-  
-  // Valor exibido: se editando, mostra editingValue; senão, mostra computedDisplay
-  const displayValue = isFocusedRef.current ? editingValue : (computedDisplay || "");
+  // Mostra localValue se editando, senão mostra serverValue
+  const displayValue = isEditing ? localValue : serverValue;
   
   const handleFocus = () => {
-    isFocusedRef.current = true;
-    setEditingValue(computedDisplay || "");
+    setIsEditing(true);
+    setLocalValue(serverValue);
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEditingValue(e.target.value);
+    setLocalValue(e.target.value);
   };
   
   const saveValue = (value: string) => {
@@ -293,14 +290,14 @@ function MoneyField({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      isFocusedRef.current = false;
-      saveValue(displayValue);
-      e.currentTarget.blur(); // Remove foco após salvar
+      setIsEditing(false);
+      saveValue(localValue);
+      e.currentTarget.blur();
     }
   };
   
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    isFocusedRef.current = false;
+    setIsEditing(false);
     saveValue(e.target.value);
   };
   
