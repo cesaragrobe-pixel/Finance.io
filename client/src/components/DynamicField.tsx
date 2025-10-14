@@ -146,8 +146,15 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockM
       }
     },
     onSuccess: () => {
-      // Invalida para garantir sincronização com servidor
+      // Invalida field-values para garantir sincronização
       queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values"] });
+      
+      // CRÍTICO: Invalida manual-fields para atualizar cálculos COMPOSITE/CALCULATED
+      if (formId && tabName) {
+        queryClient.invalidateQueries({ 
+          queryKey: ["/api/manual-fields/form", formId, "tab", tabName] 
+        });
+      }
     }
   });
   
