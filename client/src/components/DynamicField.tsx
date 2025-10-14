@@ -250,7 +250,14 @@ function MoneyField({
   // Sincroniza com dados refetchados APENAS se não estiver editando
   useEffect(() => {
     if (!isFocusedRef.current) {
-      const newValue = formatValue(getCurrentValue());
+      const rawValue = getCurrentValue();
+      const newValue = formatValue(rawValue);
+      console.log(`[MoneyField ${field.label}] useEffect sync:`, {
+        isFocused: isFocusedRef.current,
+        rawValue,
+        formattedValue: newValue,
+        currentDisplay: displayValue
+      });
       setDisplayValue(newValue);
     }
   }, [getCurrentValue, isDeductive]);
@@ -276,9 +283,18 @@ function MoneyField({
       const valueInCents = Math.round(valueInReais * 100).toString();
       const formatted = formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true });
       
+      console.log(`[MoneyField ${field.label}] SAVING:`, {
+        input: value,
+        parsed,
+        valueInReais,
+        valueInCents,
+        formatted
+      });
+      
       setDisplayValue(formatted);
       onSave(valueInCents, "MONEY");
     } else if (!value.trim()) {
+      console.log(`[MoneyField ${field.label}] SAVING empty value`);
       setDisplayValue("");
       onSave("0", "MONEY");
     }
