@@ -250,6 +250,13 @@ function MoneyField({
   // Valor atual do servidor (formatado)
   const serverValue = formatValue(getCurrentValue());
   
+  // Força saída do modo de edição quando valor do servidor mudar
+  useEffect(() => {
+    if (!isEditing) {
+      setLocalValue("");
+    }
+  }, [serverValue, isEditing]);
+  
   // Mostra localValue se editando, senão mostra serverValue
   const displayValue = isEditing ? localValue : serverValue;
   
