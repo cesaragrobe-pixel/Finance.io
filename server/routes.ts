@@ -777,9 +777,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/manual-field-values", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const validatedData = insertManualFieldValueSchema.parse(req.body);
+      console.log("[SAVE VALUE] Recebido:", {
+        fieldId: validatedData.fieldId,
+        value: validatedData.value,
+        valueType: validatedData.valueType
+      });
       const value = await storage.saveManualFieldValue(validatedData);
+      console.log("[SAVE VALUE] Salvo com sucesso:", {
+        id: value.id,
+        fieldId: value.fieldId,
+        value: value.value
+      });
       res.json(value);
     } catch (error: any) {
+      console.error("[SAVE VALUE] Erro:", error);
       res.status(400).json({ error: error.message || "Erro ao salvar valor" });
     }
   });
