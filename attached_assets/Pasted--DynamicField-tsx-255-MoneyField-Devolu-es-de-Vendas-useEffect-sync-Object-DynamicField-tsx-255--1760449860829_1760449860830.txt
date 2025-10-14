@@ -1,0 +1,204 @@
+
+DynamicField.tsx:255 [MoneyField Devoluções de Vendas] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Pão Francês] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Pão de Forma] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Salgados Fritos] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Bolo Simples] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Bolo Decorado] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Tortas] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Juros Cobrados] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Multas Cobradas] useEffect sync: Object
+DynamicField.tsx:255 [MoneyField Outras Receitas Não Operacionais] useEffect sync: Object
+ [MoneyField Devoluções de Vendas] useEffect sync: Object
+ [MoneyField Pão Francês] useEffect sync: Object
+ [MoneyField Pão de Forma] useEffect sync: Object
+ [MoneyField Salgados Fritos] useEffect sync: Object
+ [MoneyField Bolo Simples] useEffect sync: Object
+ [MoneyField Bolo Decorado] useEffect sync: Object
+ [MoneyField Tortas] useEffect sync: Object
+ [MoneyField Juros Cobrados] useEffect sync: Object
+ [MoneyField Multas Cobradas] useEffect sync: Object
+ [MoneyField Outras Receitas Não Operacionais] useEffect sync: Object
+content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+2content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+o @ content.js:10
+(anonymous) @ content.js:10
+setTimeout
+n @ content.js:10
+content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+o @ content.js:10
+(anonymous) @ content.js:10
+setTimeout
+n @ content.js:10
+(anonymous) @ content.js:10
+setTimeout
+s @ content.js:10
+5content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+o @ content.js:10
+(anonymous) @ content.js:10
+setTimeout
+n @ content.js:10
+ [MoneyField Devoluções de Vendas] SAVING: {input: '35000', parsed: '35000', valueInReais: -35000, valueInCents: '-3500000', formatted: '-R$ 35.000,00'}
+ [MoneyField Devoluções de Vendas] SAVING: {input: '35000', parsed: '35000', valueInReais: -35000, valueInCents: '-3500000', formatted: '-R$ 35.000,00'}
+content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+o @ content.js:10
+(anonymous) @ content.js:10
+setTimeout
+n @ content.js:10
+selectionchange
+set @ chunk-WERSD76P.js?v=6de0dc6e:1861
+updateWrapper @ chunk-WERSD76P.js?v=6de0dc6e:1987
+updateProperties @ chunk-WERSD76P.js?v=6de0dc6e:7762
+commitUpdate @ chunk-WERSD76P.js?v=6de0dc6e:8419
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17763
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17737
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17896
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17699
+recursivelyTraverseMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17685
+commitMutationEffectsOnFiber @ chunk-WERSD76P.js?v=6de0dc6e:17794
+commitMutationEffects @ chunk-WERSD76P.js?v=6de0dc6e:17663
+commitRootImpl @ chunk-WERSD76P.js?v=6de0dc6e:19347
+commitRoot @ chunk-WERSD76P.js?v=6de0dc6e:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=6de0dc6e:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=6de0dc6e:9119
+(anonymous) @ chunk-WERSD76P.js?v=6de0dc6e:18627
+ [MoneyField Devoluções de Vendas] useEffect sync: {isFocused: false, rawValue: '-1530000', formattedValue: '-R$ 15.300,00', currentDisplay: '-R$ 35.000,00'}

@@ -245,29 +245,23 @@ function MoneyField({
     return formatCurrencyFromString(valueInReais, { showNegativeSign: true });
   };
   
-  const [displayValue, setDisplayValue] = useState(() => formatValue(getCurrentValue()));
+  // SOLUÇÃO: Calcular displayValue diretamente ao invés de useState
+  // Isso permite re-render quando getCurrentValue() muda (via TanStack Query)
+  const currentValue = getCurrentValue();
+  const computedDisplay = isFocusedRef.current ? undefined : formatValue(currentValue);
   
-  // Sincroniza com dados refetchados APENAS se não estiver editando
-  useEffect(() => {
-    if (!isFocusedRef.current) {
-      const rawValue = getCurrentValue();
-      const newValue = formatValue(rawValue);
-      console.log(`[MoneyField ${field.label}] useEffect sync:`, {
-        isFocused: isFocusedRef.current,
-        rawValue,
-        formattedValue: newValue,
-        currentDisplay: displayValue
-      });
-      setDisplayValue(newValue);
-    }
-  }, [getCurrentValue, isDeductive]);
+  const [editingValue, setEditingValue] = useState("");
+  
+  // Valor exibido: se editando, mostra editingValue; senão, mostra computedDisplay
+  const displayValue = isFocusedRef.current ? editingValue : (computedDisplay || "");
   
   const handleFocus = () => {
     isFocusedRef.current = true;
+    setEditingValue(computedDisplay || "");
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDisplayValue(e.target.value);
+    setEditingValue(e.target.value);
   };
   
   const saveValue = (value: string) => {
@@ -281,21 +275,17 @@ function MoneyField({
       }
       
       const valueInCents = Math.round(valueInReais * 100).toString();
-      const formatted = formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true });
       
       console.log(`[MoneyField ${field.label}] SAVING:`, {
         input: value,
         parsed,
         valueInReais,
-        valueInCents,
-        formatted
+        valueInCents
       });
       
-      setDisplayValue(formatted);
       onSave(valueInCents, "MONEY");
     } else if (!value.trim()) {
       console.log(`[MoneyField ${field.label}] SAVING empty value`);
-      setDisplayValue("");
       onSave("0", "MONEY");
     }
   };
