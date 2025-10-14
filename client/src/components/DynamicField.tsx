@@ -107,6 +107,13 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockM
           queryKey: ["/api/manual-fields/form", formId, "tab", tabName] 
         });
       }
+
+      // Se este campo tem parent, invalida o cálculo do parent (CALCULATED)
+      if (field.parentFieldId) {
+        queryClient.invalidateQueries({ 
+          queryKey: ["/api/manual-field-calculated-sum", field.parentFieldId] 
+        });
+      }
     },
     onError: (error) => {
       console.error("Erro ao salvar valor:", error);
@@ -616,7 +623,47 @@ function CompositeField({
 
 // Calculated Field Component (Read-only sum of subfields)
 function CalculatedField({ field, onEdit }: { field: ManualField; onEdit?: () => void }) {
-  // This will be enhanced to calculate sum of subfields
+  // Busca todos os campos filhos para calcular a soma
+  const { data: allFields = [] } = useQuery<ManualField[]>({
+    queryKey: ["/api/manual-fields/form", field.formId, "tab", field.tabName],
+    enabled: !!field.formId && !!field.tabName,
+  });
+
+  // Filtra apenas os filhos diretos deste campo
+  const childFields = allFields.filter(f => f.parentFieldId === field.id);
+
+  // Busca os valores de todos os campos filhos
+  const childrenQueries = useQuery({
+    queryKey: ["/api/manual-field-calculated-sum", field.id],
+    queryFn: async () => {
+      const values = await Promise.all(
+        childFields.map(async (child) => {
+          const response = await fetch(`/api/manual-field-values/${child.id}`);
+          const data = await response.json();
+          return data.length > 0 ? data[0].value : "0";
+        })
+      );
+      return values;
+    },
+    enabled: childFields.length > 0,
+  });
+
+  // Calcula a soma usando BigInt para precisão
+  const calculateSum = (): string => {
+    if (!childrenQueries.data) return "0";
+    
+    const sum = childrenQueries.data.reduce((acc, val) => {
+      return acc + BigInt(val || "0");
+    }, BigInt(0));
+    
+    return sum.toString();
+  };
+
+  const totalInCents = calculateSum();
+  const totalInReais = (parseFloat(totalInCents) / 100).toString();
+  const displayValue = formatCurrencyFromString(totalInReais, { showNegativeSign: true });
+  const isNegative = totalInCents.startsWith("-");
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -636,8 +683,14 @@ function CalculatedField({ field, onEdit }: { field: ManualField; onEdit?: () =>
           </div>
         )}
       </div>
-      <div className="p-3 border rounded-md bg-muted text-muted-foreground">
-        R$ 0,00 (calculado automaticamente)
+      <div 
+        className={cn(
+          "p-3 border rounded-md bg-muted font-medium",
+          isNegative ? "text-red-600 dark:text-red-400" : "text-muted-foreground"
+        )}
+        data-testid={`calculated-value-${field.id}`}
+      >
+        {displayValue || "R$ 0,00"}
       </div>
     </div>
   );
