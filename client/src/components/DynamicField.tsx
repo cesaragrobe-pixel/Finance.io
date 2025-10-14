@@ -93,68 +93,28 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockM
     enabled: !isMockMode && !!field.id
   });
   
-  // Mutation: save field value com OPTIMISTIC UPDATE
+  // Mutation: save field value (SEM optimistic update)
   const saveValueMutation = useMutation({
     mutationFn: (data: { fieldId: string; value: string; valueType: string; componentKey?: string }) =>
       apiRequest("POST", "/api/manual-field-values", data),
-    onMutate: async (newData) => {
-      // Cancela refetches em andamento
-      await queryClient.cancelQueries({ queryKey: ["/api/manual-field-values", field.id] });
-      
-      // Snapshot do valor anterior
-      const previousValue = queryClient.getQueryData(["/api/manual-field-values", field.id]);
-      
-      // Atualiza cache IMEDIATAMENTE com optimistic value
-      queryClient.setQueryData(["/api/manual-field-values", field.id], (old: ManualFieldValue[] | undefined) => {
-        if (!old || old.length === 0) {
-          return [{
-            id: "temp-" + Date.now(),
-            fieldId: newData.fieldId,
-            value: newData.value,
-            componentKey: newData.componentKey,
-            createdAt: new Date().toISOString()
-          }];
-        }
-        
-        const existing = newData.componentKey 
-          ? old.find(v => v.componentKey === newData.componentKey)
-          : old[0];
-        
-        if (existing) {
-          return old.map(v => 
-            v.id === existing.id 
-              ? { ...v, value: newData.value }
-              : v
-          );
-        }
-        
-        return [...old, {
-          id: "temp-" + Date.now(),
-          fieldId: newData.fieldId,
-          value: newData.value,
-          componentKey: newData.componentKey,
-          createdAt: new Date().toISOString()
-        }];
-      });
-      
-      return { previousValue };
-    },
-    onError: (_err, _newData, context) => {
-      // Reverte em caso de erro
-      if (context?.previousValue) {
-        queryClient.setQueryData(["/api/manual-field-values", field.id], context.previousValue);
-      }
-    },
     onSuccess: () => {
-      // Invalida field-values para garantir sincronização
-      queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values"] });
+      // Invalida field-values para refetch
+      queryClient.invalidateQueries({ queryKey: ["/api/manual-field-values", field.id] });
       
-      // CRÍTICO: Invalida manual-fields para atualizar cálculos COMPOSITE/CALCULATED
+      // Invalida manual-fields para atualizar cálculos COMPOSITE/CALCULATED
       if (formId && tabName) {
         queryClient.invalidateQueries({ 
           queryKey: ["/api/manual-fields/form", formId, "tab", tabName] 
         });
       }
+    },
+    onError: (error) => {
+      console.error("Erro ao salvar valor:", error);
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar o valor. Tente novamente.",
+        variant: "destructive"
+      });
     }
   });
   
@@ -269,10 +229,9 @@ function MoneyField({
   onEdit?: () => void;
 }) {
   const isDeductive = field.isDeductive || false;
+  const isFocusedRef = useRef(false);
   
-  // Inicializa displayValue APENAS UMA VEZ no mount
-  const getInitialValue = () => {
-    const value = getCurrentValue();
+  const formatValue = (value: string) => {
     if (!value) return "";
     
     let valueInCents = parseFloat(value);
@@ -286,10 +245,18 @@ function MoneyField({
     return formatCurrencyFromString(valueInReais, { showNegativeSign: true });
   };
   
-  const [displayValue, setDisplayValue] = useState(getInitialValue);
+  const [displayValue, setDisplayValue] = useState(() => formatValue(getCurrentValue()));
+  
+  // Sincroniza com dados refetchados APENAS se não estiver editando
+  useEffect(() => {
+    if (!isFocusedRef.current) {
+      const newValue = formatValue(getCurrentValue());
+      setDisplayValue(newValue);
+    }
+  }, [getCurrentValue, isDeductive]);
   
   const handleFocus = () => {
-    // Nada aqui
+    isFocusedRef.current = true;
   };
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -297,6 +264,8 @@ function MoneyField({
   };
   
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    isFocusedRef.current = false;
+    
     const parsed = parseCurrency(e.target.value);
     if (parsed) {
       let valueInReais = parseFloat(parsed);
@@ -309,10 +278,7 @@ function MoneyField({
       const valueInCents = Math.round(valueInReais * 100).toString();
       const formatted = formatCurrencyFromString(valueInReais.toFixed(2), { showNegativeSign: true });
       
-      // Atualiza display PRIMEIRO
       setDisplayValue(formatted);
-      
-      // Depois salva
       onSave(valueInCents, "MONEY");
     } else if (!e.target.value.trim()) {
       setDisplayValue("");
