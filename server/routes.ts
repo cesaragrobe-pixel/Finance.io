@@ -799,6 +799,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/manual-field-values/:fieldId", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const values = await storage.getManualFieldValues(req.params.fieldId, req.tenant!.id);
+      console.log(`[GET VALUES] fieldId: ${req.params.fieldId}, count: ${values.length}`, values.map(v => ({ id: v.id, value: v.value })));
       res.json(values);
     } catch (error: any) {
       res.status(500).json({ error: "Erro ao buscar valores" });

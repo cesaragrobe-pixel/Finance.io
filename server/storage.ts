@@ -64,7 +64,7 @@ import {
   type TemplateField,
   type InsertTemplateField
 } from "@shared/schema";
-import { eq, and, lt } from "drizzle-orm";
+import { eq, and, lt, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 
@@ -977,7 +977,8 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(manualFieldValues)
-      .where(eq(manualFieldValues.fieldId, fieldId));
+      .where(eq(manualFieldValues.fieldId, fieldId))
+      .orderBy(desc(manualFieldValues.updatedAt));
   }
 
   async deleteManualFieldValues(fieldId: string, tenantId: string): Promise<void> {
