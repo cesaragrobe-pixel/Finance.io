@@ -231,6 +231,7 @@ function MoneyField({
   const isDeductive = field.isDeductive || false;
   const [isEditing, setIsEditing] = useState(false);
   const [localValue, setLocalValue] = useState("");
+  const isSavingRef = useRef(false);
   
   const formatValue = (value: string) => {
     if (!value) return "";
@@ -262,6 +263,14 @@ function MoneyField({
   };
   
   const saveValue = (value: string) => {
+    // Prevenir double submission (Enter + blur simultâneos)
+    if (isSavingRef.current) {
+      console.log(`[MoneyField ${field.label}] Bloqueado double submission`);
+      return;
+    }
+    
+    isSavingRef.current = true;
+    
     const parsed = parseCurrency(value);
     if (parsed) {
       let valueInReais = parseFloat(parsed);
@@ -285,6 +294,11 @@ function MoneyField({
       console.log(`[MoneyField ${field.label}] SAVING empty value`);
       onSave("0", "MONEY");
     }
+    
+    // Reset flag após 500ms para permitir próximo save
+    setTimeout(() => {
+      isSavingRef.current = false;
+    }, 500);
   };
   
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
