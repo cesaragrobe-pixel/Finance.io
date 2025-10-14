@@ -1,0 +1,63 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+22content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+DynamicField.tsx?t=1760449473125:246 [MoneyField Devoluções de Vendas] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Pão Francês] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Pão de Forma] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Salgados Fritos] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Bolo Simples] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Bolo Decorado] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Tortas] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Juros Cobrados] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Multas Cobradas] useEffect sync: Object
+DynamicField.tsx?t=1760449473125:246 [MoneyField Outras Receitas Não Operacionais] useEffect sync: Object
+ [MoneyField Devoluções de Vendas] useEffect sync: Object
+ [MoneyField Pão Francês] useEffect sync: Object
+ [MoneyField Pão de Forma] useEffect sync: Object
+ [MoneyField Salgados Fritos] useEffect sync: Object
+ [MoneyField Bolo Simples] useEffect sync: Object
+ [MoneyField Bolo Decorado] useEffect sync: Object
+ [MoneyField Tortas] useEffect sync: Object
+ [MoneyField Juros Cobrados] useEffect sync: Object
+ [MoneyField Multas Cobradas] useEffect sync: Object
+ [MoneyField Outras Receitas Não Operacionais] useEffect sync: Object
+content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+8content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+o @ content.js:10
+(anonymous) @ content.js:10
+ [MoneyField Devoluções de Vendas] SAVING: Object
+ [MoneyField Devoluções de Vendas] SAVING: Object
+content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+o @ content.js:10
+(anonymous) @ content.js:10
+ [MoneyField Devoluções de Vendas] useEffect sync: Object
+content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+o @ content.js:10
+(anonymous) @ content.js:10
+18content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+DynamicField.tsx:279 [MoneyField Devoluções de Vendas] SAVING: Object
+DynamicField.tsx:279 [MoneyField Devoluções de Vendas] SAVING: Object
+16content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+ [MoneyField Devoluções de Vendas] SAVING: Object
+ [MoneyField Devoluções de Vendas] SAVING: Object
+9content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
+ [MoneyField Devoluções de Vendas] SAVING: Object
+ [MoneyField Devoluções de Vendas] SAVING: Object
+content.js:10 Uncaught Error: Extension context invalidated.
+    at o (content.js:10:5711)
+    at content.js:10:5622
