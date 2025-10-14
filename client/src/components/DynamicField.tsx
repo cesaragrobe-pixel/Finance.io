@@ -80,10 +80,11 @@ interface DynamicFieldProps {
   onEdit?: (newLabel: string) => void;
   formId?: string;
   tabName?: string;
+  periodId?: string;
   isMockMode?: boolean; // For template editing - allows onEdit to be called even on mutation error
 }
 
-export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockMode = false }: DynamicFieldProps) {
+export function DynamicField({ field, onDelete, onEdit, formId, tabName, periodId, isMockMode = false }: DynamicFieldProps) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
   
@@ -206,7 +207,7 @@ export function DynamicField({ field, onDelete, onEdit, formId, tabName, isMockM
       {field.fieldType === "TEXT" && <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
       {field.fieldType === "PERCENTAGE" && <PercentageField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
       {field.fieldType === "COMPOSITE" && <CompositeField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
-      {field.fieldType === "CALCULATED" && <CalculatedField field={field} onEdit={handleEditClick} />}
+      {field.fieldType === "CALCULATED" && <CalculatedField field={field} periodId={periodId} onEdit={handleEditClick} />}
       {field.fieldType === "TABLE" && <TableField field={field} onDelete={onDelete} onEdit={handleEditClick} />}
       {!["MONEY", "TEXT", "PERCENTAGE", "COMPOSITE", "CALCULATED", "TABLE"].includes(field.fieldType) && <TextField field={field} getCurrentValue={getCurrentValue} onSave={handleSaveValue} onDelete={onDelete} onEdit={handleEditClick} />}
       
@@ -622,7 +623,7 @@ function CompositeField({
 }
 
 // Calculated Field Component (Read-only sum of subfields)
-function CalculatedField({ field, onEdit }: { field: ManualField; onEdit?: () => void }) {
+function CalculatedField({ field, periodId, onEdit }: { field: ManualField; periodId?: string; onEdit?: () => void }) {
   // Busca todos os campos filhos para calcular a soma
   const { data: allFields = [] } = useQuery<ManualField[]>({
     queryKey: ["/api/manual-fields/form", field.formId, "tab", field.tabName],
@@ -632,20 +633,20 @@ function CalculatedField({ field, onEdit }: { field: ManualField; onEdit?: () =>
   // Filtra apenas os filhos diretos deste campo
   const childFields = allFields.filter(f => f.parentFieldId === field.id);
 
-  // Busca os valores de todos os campos filhos
+  // Busca os valores de todos os campos filhos APENAS DO PERÍODO ATUAL
   const childrenQueries = useQuery({
-    queryKey: ["/api/manual-field-calculated-sum", field.id],
+    queryKey: ["/api/manual-field-calculated-sum", field.id, periodId],
     queryFn: async () => {
       const values = await Promise.all(
         childFields.map(async (child) => {
-          const response = await fetch(`/api/manual-field-values/${child.id}`);
+          const response = await fetch(`/api/manual-field-values/${child.id}?periodId=${periodId}`);
           const data = await response.json();
           return data.length > 0 ? data[0].value : "0";
         })
       );
       return values;
     },
-    enabled: childFields.length > 0,
+    enabled: childFields.length > 0 && !!periodId,
   });
 
   // Calcula a soma usando BigInt para precisão

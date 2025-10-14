@@ -15,6 +15,7 @@ interface HierarchicalFieldProps {
   allFields: ManualField[];
   formId: string;
   tabName: string;
+  periodId?: string;
   onAddSubfield?: (subfieldLabel: string) => void; // For mock mode: callback when subfield is added
   onDeleteSubfield?: (subfieldId: string) => void; // For mock mode: callback when subfield is deleted
   onDelete?: () => void;
@@ -65,6 +66,7 @@ export function HierarchicalField({
   allFields, 
   formId, 
   tabName,
+  periodId,
   onAddSubfield,
   onDeleteSubfield,
   onDelete,
@@ -299,6 +301,7 @@ export function HierarchicalField({
               field={subfield}
               formId={formId}
               tabName={tabName}
+              periodId={periodId}
               onEdit={onEditSubfield ? (newLabel) => onEditSubfield(subfield.id, newLabel) : undefined}
               onDelete={subfield.isUserCreated ? () => handleDeleteSubfield(subfield.id, subfield.label) : undefined}
               isMockMode={isMockMode}

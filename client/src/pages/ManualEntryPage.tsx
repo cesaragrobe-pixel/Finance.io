@@ -792,6 +792,7 @@ export default function ManualEntryPage() {
                   formId={currentForm.id}
                   tabName={tab.key}
                   tabLabel={tab.label}
+                  periodId={selectedPeriod?.id || ""}
                 />
               </TabsContent>
             ))}
@@ -948,11 +949,13 @@ export default function ManualEntryPage() {
 function TabContent({ 
   formId, 
   tabName, 
-  tabLabel 
+  tabLabel,
+  periodId
 }: { 
   formId: string; 
   tabName: string; 
-  tabLabel: string; 
+  tabLabel: string;
+  periodId: string;
 }) {
   const { toast } = useToast();
   const [isAddFieldOpen, setIsAddFieldOpen] = useState(false);
@@ -1035,6 +1038,7 @@ function TabContent({
                   allFields={fields}
                   formId={formId}
                   tabName={tabName}
+                  periodId={periodId}
                 />
               ))}
           </div>
@@ -1072,12 +1076,14 @@ function FieldRenderer({
   field, 
   allFields,
   formId,
-  tabName
+  tabName,
+  periodId
 }: { 
   field: ManualField; 
   allFields: ManualField[];
   formId: string;
   tabName: string;
+  periodId: string;
 }) {
   const { toast } = useToast();
   const subfields = allFields.filter(f => f.parentFieldId === field.id);
@@ -1114,6 +1120,7 @@ function FieldRenderer({
         allFields={allFields}
         formId={formId}
         tabName={tabName}
+        periodId={periodId}
         onDelete={field.isUserCreated ? handleDelete : undefined}
       />
     );
@@ -1126,6 +1133,7 @@ function FieldRenderer({
       onDelete={field.isUserCreated ? handleDelete : undefined}
       formId={formId}
       tabName={tabName}
+      periodId={periodId}
     />
   );
 }

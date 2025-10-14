@@ -188,7 +188,7 @@ export interface IStorage {
   
   // Valores de Campos
   saveManualFieldValue(value: InsertManualFieldValue): Promise<ManualFieldValue>;
-  getManualFieldValues(fieldId: string, tenantId: string): Promise<ManualFieldValue[]>;
+  getManualFieldValues(fieldId: string, tenantId: string, periodId?: string): Promise<ManualFieldValue[]>;
   deleteManualFieldValues(fieldId: string, tenantId: string): Promise<void>;
   
   // Arquivos
@@ -973,12 +973,39 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async getManualFieldValues(fieldId: string, tenantId: string): Promise<ManualFieldValue[]> {
-    return await db
-      .select()
+  async getManualFieldValues(fieldId: string, tenantId: string, periodId?: string): Promise<ManualFieldValue[]> {
+    if (!periodId) {
+      // Sem periodId, retorna todos os valores
+      return await db
+        .select()
+        .from(manualFieldValues)
+        .where(eq(manualFieldValues.fieldId, fieldId))
+        .orderBy(desc(manualFieldValues.updatedAt));
+    }
+    
+    // Com periodId, faz JOIN para filtrar valores apenas do período específico
+    const result = await db
+      .select({
+        id: manualFieldValues.id,
+        fieldId: manualFieldValues.fieldId,
+        value: manualFieldValues.value,
+        valueType: manualFieldValues.valueType,
+        componentKey: manualFieldValues.componentKey,
+        createdAt: manualFieldValues.createdAt,
+        updatedAt: manualFieldValues.updatedAt,
+      })
       .from(manualFieldValues)
-      .where(eq(manualFieldValues.fieldId, fieldId))
+      .innerJoin(manualFields, eq(manualFieldValues.fieldId, manualFields.id))
+      .innerJoin(manualForms, eq(manualFields.formId, manualForms.id))
+      .where(
+        and(
+          eq(manualFieldValues.fieldId, fieldId),
+          eq(manualForms.periodId, periodId)
+        )
+      )
       .orderBy(desc(manualFieldValues.updatedAt));
+    
+    return result;
   }
 
   async deleteManualFieldValues(fieldId: string, tenantId: string): Promise<void> {
@@ -1835,7 +1862,7 @@ export class MemStorage implements IStorage {
   async saveManualFieldValue(value: InsertManualFieldValue): Promise<ManualFieldValue> {
     throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
   }
-  async getManualFieldValues(fieldId: string, tenantId: string): Promise<ManualFieldValue[]> {
+  async getManualFieldValues(fieldId: string, tenantId: string, periodId?: string): Promise<ManualFieldValue[]> {
     throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
   }
   async deleteManualFieldValues(fieldId: string, tenantId: string): Promise<void> {
