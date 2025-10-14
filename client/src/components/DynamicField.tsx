@@ -263,10 +263,8 @@ function MoneyField({
     setDisplayValue(e.target.value);
   };
   
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    isFocusedRef.current = false;
-    
-    const parsed = parseCurrency(e.target.value);
+  const saveValue = (value: string) => {
+    const parsed = parseCurrency(value);
     if (parsed) {
       let valueInReais = parseFloat(parsed);
       
@@ -280,10 +278,24 @@ function MoneyField({
       
       setDisplayValue(formatted);
       onSave(valueInCents, "MONEY");
-    } else if (!e.target.value.trim()) {
+    } else if (!value.trim()) {
       setDisplayValue("");
       onSave("0", "MONEY");
     }
+  };
+  
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      isFocusedRef.current = false;
+      saveValue(displayValue);
+      e.currentTarget.blur(); // Remove foco após salvar
+    }
+  };
+  
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    isFocusedRef.current = false;
+    saveValue(e.target.value);
   };
   
   return (
@@ -319,6 +331,7 @@ function MoneyField({
         value={displayValue}
         onChange={handleChange}
         onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
         onBlur={handleBlur}
         placeholder="R$ 0,00"
         data-testid={`input-money-${field.id}`}
