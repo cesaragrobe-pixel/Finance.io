@@ -37,6 +37,56 @@ FinanceIA is a multi-tenant SaaS platform providing AI-powered financial analysi
 - **RECEITAS Tab**: Implements a 3-level hierarchy for "Receitas de Vendas" (e.g., Pães e Salgados -> Pão Francês) and a 1-level for "Receitas Não Operacionais". Uses COMPOSITE parents for auto-sum.
 - **DESPESAS Tab**: Uses a 2-group structure (Operacionais/Não Operacionais) with PARENT type for grouping.
 
+## Ações Preventivas e Protocolos de Qualidade
+
+### Regras Obrigatórias ANTES de Qualquer Mudança Crítica
+
+#### 1. NUNCA Alterar Formato de Dados Sem Validação em Sandbox
+- **Problema identificado**: Mudanças no formato de armazenamento (ex: CALCULATED→MONEY) quebraram contrato backend↔frontend
+- **Protocolo obrigatório**:
+  - Criar teste isolado em ambiente sandbox ANTES de aplicar em produção
+  - Validar que frontend exibe dados corretamente APÓS mudança
+  - Confirmar que agregações e cálculos automáticos continuam funcionando
+  - Só aplicar em produção após teste completo bem-sucedido
+
+#### 2. Contrato Técnico de Campos MONEY (NUNCA VIOLAR)
+- **Storage**: Sempre string de centavos (ex: "10000" = R$ 100,00)
+- **Input do usuário**: Usuário digita em REAIS, sistema converte para centavos
+- **Formatação**: Sempre onBlur, nunca onChange (para evitar loops infinitos)
+- **API Response**: GET /api/manual-field-values DEVE retornar strings em centavos
+- **Frontend**: DynamicField formata para exibição (R$ com 2 casas decimais)
+
+#### 3. Hierarquia e Cálculos Automáticos
+- **COMPOSITE**: Soma automaticamente todos os filhos (CALCULATED + MONEY)
+- **CALCULATED**: NÃO aceita valor direto, apenas soma filhos MONEY
+- **MONEY**: Único tipo que aceita entrada direta do usuário
+- **Regra crítica**: Mudança em filho MONEY DEVE atualizar pai COMPOSITE automaticamente
+
+#### 4. Protocolo de Testes Obrigatórios
+- **Antes de qualquer mudança em**:
+  - Formato de armazenamento de dados
+  - Lógica de cálculo hierárquico
+  - Endpoints de API relacionados a campos financeiros
+  - Componentes de entrada/exibição de valores monetários
+- **Testes obrigatórios**:
+  1. Teste de contrato backend: verificar que dados salvam no formato esperado
+  2. Teste de contrato API: verificar que GET retorna formato correto
+  3. Teste de frontend: verificar que valores são exibidos corretamente
+  4. Teste de cálculos: verificar que agregações automáticas funcionam
+  5. Teste end-to-end com Playwright: fluxo completo usuário
+
+#### 5. Documentação de Mudanças Críticas
+- **Sempre documentar em parametros-hiato.md**:
+  - Formato de armazenamento de cada tipo de campo
+  - Regras de cálculo e agregação
+  - Comportamento esperado no frontend
+  - Exemplos de valores válidos/inválidos
+
+### Lições Aprendidas
+- **Custo de erro**: 1 dia de trabalho perdido em rollback de migração mal testada
+- **Causa raiz**: Contrato backend↔frontend quebrado sem validação prévia
+- **Solução**: Protocolos obrigatórios de validação em sandbox antes de produção
+
 ## External Dependencies
 - **PostgreSQL (Neon)**: Database for data storage, managed with Drizzle ORM.
 - **npm packages**: Utilized for various functionalities within the Node.js and React environments (e.g., `Shadcn/UI`, `Tailwind CSS`, `Wouter`, `TanStack Query`).
