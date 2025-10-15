@@ -290,6 +290,7 @@ export function HierarchicalField({
                 allFields={allFields}
                 formId={formId}
                 tabName={tabName}
+                periodId={periodId}
                 onEditSubfield={onEditSubfield}
                 onDeleteSubfield={onDeleteSubfield}
                 onDelete={subfield.isUserCreated ? () => handleDeleteSubfield(subfield.id, subfield.label) : undefined}
