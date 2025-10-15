@@ -84,14 +84,32 @@ export function HierarchicalField({
     .filter(f => f.parentFieldId === field.id)
     .sort((a, b) => a.displayOrder - b.displayOrder);
   
-  // Query: fetch values for each subfield using useQueries (parallel, stable)
-  const subfieldQueries = useQueries({
-    queries: isMockMode ? [] : subfields.map(subfield => ({
-      queryKey: ["/api/manual-field-values", subfield.id, periodId],
+  // Get ALL descendant MONEY fields (for recursive calculation)
+  const getDescendantMoneyFields = (parentId: string): ManualField[] => {
+    const children = allFields.filter(f => f.parentFieldId === parentId);
+    let moneyFields: ManualField[] = [];
+    
+    for (const child of children) {
+      if (child.fieldType === "MONEY") {
+        moneyFields.push(child);
+      } else if (child.fieldType === "CALCULATED" || child.fieldType === "COMPOSITE") {
+        moneyFields = moneyFields.concat(getDescendantMoneyFields(child.id));
+      }
+    }
+    
+    return moneyFields;
+  };
+  
+  const allMoneyFields = getDescendantMoneyFields(field.id);
+  
+  // Query: fetch values for ALL descendant MONEY fields (for recursive calculation)
+  const allMoneyQueries = useQueries({
+    queries: isMockMode ? [] : allMoneyFields.map(moneyField => ({
+      queryKey: ["/api/manual-field-values", moneyField.id, periodId],
       queryFn: async () => {
         const url = periodId 
-          ? `/api/manual-field-values/${subfield.id}?periodId=${periodId}`
-          : `/api/manual-field-values/${subfield.id}`;
+          ? `/api/manual-field-values/${moneyField.id}?periodId=${periodId}`
+          : `/api/manual-field-values/${moneyField.id}`;
         const response = await apiRequest("GET", url);
         return await response.json() as ManualFieldValue[];
       },
@@ -101,26 +119,50 @@ export function HierarchicalField({
     }))
   });
   
+  // Create a map of fieldId -> value (in cents) from all MONEY queries
+  const moneyValueMap = new Map<string, number>();
+  allMoneyFields.forEach((field, index) => {
+    const query = allMoneyQueries[index];
+    if (query?.data && query.data.length > 0) {
+      const valueInCents = parseFloat(query.data[0].value);
+      if (!isNaN(valueInCents)) {
+        moneyValueMap.set(field.id, valueInCents);
+      }
+    }
+  });
+  
+  // Recursive helper: calculate sum for a CALCULATED field
+  const calculateRecursiveSum = (fieldId: string): number => {
+    const children = allFields.filter(f => f.parentFieldId === fieldId);
+    let sum = 0;
+    
+    for (const child of children) {
+      if (child.fieldType === "MONEY") {
+        // Look up value in the map
+        const value = moneyValueMap.get(child.id);
+        if (value !== undefined) {
+          sum += value;
+        }
+      } else if (child.fieldType === "CALCULATED" || child.fieldType === "COMPOSITE") {
+        // Recursively calculate sum for CALCULATED/COMPOSITE children
+        sum += calculateRecursiveSum(child.id);
+      }
+    }
+    
+    return sum;
+  };
+  
   // Calculate sum of subfields (with support for negative/deductive values)
   const calculateSum = (): string => {
     // In mock mode, can't calculate sum
     if (isMockMode || subfields.length === 0) return "0";
     
-    // Check if all queries have loaded
-    const allLoaded = subfieldQueries.every(q => q.isSuccess);
+    // Check if all MONEY queries have loaded
+    const allLoaded = allMoneyQueries.every(q => q.isSuccess);
     if (!allLoaded) return "0";
     
-    let sumInCents = 0;
-    subfieldQueries.forEach(query => {
-      const values = query.data;
-      if (values && values.length > 0) {
-        const valueInCents = parseFloat(values[0].value);
-        if (!isNaN(valueInCents)) {
-          // Add value (if negative, it will subtract automatically)
-          sumInCents += valueInCents;
-        }
-      }
-    });
+    // Calculate sum recursively from the root field
+    const sumInCents = calculateRecursiveSum(field.id);
     
     // Convert from cents to reais for display
     const sumInReais = (sumInCents / 100).toFixed(2);
