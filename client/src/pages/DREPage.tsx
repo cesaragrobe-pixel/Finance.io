@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -36,94 +36,6 @@ interface DREData {
   resultadoAcumuladoAno: number
 }
 
-// Mock data para DRE (Dez/2024 - conforme parametros-hiato.md)
-const mockDREData: DREData = {
-  periodo: "Dezembro/2024",
-  
-  // VENDAS BRUTAS
-  vendasBrutas: 897000,
-  devolucoes: 17940,
-  vendasLiquidas: 879060,
-  
-  // CATEGORIAS (todas dinâmicas do banco)
-  categorias: [
-    { nome: "Pães e salgados", valor: 210974 },
-    { nome: "Bolos e tortas", valor: 193393 },
-    { nome: "Confeitaria fina", valor: 167021 },
-    { nome: "Bebidas", valor: 158231 },
-    { nome: "Outros produtos", valor: 149440 }
-  ],
-  
-  // CUSTOS VARIÁVEIS
-  custosVariaveis: {
-    cmv: 296010,
-    impostos: 134550,
-    comissoes: 44850,
-    total: 475410
-  },
-  
-  // MARGEM DE CONTRIBUIÇÃO
-  margemContribuicao: 403650,
-  
-  // DESPESAS OPERACIONAIS
-  despesasOperacionais: [
-    { nome: "Salários", valor: 87906 },
-    { nome: "Prolabore (sócios)", valor: 25116 },
-    { nome: "Honorários", valor: 17581 },
-    { nome: "Aluguel", valor: 22604 },
-    { nome: "Energia elétrica", valor: 12558 },
-    { nome: "Rescisões", valor: 5023 },
-    { nome: "INSS", valor: 10046 },
-    { nome: "FGTS", valor: 7535 },
-    { nome: "Fretes", valor: 5023 },
-    { nome: "Combustíveis", valor: 7535 },
-    { nome: "Seguros", valor: 5023 },
-    { nome: "Férias", valor: 7535 },
-    { nome: "Manutenção veículos", valor: 5023 },
-    { nome: "Softwares", valor: 3767 },
-    { nome: "Manutenção de equipamentos", valor: 5023 },
-    { nome: "Informática e manutenção", valor: 3767 },
-    { nome: "IPTU", valor: 2512 },
-    { nome: "Taxas e tarifas bancárias", valor: 3767 },
-    { nome: "Segurança e vigilância", valor: 3767 },
-    { nome: "Telefone", valor: 2512 },
-    { nome: "Copa e limpeza", valor: 2512 },
-    { nome: "IPVA", valor: 1256 },
-    { nome: "Internet", valor: 1256 },
-    { nome: "Material de escritório", valor: 1256 },
-    { nome: "Água e esgoto", valor: 1256 },
-    { nome: "Marketing", valor: 3767 }
-  ],
-  totalDespesasOperacionais: 251160,
-  
-  // LUCRO OPERACIONAL
-  lucroOperacional: 152490,
-  
-  // NÃO OPERACIONAIS
-  receitasNaoOperacionais: {
-    total: 70325,
-    detalhes: [
-      { nome: "Juros recebidos", valor: 35163 },
-      { nome: "Multas recebidas", valor: 14065 },
-      { nome: "Outras receitas não operacionais", valor: 21097 }
-    ]
-  },
-  despesasNaoOperacionais: {
-    total: 44850,
-    detalhes: [
-      { nome: "Juros pagos", valor: 26910 },
-      { nome: "Multas pagas", valor: 6728 },
-      { nome: "Outras despesas não operacionais", valor: 11213 }
-    ]
-  },
-  saldoNaoOperacional: 25475,
-  
-  // RESULTADO LÍQUIDO
-  resultadoLiquidoMensal: 177965,
-  margemLiquida: 20.2,
-  resultadoAcumuladoAno: 177965 * 12
-}
-
 export default function DREPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("")
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
@@ -139,14 +51,16 @@ export default function DREPage() {
     enabled: !!selectedPeriodId,
   })
 
-  // Selecionar o período mais recente por padrão
-  if (!selectedPeriodId && periods.length > 0) {
-    const mostRecent = periods.sort((a, b) => {
-      if (b.year !== a.year) return b.year - a.year
-      return b.month - a.month
-    })[0]
-    setSelectedPeriodId(mostRecent.id)
-  }
+  // Selecionar o período mais recente por padrão (usando useEffect para evitar re-renders)
+  useEffect(() => {
+    if (!selectedPeriodId && periods.length > 0) {
+      const sortedPeriods = [...periods].sort((a, b) => {
+        if (b.year !== a.year) return b.year - a.year
+        return b.month - a.month
+      })
+      setSelectedPeriodId(sortedPeriods[0].id)
+    }
+  }, [periods, selectedPeriodId])
 
   const toggleSection = (section: string) => {
     const newExpanded = new Set(expandedSections)
