@@ -165,21 +165,40 @@ export default function DREPage() {
                   </tr>
                 ))}
 
-                {/* DEVOLUÇÕES */}
-                <tr className="border-b">
-                  <td className="p-3 pl-8 text-muted-foreground" data-testid="label-devolucoes">(-) Devoluções de venda</td>
-                  <td className="p-3 text-right text-destructive" data-testid="value-devolucoes">
-                    ({formatCurrency(dreData.devolucoes)})
+                {/* DEDUÇÕES DAS VENDAS - COLAPSÁVEL */}
+                <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('deducoes')}>
+                  <td className="p-3 font-semibold flex items-center gap-2" data-testid="label-deducoes-vendas">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-5 w-5"
+                      data-testid="button-toggle-deducoes"
+                    >
+                      {expandedSections.has('deducoes') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </Button>
+                    DEDUÇÕES DAS VENDAS
+                  </td>
+                  <td className="p-3 font-semibold text-right text-destructive" data-testid="value-deducoes-vendas">
+                    ({formatCurrency(dreData.devolucoes + dreData.descontos)})
                   </td>
                 </tr>
 
-                {/* DESCONTOS */}
-                <tr className="border-b">
-                  <td className="p-3 pl-8 text-muted-foreground" data-testid="label-descontos">(-) Descontos concedidos</td>
-                  <td className="p-3 text-right text-destructive" data-testid="value-descontos">
-                    ({formatCurrency(dreData.descontos)})
-                  </td>
-                </tr>
+                {expandedSections.has('deducoes') && (
+                  <>
+                    <tr className="border-b">
+                      <td className="p-3 pl-12" data-testid="label-devolucoes">(-) Devoluções de venda</td>
+                      <td className="p-3 text-right text-destructive" data-testid="value-devolucoes">
+                        ({formatCurrency(dreData.devolucoes)})
+                      </td>
+                    </tr>
+                    <tr className="border-b">
+                      <td className="p-3 pl-12" data-testid="label-descontos">(-) Descontos concedidos</td>
+                      <td className="p-3 text-right text-destructive" data-testid="value-descontos">
+                        ({formatCurrency(dreData.descontos)})
+                      </td>
+                    </tr>
+                  </>
+                )}
 
                 {/* VENDAS LÍQUIDAS */}
                 <tr className="border-b bg-muted/30">
