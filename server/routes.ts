@@ -802,15 +802,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // === ENTRADA MANUAL: VALORES ===
 
-  // POST /api/manual-field-values - Salvar valor
+  // POST /api/manual-field-values - Salvar valor (APENAS campos MONEY)
   app.post("/api/manual-field-values", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const validatedData = insertManualFieldValueSchema.parse(req.body);
-      console.log("[SAVE VALUE] Recebido:", {
+      
+      // Buscar informações do campo para validar se é MONEY
+      const field = await storage.getManualFieldById(validatedData.fieldId, req.tenant!.id);
+      
+      // REGRA: Salvar apenas campos do tipo MONEY
+      if (field.fieldType !== "MONEY") {
+        console.log("[SAVE VALUE] Ignorado - campo não é MONEY:", {
+          fieldId: validatedData.fieldId,
+          fieldType: field.fieldType,
+          label: field.label
+        });
+        return res.json({ 
+          success: true, 
+          message: "Campos CALCULATED e COMPOSITE não são salvos no banco",
+          ignored: true 
+        });
+      }
+      
+      console.log("[SAVE VALUE] Salvando campo MONEY:", {
         fieldId: validatedData.fieldId,
         value: validatedData.value,
-        valueType: validatedData.valueType
+        label: field.label
       });
+      
       const value = await storage.saveManualFieldValue(validatedData);
       console.log("[SAVE VALUE] Salvo com sucesso:", {
         id: value.id,
