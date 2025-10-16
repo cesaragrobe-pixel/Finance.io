@@ -1257,25 +1257,22 @@ export class DatabaseStorage implements IStorage {
       f.label === "Receitas Não Operacionais" && !f.parentFieldId
     );
 
-    // Categorias de vendas (filhos de "Receitas de Vendas", MONEY, não dedutivos)
+    // Categorias de vendas (filhos CALCULATED de "Receitas de Vendas")
     const categorias: Array<{nome: string, valor: number}> = [];
     let vendasBrutas = 0;
     let devolucoes = 0;
+    let descontos = 0;
 
     if (receitasVendasParent) {
-      const categoriasFields = receitasFields.filter(f => 
+      // Buscar campos CALCULATED (categorias principais como "Pães e Salgados", "Bebidas", etc.)
+      const categoriasCalculatedFields = receitasFields.filter(f => 
         f.parentFieldId === receitasVendasParent.id && 
-        f.fieldType === "MONEY"
+        f.fieldType === "CALCULATED"
       );
 
-      categoriasFields.forEach(field => {
+      categoriasCalculatedFields.forEach(field => {
         const valor = parseValue(valueMap.get(field.id) || "0");
-        
-        if (field.isDeductive) {
-          // Campos dedutivos (devoluções, descontos) são negativos
-          devolucoes += Math.abs(valor);
-        } else {
-          // Categorias normais
+        if (valor > 0) {
           categorias.push({
             nome: field.label,
             valor: valor
@@ -1283,9 +1280,34 @@ export class DatabaseStorage implements IStorage {
           vendasBrutas += valor;
         }
       });
+
+      // Buscar campos MONEY dedutivos (Devoluções, Descontos)
+      const dedutivosFields = receitasFields.filter(f => 
+        f.parentFieldId === receitasVendasParent.id && 
+        f.fieldType === "MONEY"
+      );
+
+      dedutivosFields.forEach(field => {
+        const valor = parseValue(valueMap.get(field.id) || "0");
+        const valorAbs = Math.abs(valor);
+        
+        // Detectar se é dedutivo pelo nome ou pela flag ou valor negativo
+        const isDedutivo = field.isDeductive || 
+                          valor < 0 || 
+                          field.label.toLowerCase().includes("devolução") ||
+                          field.label.toLowerCase().includes("desconto");
+        
+        if (isDedutivo) {
+          if (field.label.toLowerCase().includes("desconto")) {
+            descontos += valorAbs;
+          } else {
+            devolucoes += valorAbs;
+          }
+        }
+      });
     }
 
-    const vendasLiquidas = vendasBrutas - devolucoes;
+    const vendasLiquidas = vendasBrutas - devolucoes - descontos;
 
     // Receitas Não Operacionais
     const receitasNaoOpDetalhes: Array<{nome: string, valor: number}> = [];
@@ -1427,24 +1449,47 @@ export class DatabaseStorage implements IStorage {
 
         let pVendasBrutas = 0;
         let pDevolucoes = 0;
+        let pDescontos = 0;
 
         if (pReceitasVendasParent) {
-          const pCategoriasFields = pReceitasFields.filter(f => 
+          // Buscar campos CALCULATED (categorias principais)
+          const pCategoriasCalculatedFields = pReceitasFields.filter(f => 
+            f.parentFieldId === pReceitasVendasParent.id && 
+            f.fieldType === "CALCULATED"
+          );
+
+          pCategoriasCalculatedFields.forEach(field => {
+            const valor = parseValue(pValueMap.get(field.id) || "0");
+            if (valor > 0) {
+              pVendasBrutas += valor;
+            }
+          });
+
+          // Buscar campos MONEY dedutivos
+          const pDedutivosFields = pReceitasFields.filter(f => 
             f.parentFieldId === pReceitasVendasParent.id && 
             f.fieldType === "MONEY"
           );
 
-          pCategoriasFields.forEach(field => {
+          pDedutivosFields.forEach(field => {
             const valor = parseValue(pValueMap.get(field.id) || "0");
-            if (field.isDeductive) {
-              pDevolucoes += Math.abs(valor);
-            } else {
-              pVendasBrutas += valor;
+            const valorAbs = Math.abs(valor);
+            
+            const isDedutivo = field.isDeductive || valor < 0 || 
+                              field.label.toLowerCase().includes("devolução") ||
+                              field.label.toLowerCase().includes("desconto");
+            
+            if (isDedutivo) {
+              if (field.label.toLowerCase().includes("desconto")) {
+                pDescontos += valorAbs;
+              } else {
+                pDevolucoes += valorAbs;
+              }
             }
           });
         }
 
-        const pVendasLiquidas = pVendasBrutas - pDevolucoes;
+        const pVendasLiquidas = pVendasBrutas - pDevolucoes - pDescontos;
 
         // Custos variáveis do período
         const pCustosFields = pFields.filter(f => f.tabName === "CUSTOS_VARIAVEIS");
@@ -1474,6 +1519,7 @@ export class DatabaseStorage implements IStorage {
       periodo: periodString,
       vendasBrutas,
       devolucoes,
+      descontos,
       vendasLiquidas,
       categorias,
       custosVariaveis: {

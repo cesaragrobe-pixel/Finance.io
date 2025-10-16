@@ -10,6 +10,7 @@ interface DREData {
   periodo: string
   vendasBrutas: number
   devolucoes: number
+  descontos: number
   vendasLiquidas: number
   categorias: Array<{ nome: string; valor: number }>
   custosVariaveis: {
@@ -154,11 +155,29 @@ export default function DREPage() {
                   </td>
                 </tr>
 
+                {/* CATEGORIAS DE VENDAS (indentadas) */}
+                {dreData.categorias.map((cat, idx) => (
+                  <tr key={idx} className="border-b">
+                    <td className="p-3 pl-8 text-muted-foreground" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
+                    <td className="p-3 text-right text-muted-foreground" data-testid={`value-categoria-${idx + 1}`}>
+                      {formatCurrency(cat.valor)}
+                    </td>
+                  </tr>
+                ))}
+
                 {/* DEVOLUÇÕES */}
                 <tr className="border-b">
-                  <td className="p-3 pl-8 text-muted-foreground" data-testid="label-devolucoes">Devoluções de venda</td>
+                  <td className="p-3 pl-8 text-muted-foreground" data-testid="label-devolucoes">(-) Devoluções de venda</td>
                   <td className="p-3 text-right text-destructive" data-testid="value-devolucoes">
                     ({formatCurrency(dreData.devolucoes)})
+                  </td>
+                </tr>
+
+                {/* DESCONTOS */}
+                <tr className="border-b">
+                  <td className="p-3 pl-8 text-muted-foreground" data-testid="label-descontos">(-) Descontos concedidos</td>
+                  <td className="p-3 text-right text-destructive" data-testid="value-descontos">
+                    ({formatCurrency(dreData.descontos)})
                   </td>
                 </tr>
 
@@ -169,16 +188,6 @@ export default function DREPage() {
                     {formatCurrency(dreData.vendasLiquidas)}
                   </td>
                 </tr>
-
-                {/* CATEGORIAS */}
-                {dreData.categorias.map((cat, idx) => (
-                  <tr key={idx} className="border-b">
-                    <td className="p-3 pl-8" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
-                    <td className="p-3 text-right" data-testid={`value-categoria-${idx + 1}`}>
-                      {formatCurrency(cat.valor)}
-                    </td>
-                  </tr>
-                ))}
 
                 {/* CUSTOS VARIÁVEIS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('custos')}>
