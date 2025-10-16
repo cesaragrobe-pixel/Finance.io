@@ -1257,7 +1257,7 @@ export class DatabaseStorage implements IStorage {
       f.label === "Receitas Não Operacionais" && !f.parentFieldId
     );
 
-    // Categorias de vendas (filhos CALCULATED de "Receitas de Vendas")
+    // Categorias de vendas (calcular somando filhos MONEY de cada categoria CALCULATED)
     const categorias: Array<{nome: string, valor: number}> = [];
     let vendasBrutas = 0;
     let devolucoes = 0;
@@ -1270,18 +1270,30 @@ export class DatabaseStorage implements IStorage {
         f.fieldType === "CALCULATED"
       );
 
-      categoriasCalculatedFields.forEach(field => {
-        const valor = parseValue(valueMap.get(field.id) || "0");
-        if (valor > 0) {
+      // Para cada categoria CALCULATED, somar seus filhos MONEY
+      categoriasCalculatedFields.forEach(categoriaField => {
+        // Buscar campos MONEY filhos desta categoria
+        const filhosMoney = receitasFields.filter(f => 
+          f.parentFieldId === categoriaField.id && 
+          f.fieldType === "MONEY"
+        );
+
+        let totalCategoria = 0;
+        filhosMoney.forEach(filho => {
+          const valorFilho = parseValue(valueMap.get(filho.id) || "0");
+          totalCategoria += Math.abs(valorFilho); // Sempre positivo para somar
+        });
+
+        if (totalCategoria > 0) {
           categorias.push({
-            nome: field.label,
-            valor: valor
+            nome: categoriaField.label,
+            valor: totalCategoria
           });
-          vendasBrutas += valor;
+          vendasBrutas += totalCategoria;
         }
       });
 
-      // Buscar campos MONEY dedutivos (Devoluções, Descontos)
+      // Buscar campos MONEY dedutivos diretos (Devoluções, Descontos) - filhos diretos de "Receitas de Vendas"
       const dedutivosFields = receitasFields.filter(f => 
         f.parentFieldId === receitasVendasParent.id && 
         f.fieldType === "MONEY"
@@ -1297,7 +1309,7 @@ export class DatabaseStorage implements IStorage {
                           field.label.toLowerCase().includes("devolução") ||
                           field.label.toLowerCase().includes("desconto");
         
-        if (isDedutivo) {
+        if (isDedutivo && valorAbs > 0) {
           if (field.label.toLowerCase().includes("desconto")) {
             descontos += valorAbs;
           } else {
@@ -1458,14 +1470,20 @@ export class DatabaseStorage implements IStorage {
             f.fieldType === "CALCULATED"
           );
 
-          pCategoriasCalculatedFields.forEach(field => {
-            const valor = parseValue(pValueMap.get(field.id) || "0");
-            if (valor > 0) {
-              pVendasBrutas += valor;
-            }
+          // Para cada categoria CALCULATED, somar seus filhos MONEY
+          pCategoriasCalculatedFields.forEach(categoriaField => {
+            const pFilhosMoney = pReceitasFields.filter(f => 
+              f.parentFieldId === categoriaField.id && 
+              f.fieldType === "MONEY"
+            );
+
+            pFilhosMoney.forEach(filho => {
+              const valorFilho = parseValue(pValueMap.get(filho.id) || "0");
+              pVendasBrutas += Math.abs(valorFilho);
+            });
           });
 
-          // Buscar campos MONEY dedutivos
+          // Buscar campos MONEY dedutivos diretos
           const pDedutivosFields = pReceitasFields.filter(f => 
             f.parentFieldId === pReceitasVendasParent.id && 
             f.fieldType === "MONEY"
@@ -1479,7 +1497,7 @@ export class DatabaseStorage implements IStorage {
                               field.label.toLowerCase().includes("devolução") ||
                               field.label.toLowerCase().includes("desconto");
             
-            if (isDedutivo) {
+            if (isDedutivo && valorAbs > 0) {
               if (field.label.toLowerCase().includes("desconto")) {
                 pDescontos += valorAbs;
               } else {
