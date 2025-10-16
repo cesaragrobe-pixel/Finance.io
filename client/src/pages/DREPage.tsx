@@ -144,9 +144,6 @@ export default function DREPage() {
                 {/* VENDAS BRUTAS */}
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-vendas-brutas">Vendas Brutas</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-vendas-brutas">
-                    Resultado da soma devoluções com Vendas líquidas
-                  </td>
                   <td className="p-3 font-semibold text-right" data-testid="value-vendas-brutas">
                     {formatCurrency(mockDREData.vendasBrutas)}
                   </td>
@@ -155,9 +152,6 @@ export default function DREPage() {
                 {/* DEVOLUÇÕES */}
                 <tr className="border-b">
                   <td className="p-3 pl-8 text-muted-foreground" data-testid="label-devolucoes">Devoluções de venda</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-devolucoes">
-                    Devoluções só informe se na aba "Vendas" estiver mostrando as devoluções
-                  </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-devolucoes">
                     ({formatCurrency(mockDREData.devolucoes)})
                   </td>
@@ -166,9 +160,6 @@ export default function DREPage() {
                 {/* VENDAS LÍQUIDAS */}
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-vendas-liquidas">Vendas Líquidas</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-vendas-liquidas">
-                    Soma das categorias
-                  </td>
                   <td className="p-3 font-semibold text-right" data-testid="value-vendas-liquidas">
                     {formatCurrency(mockDREData.vendasLiquidas)}
                   </td>
@@ -178,9 +169,6 @@ export default function DREPage() {
                 {mockDREData.categorias.map((cat, idx) => (
                   <tr key={idx} className="border-b">
                     <td className="p-3 pl-8" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
-                    <td className="p-3 text-sm text-muted-foreground" data-testid={`desc-categoria-${idx + 1}`}>
-                      As categorias você deve buscar na Aba "Vendas" nos campos pai de cada categorias. Pode colocar um tool tip para mostrar os produtos dentro da categorias se achar melhor
-                    </td>
                     <td className="p-3 text-right" data-testid={`value-categoria-${idx + 1}`}>
                       {formatCurrency(cat.valor)}
                     </td>
@@ -190,9 +178,6 @@ export default function DREPage() {
                 {/* CUSTOS VARIÁVEIS */}
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-custos-variaveis">Custos Variáveis</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-custos-variaveis">
-                    Soma de CMV, Impostos e Comissões
-                  </td>
                   <td className="p-3 font-semibold text-right text-destructive" data-testid="value-custos-variaveis">
                     ({formatCurrency(mockDREData.custosVariaveis.total)})
                   </td>
@@ -201,9 +186,6 @@ export default function DREPage() {
                 {/* CMV */}
                 <tr className="border-b">
                   <td className="p-3 pl-8" data-testid="label-cmv">CMV</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-cmv">
-                    Busque na aba "Custos Variáveis", no campo CMV, Se o Campo CMV tiver Filhos apresente o CMV dos campos filhos em um tool tip.
-                  </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-cmv">
                     ({formatCurrency(mockDREData.custosVariaveis.cmv)})
                   </td>
@@ -212,9 +194,6 @@ export default function DREPage() {
                 {/* IMPOSTOS */}
                 <tr className="border-b">
                   <td className="p-3 pl-8" data-testid="label-impostos">Impostos</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-impostos">
-                    Busque na aba "Custos Variáveis", no campo pai "Impostos sobre Vendas", Se este campo tiver Filhos apresente o valor da descrição dos campos filhos em um tool tip.
-                  </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-impostos">
                     ({formatCurrency(mockDREData.custosVariaveis.impostos)})
                   </td>
@@ -223,9 +202,6 @@ export default function DREPage() {
                 {/* COMISSÕES */}
                 <tr className="border-b">
                   <td className="p-3 pl-8" data-testid="label-comissoes">Comissões</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-comissoes">
-                    Busque na aba "Custos Variáveis", no campo pai "Comissões sobre Vendas", Se este campo tiver Filhos apresente o valor e a descrição dos campos filhos em um tool tip.
-                  </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-comissoes">
                     ({formatCurrency(mockDREData.custosVariaveis.comissoes)})
                   </td>
@@ -234,9 +210,6 @@ export default function DREPage() {
                 {/* MARGEM DE CONTRIBUIÇÃO */}
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-margem-contribuicao">Margem de Contribuição</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-margem-contribuicao">
-                    Resultado das Vendas Líquidas menos os Custos Variáveis
-                  </td>
                   <td className="p-3 font-semibold text-right text-chart-2" data-testid="value-margem-contribuicao">
                     {formatCurrency(mockDREData.margemContribuicao)}
                   </td>
@@ -245,9 +218,6 @@ export default function DREPage() {
                 {/* DESPESAS OPERACIONAIS (FIXAS) */}
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-despesas-operacionais">Despesas Operacionais (Fixas)</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-despesas-operacionais">
-                    Resultado da Soma de todas as despesas operacionais (fixas)
-                  </td>
                   <td className="p-3 font-semibold text-right text-destructive" data-testid="value-despesas-operacionais">
                     ({formatCurrency(mockDREData.totalDespesasOperacionais)})
                   </td>
@@ -257,12 +227,6 @@ export default function DREPage() {
                 {mockDREData.despesasOperacionais.map((desp, idx) => (
                   <tr key={idx} className="border-b">
                     <td className="p-3 pl-8" data-testid={`label-despesa-${idx}`}>{desp.nome}</td>
-                    <td className="p-3 text-sm text-muted-foreground" data-testid={`desc-despesa-${idx}`}>
-                      {idx === 0 
-                        ? 'Esta sessão das despesas está aqui apenas como exemplo e não coincidirão com as que você tem no template.'
-                        : 'Você deve buscar as despesas na aba "Despesas Operacionais" e trazer pra cá tanto as descrições como os valores, pois estas despesas descritas aqui são apenas exemplos e as reais estão contigo.'
-                      }
-                    </td>
                     <td className="p-3 text-right text-destructive" data-testid={`value-despesa-${idx}`}>
                       ({formatCurrency(desp.valor)})
                     </td>
@@ -272,9 +236,6 @@ export default function DREPage() {
                 {/* LUCRO OPERACIONAL */}
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-lucro-operacional">Lucro Operacional</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-lucro-operacional">
-                    "Margem de Contribuição" menos as "Despesas Operacionais (Fixas)"
-                  </td>
                   <td className="p-3 font-semibold text-right text-chart-2" data-testid="value-lucro-operacional">
                     {formatCurrency(mockDREData.lucroOperacional)}
                   </td>
@@ -283,9 +244,6 @@ export default function DREPage() {
                 {/* SALDO NÃO OPERACIONAL */}
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-saldo-nao-operacional">Saldo Não Operacional</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-saldo-nao-operacional">
-                    Resultado das "Receitas Não Operacionais" menos as "Despesas Não Operacionais"
-                  </td>
                   <td className="p-3 font-semibold text-right" data-testid="value-saldo-nao-operacional">
                     {formatCurrency(mockDREData.saldoNaoOperacional)}
                   </td>
@@ -294,9 +252,6 @@ export default function DREPage() {
                 {/* RECEITAS NÃO OPERACIONAIS */}
                 <tr className="border-b">
                   <td className="p-3 pl-8" data-testid="label-receitas-nao-op">Receitas Não Operacionais</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-receitas-nao-op">
-                    Soma das contas filhas
-                  </td>
                   <td className="p-3 text-right" data-testid="value-receitas-nao-op">
                     {formatCurrency(mockDREData.receitasNaoOperacionais)}
                   </td>
@@ -304,9 +259,6 @@ export default function DREPage() {
 
                 <tr className="border-b">
                   <td className="p-3 pl-12 text-muted-foreground" data-testid="label-juros-recebidos">Juros Recebidos</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-juros-recebidos">
-                    Busque esta receita na aba "Receitas" no grupo "Receitas não operacionais".
-                  </td>
                   <td className="p-3 text-right" data-testid="value-juros-recebidos">
                     {formatCurrency(mockDREData.receitasNaoOperacionais * 0.5)}
                   </td>
@@ -314,9 +266,6 @@ export default function DREPage() {
 
                 <tr className="border-b">
                   <td className="p-3 pl-12 text-muted-foreground" data-testid="label-multas-recebidas">Multas Recebidas</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-multas-recebidas">
-                    Busque esta receita na aba "Receitas" no grupo "Receitas não operacionais".
-                  </td>
                   <td className="p-3 text-right" data-testid="value-multas-recebidas">
                     {formatCurrency(mockDREData.receitasNaoOperacionais * 0.2)}
                   </td>
@@ -326,9 +275,6 @@ export default function DREPage() {
                   <td className="p-3 pl-12 text-muted-foreground" data-testid="label-outras-receitas-nao-op">
                     Outras receitas não operacionais
                   </td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-outras-receitas-nao-op">
-                    Busque esta receita na aba "Receitas" no grupo "Receitas não operacionais".
-                  </td>
                   <td className="p-3 text-right" data-testid="value-outras-receitas-nao-op">
                     {formatCurrency(mockDREData.receitasNaoOperacionais * 0.3)}
                   </td>
@@ -337,9 +283,6 @@ export default function DREPage() {
                 {/* DESPESAS NÃO OPERACIONAIS */}
                 <tr className="border-b">
                   <td className="p-3 pl-8" data-testid="label-despesas-nao-op">Despesas Não Operacionais</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-despesas-nao-op">
-                    Soma das contas filhas
-                  </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-despesas-nao-op">
                     ({formatCurrency(mockDREData.despesasNaoOperacionais)})
                   </td>
@@ -347,9 +290,6 @@ export default function DREPage() {
 
                 <tr className="border-b">
                   <td className="p-3 pl-12 text-muted-foreground" data-testid="label-juros-pagos">Juros Pagos</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-juros-pagos">
-                    Busque esta despesa na aba "Despesas" no grupo "Despesas não operacionais".
-                  </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-juros-pagos">
                     ({formatCurrency(mockDREData.despesasNaoOperacionais * 0.6)})
                   </td>
@@ -357,9 +297,6 @@ export default function DREPage() {
 
                 <tr className="border-b">
                   <td className="p-3 pl-12 text-muted-foreground" data-testid="label-multas-pagas">Multas Pagas</td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-multas-pagas">
-                    Busque esta despesa na aba "Despesas" no grupo "Despesas não operacionais".
-                  </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-multas-pagas">
                     ({formatCurrency(mockDREData.despesasNaoOperacionais * 0.15)})
                   </td>
@@ -368,9 +305,6 @@ export default function DREPage() {
                 <tr className="border-b">
                   <td className="p-3 pl-12 text-muted-foreground" data-testid="label-outras-despesas-nao-op">
                     Outras despesas não operacionais
-                  </td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-outras-despesas-nao-op">
-                    Busque esta despesa na aba "Despesas" no grupo "Despesas não operacionais".
                   </td>
                   <td className="p-3 text-right text-destructive" data-testid="value-outras-despesas-nao-op">
                     ({formatCurrency(mockDREData.despesasNaoOperacionais * 0.25)})
@@ -382,9 +316,6 @@ export default function DREPage() {
                   <td className="p-3 font-bold" data-testid="label-resultado-liquido-rs">
                     Resultado Líquido Mensal (R$)
                   </td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-resultado-liquido-rs">
-                    Resultado do lucro operacional mais o "Saldo não operacional"
-                  </td>
                   <td className="p-3 font-bold text-right text-lg text-chart-2" data-testid="value-resultado-liquido-rs">
                     {formatCurrency(mockDREData.resultadoLiquidoMensal)}
                   </td>
@@ -395,9 +326,6 @@ export default function DREPage() {
                   <td className="p-3 font-bold" data-testid="label-resultado-liquido-pct">
                     Resultado Líquido Mensal (%)
                   </td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-resultado-liquido-pct">
-                    Resultado em % do resultado líquido mensal dividido pela "Vendas líquidas"
-                  </td>
                   <td className="p-3 font-bold text-right text-lg text-chart-2" data-testid="value-resultado-liquido-pct">
                     {formatPercent(mockDREData.margemLiquida)}
                   </td>
@@ -407,9 +335,6 @@ export default function DREPage() {
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-bold" data-testid="label-resultado-acumulado">
                     Resultado Líq. Acumulado no Ano (R$)
-                  </td>
-                  <td className="p-3 text-sm text-muted-foreground" data-testid="desc-resultado-acumulado">
-                    Resultado da soma do resultado do mês com o anterior acumulativo
                   </td>
                   <td className="p-3 font-bold text-right text-chart-2" data-testid="value-resultado-acumulado">
                     {formatCurrency(mockDREData.resultadoAcumuladoAno)}
