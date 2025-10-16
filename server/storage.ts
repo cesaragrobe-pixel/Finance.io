@@ -1379,10 +1379,46 @@ export class DatabaseStorage implements IStorage {
     const totalCustosVariaveis = cmv + impostos + comissoes;
     const margemContribuicao = vendasLiquidas - totalCustosVariaveis;
 
-    // 7. Processar DESPESAS OPERACIONAIS
-    const despesasFields = allFields.filter(f => 
-      f.tabName === "DESPESAS" && 
-      f.fieldType === "MONEY"
+    // 7. Buscar campo pai de Despesas Não Operacionais
+    const allDespesasFields = allFields.filter(f => f.tabName === "DESPESAS");
+    const despesasNaoOpParent = allDespesasFields.find(f =>
+      f.label.toLowerCase().includes("não operacion") &&
+      !f.parentFieldId
+    );
+
+    // 8. Processar DESPESAS NÃO OPERACIONAIS
+    const despesasNaoOpDetalhes: Array<{nome: string, valor: number}> = [];
+    let despesasNaoOpTotal = 0;
+
+    if (despesasNaoOpParent) {
+      const despNaoOpFields = allDespesasFields.filter(f => 
+        f.parentFieldId === despesasNaoOpParent.id && 
+        f.fieldType === "MONEY"
+      );
+
+      despNaoOpFields.forEach(field => {
+        const valor = parseValue(valueMap.get(field.id) || "0");
+        despesasNaoOpDetalhes.push({
+          nome: field.label,
+          valor: valor
+        });
+        despesasNaoOpTotal += valor;
+      });
+    }
+
+    // 9. Processar DESPESAS OPERACIONAIS (excluir não operacionais)
+    const despesasNaoOpIds = new Set(
+      despesasNaoOpParent 
+        ? allDespesasFields
+            .filter(f => f.parentFieldId === despesasNaoOpParent.id)
+            .map(f => f.id)
+        : []
+    );
+
+    const despesasFields = allDespesasFields.filter(f => 
+      f.fieldType === "MONEY" &&
+      !despesasNaoOpIds.has(f.id) &&
+      f.id !== despesasNaoOpParent?.id
     );
 
     const despesasOperacionais: Array<{nome: string, valor: number}> = [];
@@ -1398,12 +1434,6 @@ export class DatabaseStorage implements IStorage {
     });
 
     const lucroOperacional = margemContribuicao - totalDespesasOperacionais;
-
-    // 8. Despesas Não Operacionais (se houver)
-    // Nota: Assumindo que podem existir em uma aba futura ou estrutura específica
-    const despesasNaoOpDetalhes: Array<{nome: string, valor: number}> = [];
-    let despesasNaoOpTotal = 0;
-
     const saldoNaoOperacional = receitasNaoOpTotal - despesasNaoOpTotal;
     const resultadoLiquidoMensal = lucroOperacional + saldoNaoOperacional;
 
