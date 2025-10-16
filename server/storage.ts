@@ -64,7 +64,7 @@ import {
   type TemplateField,
   type InsertTemplateField
 } from "@shared/schema";
-import { eq, and, lt, desc, sql } from "drizzle-orm";
+import { eq, and, lt, desc, sql, inArray } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 
@@ -1233,14 +1233,12 @@ export class DatabaseStorage implements IStorage {
 
     // 4. Buscar TODOS os valores de campos
     const fieldIds = allFields.map(f => f.id);
-    const allValues = await db
-      .select()
-      .from(manualFieldValues)
-      .where(
-        fieldIds.length > 0 
-          ? sql`${manualFieldValues.fieldId} = ANY(${fieldIds})`
-          : sql`false`
-      );
+    const allValues = fieldIds.length > 0 
+      ? await db
+          .select()
+          .from(manualFieldValues)
+          .where(inArray(manualFieldValues.fieldId, fieldIds))
+      : [];
 
     // Criar mapa de valores por fieldId
     const valueMap = new Map<string, string>();
