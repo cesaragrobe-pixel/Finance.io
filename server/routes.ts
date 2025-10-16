@@ -702,6 +702,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET /api/reports/dre/:periodId - Buscar dados da DRE para um período
+  app.get("/api/reports/dre/:periodId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const dreData = await storage.getDREData(req.params.periodId, req.tenant!.id);
+      res.json(dreData);
+    } catch (error: any) {
+      console.error('Erro ao buscar dados da DRE:', error);
+      res.status(500).json({ error: error.message || "Erro ao buscar dados da DRE" });
+    }
+  });
+
   // PUT /api/manual-forms/:formId/status - Atualizar status do formulário
   app.put("/api/manual-forms/:formId/status", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {

@@ -64,7 +64,7 @@ import {
   type TemplateField,
   type InsertTemplateField
 } from "@shared/schema";
-import { eq, and, lt, desc } from "drizzle-orm";
+import { eq, and, lt, desc, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 
@@ -214,6 +214,9 @@ export interface IStorage {
   getTemplateFields(templateId: string, tenantId: string): Promise<TemplateField[]>;
   updateTemplateField(fieldId: string, templateId: string, tenantId: string, updates: { label?: string; fieldType?: string; tab?: string | null }): Promise<TemplateField | undefined>;
   deleteTemplateField(fieldId: string, templateId: string, tenantId: string): Promise<void>;
+  
+  // === RELATÓRIOS ===
+  getDREData(periodId: string, tenantId: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1184,6 +1187,323 @@ export class DatabaseStorage implements IStorage {
         eq(templateFields.templateId, templateId)
       ));
   }
+
+  // === RELATÓRIOS ===
+
+  async getDREData(periodId: string, tenantId: string): Promise<any> {
+    // Helper para converter centavos (string) → reais (number)
+    const parseValue = (value: string | null) => parseInt(value || "0", 10) / 100;
+
+    // 1. Buscar o período e validar tenant
+    const period = await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualEntryPeriods.id, periodId),
+        eq(branches.tenantId, tenantId)
+      ))
+      .limit(1);
+
+    if (!period || period.length === 0) {
+      throw new Error("Período não encontrado ou não pertence ao tenant");
+    }
+
+    const periodData = period[0].manual_entry_periods;
+    const periodString = `${String(periodData.month).padStart(2, '0')}/${periodData.year}`;
+
+    // 2. Buscar o formulário associado ao período
+    const form = await db
+      .select()
+      .from(manualForms)
+      .where(eq(manualForms.periodId, periodId))
+      .limit(1);
+
+    if (!form || form.length === 0) {
+      throw new Error("Formulário não encontrado para o período");
+    }
+
+    const formId = form[0].id;
+
+    // 3. Buscar TODOS os campos do formulário
+    const allFields = await db
+      .select()
+      .from(manualFields)
+      .where(eq(manualFields.formId, formId));
+
+    // 4. Buscar TODOS os valores de campos
+    const fieldIds = allFields.map(f => f.id);
+    const allValues = await db
+      .select()
+      .from(manualFieldValues)
+      .where(
+        fieldIds.length > 0 
+          ? sql`${manualFieldValues.fieldId} = ANY(${fieldIds})`
+          : sql`false`
+      );
+
+    // Criar mapa de valores por fieldId
+    const valueMap = new Map<string, string>();
+    allValues.forEach(v => {
+      valueMap.set(v.fieldId, v.value);
+    });
+
+    // 5. Processar RECEITAS
+    const receitasFields = allFields.filter(f => f.tabName === "RECEITAS");
+    
+    // Encontrar campos pais de RECEITAS
+    const receitasVendasParent = receitasFields.find(f => 
+      f.label === "Receitas de Vendas" && !f.parentFieldId
+    );
+    const receitasNaoOpParent = receitasFields.find(f => 
+      f.label === "Receitas Não Operacionais" && !f.parentFieldId
+    );
+
+    // Categorias de vendas (filhos de "Receitas de Vendas", MONEY, não dedutivos)
+    const categorias: Array<{nome: string, valor: number}> = [];
+    let vendasBrutas = 0;
+    let devolucoes = 0;
+
+    if (receitasVendasParent) {
+      const categoriasFields = receitasFields.filter(f => 
+        f.parentFieldId === receitasVendasParent.id && 
+        f.fieldType === "MONEY"
+      );
+
+      categoriasFields.forEach(field => {
+        const valor = parseValue(valueMap.get(field.id) || "0");
+        
+        if (field.isDeductive) {
+          // Campos dedutivos (devoluções, descontos) são negativos
+          devolucoes += Math.abs(valor);
+        } else {
+          // Categorias normais
+          categorias.push({
+            nome: field.label,
+            valor: valor
+          });
+          vendasBrutas += valor;
+        }
+      });
+    }
+
+    const vendasLiquidas = vendasBrutas - devolucoes;
+
+    // Receitas Não Operacionais
+    const receitasNaoOpDetalhes: Array<{nome: string, valor: number}> = [];
+    let receitasNaoOpTotal = 0;
+
+    if (receitasNaoOpParent) {
+      const recNaoOpFields = receitasFields.filter(f => 
+        f.parentFieldId === receitasNaoOpParent.id && 
+        f.fieldType === "MONEY"
+      );
+
+      recNaoOpFields.forEach(field => {
+        const valor = parseValue(valueMap.get(field.id) || "0");
+        receitasNaoOpDetalhes.push({
+          nome: field.label,
+          valor: valor
+        });
+        receitasNaoOpTotal += valor;
+      });
+    }
+
+    // 6. Processar CUSTOS VARIÁVEIS
+    const custosVariaveisFields = allFields.filter(f => f.tabName === "CUSTOS_VARIAVEIS");
+    
+    let cmv = 0;
+    let impostos = 0;
+    let comissoes = 0;
+
+    // Buscar CMV
+    const cmvField = custosVariaveisFields.find(f => 
+      f.label.toLowerCase().includes("cmv") || 
+      f.label.toLowerCase().includes("custo") ||
+      f.label.toLowerCase().includes("mercadorias vendidas")
+    );
+    if (cmvField) {
+      cmv = parseValue(valueMap.get(cmvField.id) || "0");
+    }
+
+    // Buscar Impostos
+    const impostosField = custosVariaveisFields.find(f => 
+      f.label.toLowerCase().includes("impostos") ||
+      f.label.toLowerCase().includes("tributos")
+    );
+    if (impostosField) {
+      impostos = parseValue(valueMap.get(impostosField.id) || "0");
+    }
+
+    // Buscar Comissões
+    const comissoesField = custosVariaveisFields.find(f => 
+      f.label.toLowerCase().includes("comis") ||
+      f.label.toLowerCase().includes("comissão")
+    );
+    if (comissoesField) {
+      comissoes = parseValue(valueMap.get(comissoesField.id) || "0");
+    }
+
+    const totalCustosVariaveis = cmv + impostos + comissoes;
+    const margemContribuicao = vendasLiquidas - totalCustosVariaveis;
+
+    // 7. Processar DESPESAS OPERACIONAIS
+    const despesasFields = allFields.filter(f => 
+      f.tabName === "DESPESAS" && 
+      f.fieldType === "MONEY"
+    );
+
+    const despesasOperacionais: Array<{nome: string, valor: number}> = [];
+    let totalDespesasOperacionais = 0;
+
+    despesasFields.forEach(field => {
+      const valor = parseValue(valueMap.get(field.id) || "0");
+      despesasOperacionais.push({
+        nome: field.label,
+        valor: valor
+      });
+      totalDespesasOperacionais += valor;
+    });
+
+    const lucroOperacional = margemContribuicao - totalDespesasOperacionais;
+
+    // 8. Despesas Não Operacionais (se houver)
+    // Nota: Assumindo que podem existir em uma aba futura ou estrutura específica
+    const despesasNaoOpDetalhes: Array<{nome: string, valor: number}> = [];
+    let despesasNaoOpTotal = 0;
+
+    const saldoNaoOperacional = receitasNaoOpTotal - despesasNaoOpTotal;
+    const resultadoLiquidoMensal = lucroOperacional + saldoNaoOperacional;
+
+    // 9. Margem Líquida
+    const margemLiquida = vendasLiquidas > 0 ? (resultadoLiquidoMensal / vendasLiquidas) * 100 : 0;
+
+    // 10. Resultado Acumulado do Ano (buscar períodos do mesmo ano)
+    const periodosAno = await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualEntryPeriods.year, periodData.year),
+        eq(branches.tenantId, tenantId),
+        sql`${manualEntryPeriods.month} <= ${periodData.month}`
+      ));
+
+    let resultadoAcumuladoAno = 0;
+
+    for (const p of periodosAno) {
+      const pId = p.manual_entry_periods.id;
+      
+      // Buscar formulário do período
+      const pForm = await db
+        .select()
+        .from(manualForms)
+        .where(eq(manualForms.periodId, pId))
+        .limit(1);
+
+      if (pForm && pForm.length > 0) {
+        // Buscar vendas e despesas do período
+        const pFields = await db
+          .select()
+          .from(manualFields)
+          .where(eq(manualFields.formId, pForm[0].id));
+
+        const pFieldIds = pFields.map(f => f.id);
+        const pValues = await db
+          .select()
+          .from(manualFieldValues)
+          .where(
+            pFieldIds.length > 0
+              ? sql`${manualFieldValues.fieldId} = ANY(${pFieldIds})`
+              : sql`false`
+          );
+
+        const pValueMap = new Map<string, string>();
+        pValues.forEach(v => {
+          pValueMap.set(v.fieldId, v.value);
+        });
+
+        // Calcular resultado do período
+        const pReceitasFields = pFields.filter(f => f.tabName === "RECEITAS");
+        const pReceitasVendasParent = pReceitasFields.find(f => 
+          f.label === "Receitas de Vendas" && !f.parentFieldId
+        );
+
+        let pVendasBrutas = 0;
+        let pDevolucoes = 0;
+
+        if (pReceitasVendasParent) {
+          const pCategoriasFields = pReceitasFields.filter(f => 
+            f.parentFieldId === pReceitasVendasParent.id && 
+            f.fieldType === "MONEY"
+          );
+
+          pCategoriasFields.forEach(field => {
+            const valor = parseValue(pValueMap.get(field.id) || "0");
+            if (field.isDeductive) {
+              pDevolucoes += Math.abs(valor);
+            } else {
+              pVendasBrutas += valor;
+            }
+          });
+        }
+
+        const pVendasLiquidas = pVendasBrutas - pDevolucoes;
+
+        // Custos variáveis do período
+        const pCustosFields = pFields.filter(f => f.tabName === "CUSTOS_VARIAVEIS");
+        let pTotalCustos = 0;
+        pCustosFields.forEach(field => {
+          pTotalCustos += parseValue(pValueMap.get(field.id) || "0");
+        });
+
+        // Despesas operacionais do período
+        const pDespesasFields = pFields.filter(f => 
+          f.tabName === "DESPESAS" && 
+          f.fieldType === "MONEY"
+        );
+        let pTotalDespesas = 0;
+        pDespesasFields.forEach(field => {
+          pTotalDespesas += parseValue(pValueMap.get(field.id) || "0");
+        });
+
+        // Resultado do período
+        const pResultado = pVendasLiquidas - pTotalCustos - pTotalDespesas;
+        resultadoAcumuladoAno += pResultado;
+      }
+    }
+
+    // 11. Retornar objeto estruturado
+    return {
+      periodo: periodString,
+      vendasBrutas,
+      devolucoes,
+      vendasLiquidas,
+      categorias,
+      custosVariaveis: {
+        cmv,
+        impostos,
+        comissoes,
+        total: totalCustosVariaveis
+      },
+      margemContribuicao,
+      despesasOperacionais,
+      totalDespesasOperacionais,
+      lucroOperacional,
+      receitasNaoOperacionais: {
+        total: receitasNaoOpTotal,
+        detalhes: receitasNaoOpDetalhes
+      },
+      despesasNaoOperacionais: {
+        total: despesasNaoOpTotal,
+        detalhes: despesasNaoOpDetalhes
+      },
+      saldoNaoOperacional,
+      resultadoLiquidoMensal,
+      margemLiquida,
+      resultadoAcumuladoAno
+    };
+  }
 }
 
 // Para compatibilidade com MemStorage durante desenvolvimento
@@ -1917,6 +2237,10 @@ export class MemStorage implements IStorage {
   }
   async deleteTemplateField(fieldId: string, templateId: string, tenantId: string): Promise<void> {
     throw new Error("MemStorage não suporta templates - use DatabaseStorage");
+  }
+  
+  async getDREData(periodId: string, tenantId: string): Promise<any> {
+    throw new Error("MemStorage não suporta relatórios - use DatabaseStorage");
   }
 }
 
