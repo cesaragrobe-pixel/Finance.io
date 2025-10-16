@@ -666,6 +666,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET /api/manual-entry-periods - Listar todos os períodos do tenant (da primeira branch ativa)
+  app.get("/api/manual-entry-periods", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      // Buscar a primeira branch ativa do tenant (geralmente é a Matriz)
+      const branches = await storage.getBranchesByTenant(req.tenant!.id);
+      const firstBranch = branches.find(b => b.isActive);
+      
+      if (!firstBranch) {
+        return res.status(404).json({ error: "Nenhuma filial encontrada" });
+      }
+      
+      const periods = await storage.getManualPeriodsByBranch(firstBranch.id, req.tenant!.id);
+      res.json(periods);
+    } catch (error: any) {
+      res.status(500).json({ error: "Erro ao buscar períodos" });
+    }
+  });
+
   // GET /api/manual-periods/:branchId - Listar períodos de uma filial
   app.get("/api/manual-periods/:branchId", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
