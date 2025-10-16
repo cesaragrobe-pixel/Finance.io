@@ -1407,14 +1407,12 @@ export class DatabaseStorage implements IStorage {
           .where(eq(manualFields.formId, pForm[0].id));
 
         const pFieldIds = pFields.map(f => f.id);
-        const pValues = await db
-          .select()
-          .from(manualFieldValues)
-          .where(
-            pFieldIds.length > 0
-              ? sql`${manualFieldValues.fieldId} = ANY(${pFieldIds})`
-              : sql`false`
-          );
+        const pValues = pFieldIds.length > 0
+          ? await db
+              .select()
+              .from(manualFieldValues)
+              .where(inArray(manualFieldValues.fieldId, pFieldIds))
+          : [];
 
         const pValueMap = new Map<string, string>();
         pValues.forEach(v => {
