@@ -1,11 +1,43 @@
 import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CalendarIcon, Download, ChevronDown, ChevronRight } from "lucide-react"
 
+// Type para dados da DRE
+interface DREData {
+  periodo: string
+  vendasBrutas: number
+  devolucoes: number
+  vendasLiquidas: number
+  categorias: Array<{ nome: string; valor: number }>
+  custosVariaveis: {
+    cmv: number
+    impostos: number
+    comissoes: number
+    total: number
+  }
+  margemContribuicao: number
+  despesasOperacionais: Array<{ nome: string; valor: number }>
+  totalDespesasOperacionais: number
+  lucroOperacional: number
+  receitasNaoOperacionais: {
+    total: number
+    detalhes: Array<{ nome: string; valor: number }>
+  }
+  despesasNaoOperacionais: {
+    total: number
+    detalhes: Array<{ nome: string; valor: number }>
+  }
+  saldoNaoOperacional: number
+  resultadoLiquidoMensal: number
+  margemLiquida: number
+  resultadoAcumuladoAno: number
+}
+
 // Mock data para DRE (Dez/2024 - conforme parametros-hiato.md)
-const mockDREData = {
+const mockDREData: DREData = {
   periodo: "Dezembro/2024",
   
   // VENDAS BRUTAS
@@ -93,8 +125,28 @@ const mockDREData = {
 }
 
 export default function DREPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState("dez-2024")
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>("")
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
+
+  // Buscar lista de períodos disponíveis
+  const { data: periods = [] } = useQuery<any[]>({
+    queryKey: ['/api/manual-entry-periods'],
+  })
+
+  // Buscar dados da DRE para o período selecionado
+  const { data: dreData, isLoading, error } = useQuery<DREData>({
+    queryKey: ['/api/reports/dre', selectedPeriodId],
+    enabled: !!selectedPeriodId,
+  })
+
+  // Selecionar o período mais recente por padrão
+  if (!selectedPeriodId && periods.length > 0) {
+    const mostRecent = periods.sort((a, b) => {
+      if (b.year !== a.year) return b.year - a.year
+      return b.month - a.month
+    })[0]
+    setSelectedPeriodId(mostRecent.id)
+  }
 
   const toggleSection = (section: string) => {
     const newExpanded = new Set(expandedSections)
@@ -131,21 +183,19 @@ export default function DREPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
+          <Select value={selectedPeriodId} onValueChange={setSelectedPeriodId}>
             <SelectTrigger className="w-48" data-testid="select-period">
               <CalendarIcon className="h-4 w-4 mr-2" />
-              <SelectValue />
+              <SelectValue placeholder="Selecione o período" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="dez-2024">Dezembro/2024</SelectItem>
-              <SelectItem value="nov-2024">Novembro/2024</SelectItem>
-              <SelectItem value="out-2024">Outubro/2024</SelectItem>
-              <SelectItem value="jan-2020">Janeiro/2020</SelectItem>
+              {periods.map((period: any) => (
+                <SelectItem key={period.id} value={period.id} data-testid={`period-${period.month}-${period.year}`}>
+                  {period.month}/{period.year}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" data-testid="button-generate-dre">
-            Gerar DRE
-          </Button>
           <Button variant="outline" data-testid="button-export-dre">
             <Download className="h-4 w-4 mr-2" />
             Exportar
@@ -153,14 +203,32 @@ export default function DREPage() {
         </div>
       </div>
 
+      {/* Loading/Error States */}
+      {isLoading && (
+        <Card>
+          <CardContent className="p-6">
+            <p className="text-center text-muted-foreground">Carregando dados da DRE...</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {error && (
+        <Card>
+          <CardContent className="p-6">
+            <p className="text-center text-destructive">Erro ao carregar dados da DRE</p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* DRE Table */}
-      <Card>
-        <CardHeader className="bg-primary">
-          <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
-            DRE - Demonstração do Resultado do Exercício - {mockDREData.periodo}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
+      {dreData && (
+        <Card>
+          <CardHeader className="bg-primary">
+            <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
+              DRE - Demonstração do Resultado do Exercício - {dreData.periodo}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
               <tbody>
@@ -168,7 +236,7 @@ export default function DREPage() {
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold w-2/3" data-testid="label-vendas-brutas">VENDAS BRUTAS</td>
                   <td className="p-3 font-semibold text-right w-1/3" data-testid="value-vendas-brutas">
-                    {formatCurrency(mockDREData.vendasBrutas)}
+                    {formatCurrency(dreData.vendasBrutas)}
                   </td>
                 </tr>
 
@@ -176,7 +244,7 @@ export default function DREPage() {
                 <tr className="border-b">
                   <td className="p-3 pl-8 text-muted-foreground" data-testid="label-devolucoes">Devoluções de venda</td>
                   <td className="p-3 text-right text-destructive" data-testid="value-devolucoes">
-                    ({formatCurrency(mockDREData.devolucoes)})
+                    ({formatCurrency(dreData.devolucoes)})
                   </td>
                 </tr>
 
@@ -184,12 +252,12 @@ export default function DREPage() {
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-vendas-liquidas">VENDAS LÍQUIDAS</td>
                   <td className="p-3 font-semibold text-right" data-testid="value-vendas-liquidas">
-                    {formatCurrency(mockDREData.vendasLiquidas)}
+                    {formatCurrency(dreData.vendasLiquidas)}
                   </td>
                 </tr>
 
                 {/* CATEGORIAS */}
-                {mockDREData.categorias.map((cat, idx) => (
+                {dreData.categorias.map((cat, idx) => (
                   <tr key={idx} className="border-b">
                     <td className="p-3 pl-8" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
                     <td className="p-3 text-right" data-testid={`value-categoria-${idx + 1}`}>
@@ -212,7 +280,7 @@ export default function DREPage() {
                     CUSTOS VARIÁVEIS
                   </td>
                   <td className="p-3 font-semibold text-right text-destructive" data-testid="value-custos-variaveis">
-                    ({formatCurrency(mockDREData.custosVariaveis.total)})
+                    ({formatCurrency(dreData.custosVariaveis.total)})
                   </td>
                 </tr>
 
@@ -221,19 +289,19 @@ export default function DREPage() {
                     <tr className="border-b">
                       <td className="p-3 pl-12" data-testid="label-cmv">CMV</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-cmv">
-                        ({formatCurrency(mockDREData.custosVariaveis.cmv)})
+                        ({formatCurrency(dreData.custosVariaveis.cmv)})
                       </td>
                     </tr>
                     <tr className="border-b">
                       <td className="p-3 pl-12" data-testid="label-impostos">Impostos</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-impostos">
-                        ({formatCurrency(mockDREData.custosVariaveis.impostos)})
+                        ({formatCurrency(dreData.custosVariaveis.impostos)})
                       </td>
                     </tr>
                     <tr className="border-b">
                       <td className="p-3 pl-12" data-testid="label-comissoes">Comissões</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-comissoes">
-                        ({formatCurrency(mockDREData.custosVariaveis.comissoes)})
+                        ({formatCurrency(dreData.custosVariaveis.comissoes)})
                       </td>
                     </tr>
                   </>
@@ -243,7 +311,7 @@ export default function DREPage() {
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-margem-contribuicao">MARGEM DE CONTRIBUIÇÃO</td>
                   <td className="p-3 font-semibold text-right text-chart-2" data-testid="value-margem-contribuicao">
-                    {formatCurrency(mockDREData.margemContribuicao)}
+                    {formatCurrency(dreData.margemContribuicao)}
                   </td>
                 </tr>
 
@@ -261,11 +329,11 @@ export default function DREPage() {
                     DESPESAS OPERACIONAIS (FIXAS)
                   </td>
                   <td className="p-3 font-semibold text-right text-destructive" data-testid="value-despesas-operacionais">
-                    ({formatCurrency(mockDREData.totalDespesasOperacionais)})
+                    ({formatCurrency(dreData.totalDespesasOperacionais)})
                   </td>
                 </tr>
 
-                {expandedSections.has('despesas') && mockDREData.despesasOperacionais.map((desp, idx) => (
+                {expandedSections.has('despesas') && dreData.despesasOperacionais.map((desp, idx) => (
                   <tr key={idx} className="border-b">
                     <td className="p-3 pl-12" data-testid={`label-despesa-${idx}`}>{desp.nome}</td>
                     <td className="p-3 text-right text-destructive" data-testid={`value-despesa-${idx}`}>
@@ -278,7 +346,7 @@ export default function DREPage() {
                 <tr className="border-b bg-muted/30">
                   <td className="p-3 font-semibold" data-testid="label-lucro-operacional">LUCRO OPERACIONAL</td>
                   <td className="p-3 font-semibold text-right text-chart-2" data-testid="value-lucro-operacional">
-                    {formatCurrency(mockDREData.lucroOperacional)}
+                    {formatCurrency(dreData.lucroOperacional)}
                   </td>
                 </tr>
 
@@ -296,7 +364,7 @@ export default function DREPage() {
                     SALDO NÃO OPERACIONAL
                   </td>
                   <td className="p-3 font-semibold text-right" data-testid="value-saldo-nao-operacional">
-                    {formatCurrency(mockDREData.saldoNaoOperacional)}
+                    {formatCurrency(dreData.saldoNaoOperacional)}
                   </td>
                 </tr>
 
@@ -306,11 +374,11 @@ export default function DREPage() {
                     <tr className="border-b">
                       <td className="p-3 pl-12" data-testid="label-receitas-nao-op">Receitas não operacionais</td>
                       <td className="p-3 text-right" data-testid="value-receitas-nao-op">
-                        {formatCurrency(mockDREData.receitasNaoOperacionais.total)}
+                        {formatCurrency(dreData.receitasNaoOperacionais.total)}
                       </td>
                     </tr>
 
-                    {mockDREData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
+                    {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
                       <tr key={idx} className="border-b">
                         <td className="p-3 pl-16 text-muted-foreground text-sm" data-testid={`label-rec-nao-op-${idx}`}>
                           {rec.nome}
@@ -325,11 +393,11 @@ export default function DREPage() {
                     <tr className="border-b">
                       <td className="p-3 pl-12" data-testid="label-despesas-nao-op">Despesas não operacionais</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-despesas-nao-op">
-                        ({formatCurrency(mockDREData.despesasNaoOperacionais.total)})
+                        ({formatCurrency(dreData.despesasNaoOperacionais.total)})
                       </td>
                     </tr>
 
-                    {mockDREData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
+                    {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
                       <tr key={idx} className="border-b">
                         <td className="p-3 pl-16 text-muted-foreground text-sm" data-testid={`label-desp-nao-op-${idx}`}>
                           {desp.nome}
@@ -348,7 +416,7 @@ export default function DREPage() {
                     RESULTADO LÍQUIDO MENSAL (R$)
                   </td>
                   <td className="p-3 font-bold text-right text-lg text-chart-2" data-testid="value-resultado-liquido-rs">
-                    {formatCurrency(mockDREData.resultadoLiquidoMensal)}
+                    {formatCurrency(dreData.resultadoLiquidoMensal)}
                   </td>
                 </tr>
 
@@ -358,7 +426,7 @@ export default function DREPage() {
                     RESULTADO LÍQUIDO MENSAL (%)
                   </td>
                   <td className="p-3 font-bold text-right text-lg text-chart-2" data-testid="value-resultado-liquido-pct">
-                    {formatPercent(mockDREData.margemLiquida)}
+                    {formatPercent(dreData.margemLiquida)}
                   </td>
                 </tr>
 
@@ -368,7 +436,7 @@ export default function DREPage() {
                     RESULTADO LÍQ. ACUMULADO NO ANO (R$)
                   </td>
                   <td className="p-3 font-bold text-right text-chart-2" data-testid="value-resultado-acumulado">
-                    {formatCurrency(mockDREData.resultadoAcumuladoAno)}
+                    {formatCurrency(dreData.resultadoAcumuladoAno)}
                   </td>
                 </tr>
               </tbody>
@@ -376,6 +444,7 @@ export default function DREPage() {
           </div>
         </CardContent>
       </Card>
+      )}
     </div>
   )
 }
