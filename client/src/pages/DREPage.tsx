@@ -147,18 +147,28 @@ export default function DREPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <tbody>
-                {/* VENDAS BRUTAS */}
-                <tr className="border-b bg-muted/30">
-                  <td className="p-3 font-semibold w-2/3" data-testid="label-vendas-brutas">VENDAS BRUTAS</td>
+                {/* VENDAS BRUTAS - COLAPSÁVEL */}
+                <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('vendas')}>
+                  <td className="p-3 font-semibold w-2/3 flex items-center gap-2" data-testid="label-vendas-brutas">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-5 w-5"
+                      data-testid="button-toggle-vendas"
+                    >
+                      {expandedSections.has('vendas') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </Button>
+                    VENDAS BRUTAS
+                  </td>
                   <td className="p-3 font-semibold text-right w-1/3" data-testid="value-vendas-brutas">
                     {formatCurrency(dreData.vendasBrutas)}
                   </td>
                 </tr>
 
                 {/* CATEGORIAS DE VENDAS (indentadas) */}
-                {dreData.categorias.map((cat, idx) => (
+                {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
                   <tr key={idx} className="border-b">
-                    <td className="p-3 pl-8 text-muted-foreground" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
+                    <td className="p-3 pl-12 text-muted-foreground" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
                     <td className="p-3 text-right text-muted-foreground" data-testid={`value-categoria-${idx + 1}`}>
                       {formatCurrency(cat.valor)}
                     </td>
