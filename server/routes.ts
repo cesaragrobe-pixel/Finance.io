@@ -1024,6 +1024,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // === RELATÓRIOS ===
+
+  // GET /api/reports/dre - Gerar DRE a partir dos dados de entrada manual
+  app.get("/api/reports/dre", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { periodId } = req.query;
+      
+      if (!periodId || typeof periodId !== 'string') {
+        return res.status(400).json({ error: "periodId é obrigatório" });
+      }
+
+      // 1. Buscar período
+      const period = await storage.getManualPeriod(periodId, req.tenant!.id);
+      if (!period) {
+        return res.status(404).json({ error: "Período não encontrado" });
+      }
+
+      // 2. Buscar formulário do período
+      const form = await storage.getManualFormByPeriod(periodId, req.tenant!.id);
+      if (!form) {
+        return res.status(404).json({ error: "Formulário não encontrado para este período" });
+      }
+
+      // 3. Buscar campos das abas relevantes para DRE
+      const allFields = await storage.getManualFieldsByForm(form.id);
+      
+      // Filtrar campos por aba
+      const receitasFields = allFields.filter(f => f.tabName === "RECEITAS");
+      const custosFields = allFields.filter(f => f.tabName === "CUSTOS_VARIAVEIS");
+      const despesasFields = allFields.filter(f => f.tabName === "DESPESAS");
+
+      // 4. Função auxiliar para calcular total de uma aba
+      const calculateTabTotal = async (fields: typeof allFields) => {
+        let total = 0;
+        
+        for (const field of fields) {
+          if (field.fieldType === "MONEY") {
+            const values = await storage.getManualFieldValuesByField(field.id, periodId);
+            if (values.length > 0) {
+              total += parseFloat(values[0].value);
+            }
+          }
+        }
+        
+        return total;
+      };
+
+      // 5. Calcular totais
+      const receitaBrutaCents = await calculateTabTotal(receitasFields);
+      const custosVariaveisCents = await calculateTabTotal(custosFields);
+      const despesasCents = await calculateTabTotal(despesasFields);
+
+      // 6. Calcular indicadores DRE (valores em centavos)
+      const receitaLiquidaCents = receitaBrutaCents; // Por enquanto, sem deduções separadas
+      const lucroBrutoCents = receitaLiquidaCents - custosVariaveisCents;
+      const lucroOperacionalCents = lucroBrutoCents - despesasCents;
+      const lucroLiquidoCents = lucroOperacionalCents; // Por enquanto, sem IR/CSLL
+
+      // 7. Converter para reais (dividir por 100)
+      const dreData = {
+        periodo: {
+          id: period.id,
+          month: period.month,
+          year: period.year,
+          label: `${period.month}/${period.year}`
+        },
+        receitas: {
+          receitaBruta: (receitaBrutaCents / 100).toFixed(2),
+          deducoes: "0.00", // TODO: implementar deduções separadas
+          receitaLiquida: (receitaLiquidaCents / 100).toFixed(2)
+        },
+        custos: {
+          cmv: (custosVariaveisCents / 100).toFixed(2),
+          lucroBruto: (lucroBrutoCents / 100).toFixed(2)
+        },
+        despesas: {
+          operacionais: (despesasCents / 100).toFixed(2),
+          lucroOperacional: (lucroOperacionalCents / 100).toFixed(2)
+        },
+        resultado: {
+          lucroLiquido: (lucroLiquidoCents / 100).toFixed(2)
+        },
+        // Análise Vertical (% sobre Receita Líquida)
+        analiseVertical: receitaLiquidaCents > 0 ? {
+          cmvPercent: ((custosVariaveisCents / receitaLiquidaCents) * 100).toFixed(2),
+          despesasPercent: ((despesasCents / receitaLiquidaCents) * 100).toFixed(2),
+          lucroLiquidoPercent: ((lucroLiquidoCents / receitaLiquidaCents) * 100).toFixed(2)
+        } : null
+      };
+
+      res.json(dreData);
+    } catch (error: any) {
+      console.error("Erro ao gerar DRE:", error);
+      res.status(500).json({ error: "Erro ao gerar DRE" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
