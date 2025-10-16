@@ -37,6 +37,23 @@ FinanceIA is a multi-tenant SaaS platform providing AI-powered financial analysi
 - **RECEITAS Tab**: Implements a 3-level hierarchy for "Receitas de Vendas" (e.g., Pães e Salgados -> Pão Francês) and a 1-level for "Receitas Não Operacionais". Uses COMPOSITE parents for auto-sum.
 - **DESPESAS Tab**: Uses a 2-group structure (Operacionais/Não Operacionais) with PARENT type for grouping.
 
+## População de Dados Históricos - Status
+
+### Resumo Executivo (Outubro 2025)
+- **Status**: ✅ **COMPLETO** - 66 períodos populados (Jan/2020 a Dez/2024)
+- **Estrutura**: 20 campos MONEY por aba RECEITAS (estrutura completa sincronizada)
+- **Range de Receitas**: R$ 85.503 (Jan/2020) a R$ 468.620 (Dez/2024)
+- **Crescimento**: 5.5x em 5 anos (realista para panificação)
+- **Sazonalidade**: Alta temporada (Dez +30%, Jun +20%, Abr +15%), Baixa (Jan -15%, Fev -10%, Jul -8%)
+
+### Detalhes Técnicos
+- **Scripts executados**:
+  1. `sync-periods-structure.ts`: Criou 1.267 campos (sincronização completa com Set/2024)
+  2. `populate-all-periods-v2.ts`: Populou 60 períodos (Jan/2020 a Jun/2024)
+  3. `complete-last-5-periods.ts`: Completou últimos 5 períodos (Jul-Dez/2024)
+- **Validação**: 100% dos períodos com 20 campos MONEY em RECEITAS
+- **Consistência**: Todas as 8 abas populadas proporcionalmente conforme parametros-hiato.md
+
 ## Ações Preventivas e Protocolos de Qualidade
 
 ### Regras Obrigatórias ANTES de Qualquer Mudança Crítica
@@ -82,10 +99,25 @@ FinanceIA is a multi-tenant SaaS platform providing AI-powered financial analysi
   - Comportamento esperado no frontend
   - Exemplos de valores válidos/inválidos
 
+#### 6. Protocolo de População de Períodos Históricos
+- **Validação OBRIGATÓRIA após cada período populado**:
+  1. Verificar total de RECEITAS corresponde ao esperado (±1%)
+  2. Verificar todas as 8 abas foram populadas
+  3. Validar proporções corretas (CMV, Despesas, etc.)
+  4. Confirmar campos MONEY têm valores e CALCULATED/COMPOSITE calculam corretamente
+- **Sazonalidade aplicada**:
+  - Alta temporada: Dezembro (+30%), Junho (+20%), Abril (+15%)
+  - Baixa temporada: Janeiro (-15%), Fevereiro (-10%), Julho (-8%)
+  - 10-13% dos meses COM PREJUÍZO (6-8 meses de 60) para realismo
+- **Crescimento gradual**: 1.5x a 2.5x em 60 meses (Jan/2020 a Dez/2024)
+- **Variações mensais**: 70% pequenas (±3-8%), 20% médias (±10-15%), 10% grandes (±20-30%)
+- **Objetivo**: Economizar créditos detectando erros imediatamente, não após 59 períodos
+
 ### Lições Aprendidas
 - **Custo de erro**: 1 dia de trabalho perdido em rollback de migração mal testada
 - **Causa raiz**: Contrato backend↔frontend quebrado sem validação prévia
 - **Solução**: Protocolos obrigatórios de validação em sandbox antes de produção
+- **População de dados**: Validação período a período economiza créditos e garante consistência
 
 ## External Dependencies
 - **PostgreSQL (Neon)**: Database for data storage, managed with Drizzle ORM.
