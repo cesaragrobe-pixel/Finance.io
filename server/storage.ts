@@ -1539,6 +1539,22 @@ export class DatabaseStorage implements IStorage {
 
         const pVendasLiquidas = pVendasBrutas - pDevolucoes - pDescontos;
 
+        // Receitas Não Operacionais do período
+        const pReceitasNaoOpParent = pReceitasFields.find(f => 
+          f.label.toLowerCase().includes("não operacion") && 
+          !f.parentFieldId
+        );
+        let pReceitasNaoOp = 0;
+        if (pReceitasNaoOpParent) {
+          const pRecNaoOpFields = pReceitasFields.filter(f => 
+            f.parentFieldId === pReceitasNaoOpParent.id && 
+            f.fieldType === "MONEY"
+          );
+          pRecNaoOpFields.forEach(field => {
+            pReceitasNaoOp += parseValue(pValueMap.get(field.id) || "0");
+          });
+        }
+
         // Custos variáveis do período
         const pCustosFields = pFields.filter(f => f.tabName === "CUSTOS_VARIAVEIS");
         let pTotalCustos = 0;
@@ -1546,18 +1562,40 @@ export class DatabaseStorage implements IStorage {
           pTotalCustos += parseValue(pValueMap.get(field.id) || "0");
         });
 
-        // Despesas operacionais do período
-        const pDespesasFields = pFields.filter(f => 
-          f.tabName === "DESPESAS" && 
-          f.fieldType === "MONEY"
+        // Despesas do período (separar operacionais e não operacionais)
+        const pAllDespesasFields = pFields.filter(f => f.tabName === "DESPESAS");
+        const pDespesasNaoOpParent = pAllDespesasFields.find(f =>
+          f.label.toLowerCase().includes("não operacion") &&
+          !f.parentFieldId
         );
-        let pTotalDespesas = 0;
-        pDespesasFields.forEach(field => {
-          pTotalDespesas += parseValue(pValueMap.get(field.id) || "0");
+
+        // Despesas Não Operacionais do período
+        let pDespesasNaoOp = 0;
+        const pDespesasNaoOpIds = new Set<string>();
+        if (pDespesasNaoOpParent) {
+          pDespesasNaoOpIds.add(pDespesasNaoOpParent.id);
+          const pDespNaoOpFields = pAllDespesasFields.filter(f => 
+            f.parentFieldId === pDespesasNaoOpParent.id && 
+            f.fieldType === "MONEY"
+          );
+          pDespNaoOpFields.forEach(field => {
+            pDespesasNaoOpIds.add(field.id);
+            pDespesasNaoOp += parseValue(pValueMap.get(field.id) || "0");
+          });
+        }
+
+        // Despesas Operacionais do período (excluir não operacionais)
+        const pDespesasOpFields = pAllDespesasFields.filter(f => 
+          f.fieldType === "MONEY" && 
+          !pDespesasNaoOpIds.has(f.id)
+        );
+        let pTotalDespesasOp = 0;
+        pDespesasOpFields.forEach(field => {
+          pTotalDespesasOp += parseValue(pValueMap.get(field.id) || "0");
         });
 
-        // Resultado do período
-        const pResultado = pVendasLiquidas - pTotalCustos - pTotalDespesas;
+        // Resultado do período (completo com receitas e despesas não operacionais)
+        const pResultado = pVendasLiquidas - pTotalCustos - pTotalDespesasOp + pReceitasNaoOp - pDespesasNaoOp;
         resultadoAcumuladoAno += pResultado;
       }
     }
