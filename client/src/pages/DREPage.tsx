@@ -39,14 +39,33 @@ interface DREData {
   margemLiquida: number
 }
 
+// Type para configurações de análise da DRE
+interface DREConfig {
+  analiseVertical: boolean
+  analiseHorizontal: boolean
+  comparativoCom: string
+  mostrarPeriodos: string
+}
+
 export default function DREPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("")
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
   const [configSheetOpen, setConfigSheetOpen] = useState(false)
   
-  // Estados temporários para os selects (ETAPA 1 - apenas UI)
-  const [comparativeValue, setComparativeValue] = useState<string>("")
-  const [periodsValue, setPeriodsValue] = useState<string>("")
+  // Configurações da DRE (ETAPA 2 - Estado Local)
+  const [config, setConfig] = useState<DREConfig>({
+    analiseVertical: false,
+    analiseHorizontal: false,
+    comparativoCom: "",
+    mostrarPeriodos: ""
+  })
+  
+  // Handler para aplicar configurações
+  const handleApplyConfig = () => {
+    // ETAPA 2: Apenas fecha o drawer
+    // Lógica real vem nas próximas etapas
+    setConfigSheetOpen(false)
+  }
 
   // Buscar lista de períodos disponíveis
   const { data: periods = [] } = useQuery<any[]>({
@@ -137,7 +156,14 @@ export default function DREPage() {
               <div className="space-y-6 mt-6">
                 {/* Análise Vertical */}
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="av-checkbox" data-testid="checkbox-analise-vertical" />
+                  <Checkbox 
+                    id="av-checkbox" 
+                    data-testid="checkbox-analise-vertical"
+                    checked={config.analiseVertical}
+                    onCheckedChange={(checked) => 
+                      setConfig({ ...config, analiseVertical: checked as boolean })
+                    }
+                  />
                   <Label htmlFor="av-checkbox" className="text-sm font-medium cursor-pointer">
                     Análise Vertical (A.V.)
                   </Label>
@@ -145,7 +171,14 @@ export default function DREPage() {
                 
                 {/* Análise Horizontal */}
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="ah-checkbox" data-testid="checkbox-analise-horizontal" />
+                  <Checkbox 
+                    id="ah-checkbox" 
+                    data-testid="checkbox-analise-horizontal"
+                    checked={config.analiseHorizontal}
+                    onCheckedChange={(checked) => 
+                      setConfig({ ...config, analiseHorizontal: checked as boolean })
+                    }
+                  />
                   <Label htmlFor="ah-checkbox" className="text-sm font-medium cursor-pointer">
                     Análise Horizontal (A.H.)
                   </Label>
@@ -156,7 +189,12 @@ export default function DREPage() {
                   <Label htmlFor="comparative-select" className="text-sm font-medium">
                     Comparar com:
                   </Label>
-                  <Select value={comparativeValue} onValueChange={setComparativeValue}>
+                  <Select 
+                    value={config.comparativoCom} 
+                    onValueChange={(value) => 
+                      setConfig({ ...config, comparativoCom: value })
+                    }
+                  >
                     <SelectTrigger id="comparative-select" data-testid="select-comparative">
                       <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
@@ -176,7 +214,12 @@ export default function DREPage() {
                   <Label htmlFor="periods-select" className="text-sm font-medium">
                     Mostrar períodos:
                   </Label>
-                  <Select value={periodsValue} onValueChange={setPeriodsValue}>
+                  <Select 
+                    value={config.mostrarPeriodos} 
+                    onValueChange={(value) => 
+                      setConfig({ ...config, mostrarPeriodos: value })
+                    }
+                  >
                     <SelectTrigger id="periods-select" data-testid="select-periods">
                       <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
@@ -191,10 +234,22 @@ export default function DREPage() {
                 
                 {/* Botões de ação */}
                 <div className="flex gap-3 pt-4">
-                  <Button className="flex-1" data-testid="button-apply-config">
+                  <Button 
+                    className="flex-1" 
+                    data-testid="button-apply-config"
+                    onClick={handleApplyConfig}
+                  >
                     Aplicar
                   </Button>
-                  <Button variant="outline" className="flex-1" data-testid="button-fix-default">
+                  <Button 
+                    variant="outline" 
+                    className="flex-1" 
+                    data-testid="button-fix-default"
+                    onClick={() => {
+                      // ETAPA 2: Botão sem função ainda
+                      // Persistência vem na ETAPA 3
+                    }}
+                  >
                     Fixar Padrão
                   </Button>
                 </div>
