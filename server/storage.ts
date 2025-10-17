@@ -1358,13 +1358,32 @@ export class DatabaseStorage implements IStorage {
       cmv = parseValue(valueMap.get(cmvField.id) || "0");
     }
 
-    // Buscar Impostos
-    const impostosField = custosVariaveisFields.find(f => 
-      f.label.toLowerCase().includes("impostos") ||
-      f.label.toLowerCase().includes("tributos")
+    // Buscar Impostos (campo pai CALCULATED ou COMPOSITE)
+    const impostosParentField = custosVariaveisFields.find(f => 
+      (f.label.toLowerCase().includes("impostos") ||
+      f.label.toLowerCase().includes("tributos")) &&
+      (f.fieldType === "CALCULATED" || f.fieldType === "COMPOSITE")
     );
-    if (impostosField) {
-      impostos = parseValue(valueMap.get(impostosField.id) || "0");
+    
+    if (impostosParentField) {
+      // Se é CALCULATED/COMPOSITE, somar filhos MONEY
+      const impostosFilhos = custosVariaveisFields.filter(f => 
+        f.parentFieldId === impostosParentField.id && 
+        f.fieldType === "MONEY"
+      );
+      impostosFilhos.forEach(filho => {
+        impostos += parseValue(valueMap.get(filho.id) || "0");
+      });
+    } else {
+      // Se não encontrou pai, buscar campo MONEY direto
+      const impostosField = custosVariaveisFields.find(f => 
+        (f.label.toLowerCase().includes("impostos") ||
+        f.label.toLowerCase().includes("tributos")) &&
+        f.fieldType === "MONEY"
+      );
+      if (impostosField) {
+        impostos = parseValue(valueMap.get(impostosField.id) || "0");
+      }
     }
 
     // Buscar Comissões
