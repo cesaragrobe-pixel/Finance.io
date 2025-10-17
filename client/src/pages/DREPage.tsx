@@ -383,8 +383,7 @@ export default function DREPage() {
               DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0">
-          <div className="overflow-x-auto">
+          <CardContent className="p-0 overflow-x-auto max-w-full">
             <table className="w-full relative">
               <thead>
                 <tr className="border-b bg-muted/50">
@@ -1043,8 +1042,7 @@ export default function DREPage() {
                 </tr>
               </tbody>
             </table>
-          </div>
-        </CardContent>
+          </CardContent>
       </Card>
       )}
     </div>
