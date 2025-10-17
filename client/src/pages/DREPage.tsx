@@ -331,7 +331,7 @@ export default function DREPage() {
 
                     {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
                       <tr key={idx} className="border-b">
-                        <td className="p-3 pl-16 text-muted-foreground text-sm" data-testid={`label-rec-nao-op-${idx}`}>
+                        <td className="p-3 pl-16 text-sm" data-testid={`label-rec-nao-op-${idx}`}>
                           {rec.nome}
                         </td>
                         <td className="p-3 text-right text-sm" data-testid={`value-rec-nao-op-${idx}`}>
@@ -350,7 +350,7 @@ export default function DREPage() {
 
                     {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
                       <tr key={idx} className="border-b">
-                        <td className="p-3 pl-16 text-muted-foreground text-sm" data-testid={`label-desp-nao-op-${idx}`}>
+                        <td className="p-3 pl-16 text-sm" data-testid={`label-desp-nao-op-${idx}`}>
                           {desp.nome}
                         </td>
                         <td className="p-3 text-right text-destructive text-sm" data-testid={`value-desp-nao-op-${idx}`}>
