@@ -52,7 +52,7 @@ export default function DREPage() {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
   const [configSheetOpen, setConfigSheetOpen] = useState(false)
   
-  // Configurações da DRE (ETAPA 2 - Estado Local)
+  // Configurações da DRE (ETAPA 3 - Estado Local + localStorage)
   const [config, setConfig] = useState<DREConfig>({
     analiseVertical: false,
     analiseHorizontal: false,
@@ -60,11 +60,39 @@ export default function DREPage() {
     mostrarPeriodos: ""
   })
   
+  // Carregar configurações do localStorage ao montar (ETAPA 3)
+  useEffect(() => {
+    const savedConfig = localStorage.getItem('dre-config-default')
+    if (savedConfig) {
+      try {
+        setConfig(JSON.parse(savedConfig))
+      } catch (e) {
+        console.error('Erro ao carregar configurações salvas:', e)
+      }
+    }
+  }, [])
+  
   // Handler para aplicar configurações
   const handleApplyConfig = () => {
-    // ETAPA 2: Apenas fecha o drawer
-    // Lógica real vem nas próximas etapas
     setConfigSheetOpen(false)
+  }
+  
+  // Handler para fixar configurações como padrão (ETAPA 3)
+  const handleFixDefault = () => {
+    localStorage.setItem('dre-config-default', JSON.stringify(config))
+    setConfigSheetOpen(false)
+  }
+  
+  // Handler para restaurar configurações padrão (ETAPA 3)
+  const handleRestoreDefault = () => {
+    const savedConfig = localStorage.getItem('dre-config-default')
+    if (savedConfig) {
+      try {
+        setConfig(JSON.parse(savedConfig))
+      } catch (e) {
+        console.error('Erro ao restaurar configurações:', e)
+      }
+    }
   }
 
   // Buscar lista de períodos disponíveis
@@ -233,25 +261,32 @@ export default function DREPage() {
                 </div>
                 
                 {/* Botões de ação */}
-                <div className="flex gap-3 pt-4">
+                <div className="space-y-3 pt-4">
                   <Button 
-                    className="flex-1" 
+                    className="w-full" 
                     data-testid="button-apply-config"
                     onClick={handleApplyConfig}
                   >
                     Aplicar
                   </Button>
-                  <Button 
-                    variant="outline" 
-                    className="flex-1" 
-                    data-testid="button-fix-default"
-                    onClick={() => {
-                      // ETAPA 2: Botão sem função ainda
-                      // Persistência vem na ETAPA 3
-                    }}
-                  >
-                    Fixar Padrão
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button 
+                      variant="outline" 
+                      className="flex-1" 
+                      data-testid="button-fix-default"
+                      onClick={handleFixDefault}
+                    >
+                      Fixar Padrão
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="flex-1" 
+                      data-testid="button-restore-default"
+                      onClick={handleRestoreDefault}
+                    >
+                      Restaurar Padrão
+                    </Button>
+                  </div>
                 </div>
               </div>
             </SheetContent>
