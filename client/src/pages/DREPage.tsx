@@ -323,8 +323,8 @@ export default function DREPage() {
                   <>
                     {/* RECEITAS NÃO OPERACIONAIS */}
                     <tr className="border-b">
-                      <td className="p-3 pl-12" data-testid="label-receitas-nao-op">Receitas não operacionais</td>
-                      <td className="p-3 text-right" data-testid="value-receitas-nao-op">
+                      <td className="p-3 pl-12 font-semibold" data-testid="label-receitas-nao-op">Receitas não operacionais</td>
+                      <td className="p-3 text-right font-semibold" data-testid="value-receitas-nao-op">
                         {formatCurrency(dreData.receitasNaoOperacionais.total)}
                       </td>
                     </tr>
@@ -342,8 +342,8 @@ export default function DREPage() {
 
                     {/* DESPESAS NÃO OPERACIONAIS */}
                     <tr className="border-b">
-                      <td className="p-3 pl-12" data-testid="label-despesas-nao-op">Despesas não operacionais</td>
-                      <td className="p-3 text-right text-destructive" data-testid="value-despesas-nao-op">
+                      <td className="p-3 pl-12 font-semibold" data-testid="label-despesas-nao-op">Despesas não operacionais</td>
+                      <td className="p-3 text-right text-destructive font-semibold" data-testid="value-despesas-nao-op">
                         ({formatCurrency(dreData.despesasNaoOperacionais.total)})
                       </td>
                     </tr>
