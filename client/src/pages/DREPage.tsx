@@ -43,6 +43,10 @@ export default function DREPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("")
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
   const [configSheetOpen, setConfigSheetOpen] = useState(false)
+  
+  // Estados temporários para os selects (ETAPA 1 - apenas UI)
+  const [comparativeValue, setComparativeValue] = useState<string>("")
+  const [periodsValue, setPeriodsValue] = useState<string>("")
 
   // Buscar lista de períodos disponíveis
   const { data: periods = [] } = useQuery<any[]>({
@@ -152,7 +156,7 @@ export default function DREPage() {
                   <Label htmlFor="comparative-select" className="text-sm font-medium">
                     Comparar com:
                   </Label>
-                  <Select>
+                  <Select value={comparativeValue} onValueChange={setComparativeValue}>
                     <SelectTrigger id="comparative-select" data-testid="select-comparative">
                       <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
@@ -172,7 +176,7 @@ export default function DREPage() {
                   <Label htmlFor="periods-select" className="text-sm font-medium">
                     Mostrar períodos:
                   </Label>
-                  <Select>
+                  <Select value={periodsValue} onValueChange={setPeriodsValue}>
                     <SelectTrigger id="periods-select" data-testid="select-periods">
                       <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>

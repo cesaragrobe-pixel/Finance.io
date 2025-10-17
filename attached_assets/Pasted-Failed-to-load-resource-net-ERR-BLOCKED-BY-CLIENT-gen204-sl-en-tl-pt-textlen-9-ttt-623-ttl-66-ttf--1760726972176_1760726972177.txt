@@ -1,0 +1,75 @@
+Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+gen204?sl=en&tl=pt&textlen=9&ttt=623&ttl=66&ttf=363&sr=1&ef=sda&nca=te_time&client=te_lib&logld=vTE…:1  Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+chunk-WERSD76P.js?v=6de0dc6e:16670 Uncaught NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+    at removeChild (chunk-WERSD76P.js?v=6de0dc6e:8456:26)
+    at commitDeletionEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17510:21)
+    at commitDeletionEffects (chunk-WERSD76P.js?v=6de0dc6e:17477:13)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17674:17)
+    at commitMutationEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17737:15)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17685:15)
+    at commitMutationEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17699:15)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17685:15)
+    at commitMutationEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17699:15)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17685:15)
+chunk-WERSD76P.js?v=6de0dc6e:14032 The above error occurred in the <Text> component:
+
+    at span
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=6de0dc6e:42:13
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=6de0dc6e:267:13
+    at button
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=6de0dc6e:42:13
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=6de0dc6e:79:13
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=6de0dc6e:56:13
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=6de0dc6e:42:13
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AKNI4ERO.js?v=6de0dc6e:1929:13
+    at https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=6de0dc6e:189:13
+    at _c (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/src/components/ui/select.tsx:26:11)
+    at Provider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=6de0dc6e:38:15)
+    at Provider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=6de0dc6e:38:15)
+    at CollectionProvider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-IYHFZU6K.js?v=6de0dc6e:29:13)
+    at Provider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=6de0dc6e:38:15)
+    at Provider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=6de0dc6e:38:15)
+    at Popper (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AKNI4ERO.js?v=6de0dc6e:1921:11)
+    at Select (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=6de0dc6e:91:5)
+    at div
+    at div
+    at div
+    at DREPage (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/src/pages/DREPage.tsx:29:51)
+    at component
+    at Route (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=6de0dc6e:323:16)
+    at Switch (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=6de0dc6e:379:17)
+    at main
+    at div
+    at div
+    at div
+    at Provider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=6de0dc6e:38:15)
+    at TooltipProvider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=6de0dc6e:62:5)
+    at SidebarProvider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/src/components/ui/sidebar.tsx:59:3)
+    at ProtectedRoute (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/src/components/ProtectedRoute.tsx:20:34)
+    at ProtectedRouter
+    at component
+    at Route (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=6de0dc6e:323:16)
+    at Switch (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=6de0dc6e:379:17)
+    at AuthRouter (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/src/App.tsx?v=5jgCj4hnP371k7NkXPBW0:255:42)
+    at AuthProvider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/src/contexts/AuthContext.tsx:31:32)
+    at ThemeProvider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/src/components/ThemeProvider.tsx:25:3)
+    at Provider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=6de0dc6e:38:15)
+    at TooltipProvider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=6de0dc6e:62:5)
+    at QueryClientProvider (https://543c5bf6-b169-4642-8ccc-eafd064b59f5-00-3cn63pafy1kya.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=6de0dc6e:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-WERSD76P.js?v=6de0dc6e:14032
+chunk-WERSD76P.js?v=6de0dc6e:9129 Uncaught NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+    at removeChild (chunk-WERSD76P.js?v=6de0dc6e:8456:26)
+    at commitDeletionEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17510:21)
+    at commitDeletionEffects (chunk-WERSD76P.js?v=6de0dc6e:17477:13)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17674:17)
+    at commitMutationEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17737:15)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17685:15)
+    at commitMutationEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17699:15)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17685:15)
+    at commitMutationEffectsOnFiber (chunk-WERSD76P.js?v=6de0dc6e:17699:15)
+    at recursivelyTraverseMutationEffects (chunk-WERSD76P.js?v=6de0dc6e:17685:15)
+translate.googleapis.com/element/log?format=json&hasfast=true&authuser=0:1  Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
