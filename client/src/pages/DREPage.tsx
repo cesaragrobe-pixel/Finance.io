@@ -199,7 +199,7 @@ export default function DREPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 overflow-x-hidden">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -377,14 +377,14 @@ export default function DREPage() {
 
       {/* DRE Table */}
       {dreData && (
-        <Card className="w-full">
+        <Card className="w-full max-w-full">
           <CardHeader className="bg-primary">
             <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
               DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto overscroll-x-contain">
+          <CardContent className="p-0 overflow-hidden">
+            <div className="overflow-x-auto overscroll-x-contain max-w-full">
               <table className="min-w-max">
               <thead>
                 <tr className="border-b bg-muted/50">
