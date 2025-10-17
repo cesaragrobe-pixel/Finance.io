@@ -126,6 +126,22 @@ Quando usuário seleciona "Ponto Zero" no Parâmetro 3:
 6. ✅ **Ponto Zero por Filial** (cada uma tem o seu)
 7. ✅ Consolidação tenant fica para **Fase 2**
 
+#### 📋 Plano de Implementação (11 Etapas)
+
+**Fluxo:** Implementar → Testar (run_test) → **✋ PAUSAR** → Validação do usuário → Autorização → Próxima etapa
+
+1. **Drawer de Configurações (UI)** - Botão + Drawer + Formulário (sem lógica)
+2. **Estado Local** - React state conectado ao formulário
+3. **Persistência localStorage** - Fixar/Restaurar padrão
+4. **Análise Vertical (Frontend)** - Coluna A.V. com % sobre Receita Bruta
+5. **Períodos Anteriores (Frontend)** - 3/6/12 meses com scroll horizontal
+6. **Análise Comparativa (Backend)** - Endpoint médias 12/6/3 meses, mês anterior, ano anterior
+7. **Análise Comparativa (Frontend)** - Integrar coluna comparativa (sem Ponto Zero)
+8. **Análise Horizontal (Frontend)** - Coluna A.H. com % variação e cores
+9. **Ponto Zero (Backend)** - Tabela branch_settings + endpoint + cálculo média range
+10. **Ponto Zero (Frontend)** - Tela configuração + integração
+11. **Polimento Final** - Sticky column mobile + responsividade + loading states
+
 ### Data Handling and Quality Protocols
 - **Data Format Consistency**: Critical rule to validate any data format changes in a sandbox environment before production.
 - **Monetary Field Contract**: Values stored as string cents (e.g., "10000" for R$100,00); user input in Reais, converted by system. API responses and frontend display must adhere to this contract.
