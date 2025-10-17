@@ -3,7 +3,10 @@ import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { CalendarIcon, Download, ChevronDown, ChevronRight } from "lucide-react"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
+import { CalendarIcon, Download, ChevronDown, ChevronRight, Settings } from "lucide-react"
 
 // Type para dados da DRE
 interface DREData {
@@ -39,6 +42,7 @@ interface DREData {
 export default function DREPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("")
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set())
+  const [configSheetOpen, setConfigSheetOpen] = useState(false)
 
   // Buscar lista de períodos disponíveis
   const { data: periods = [] } = useQuery<any[]>({
@@ -110,6 +114,90 @@ export default function DREPage() {
               ))}
             </SelectContent>
           </Select>
+          
+          <Sheet open={configSheetOpen} onOpenChange={setConfigSheetOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" data-testid="button-config-analyses">
+                <Settings className="h-4 w-4 mr-2" />
+                Configurar Análises
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="w-[400px] sm:w-[540px]">
+              <SheetHeader>
+                <SheetTitle>Configurações de Análise</SheetTitle>
+                <SheetDescription>
+                  Configure as análises vertical, horizontal e períodos comparativos
+                </SheetDescription>
+              </SheetHeader>
+              
+              <div className="space-y-6 mt-6">
+                {/* Análise Vertical */}
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="av-checkbox" data-testid="checkbox-analise-vertical" />
+                  <Label htmlFor="av-checkbox" className="text-sm font-medium cursor-pointer">
+                    Análise Vertical (A.V.)
+                  </Label>
+                </div>
+                
+                {/* Análise Horizontal */}
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="ah-checkbox" data-testid="checkbox-analise-horizontal" />
+                  <Label htmlFor="ah-checkbox" className="text-sm font-medium cursor-pointer">
+                    Análise Horizontal (A.H.)
+                  </Label>
+                </div>
+                
+                {/* Análise Comparativa */}
+                <div className="space-y-2">
+                  <Label htmlFor="comparative-select" className="text-sm font-medium">
+                    Comparar com:
+                  </Label>
+                  <Select>
+                    <SelectTrigger id="comparative-select" data-testid="select-comparative">
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ponto-zero" data-testid="comparative-ponto-zero">Ponto Zero</SelectItem>
+                      <SelectItem value="media-12" data-testid="comparative-media-12">Média dos últimos 12 meses</SelectItem>
+                      <SelectItem value="media-6" data-testid="comparative-media-6">Média dos últimos 6 meses</SelectItem>
+                      <SelectItem value="media-3" data-testid="comparative-media-3">Média dos últimos 3 meses</SelectItem>
+                      <SelectItem value="mes-anterior" data-testid="comparative-mes-anterior">Mês anterior</SelectItem>
+                      <SelectItem value="mesmo-mes-ano-anterior" data-testid="comparative-mesmo-mes-ano">Mesmo mês ano anterior</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {/* Períodos Anteriores */}
+                <div className="space-y-2">
+                  <Label htmlFor="periods-select" className="text-sm font-medium">
+                    Mostrar períodos:
+                  </Label>
+                  <Select>
+                    <SelectTrigger id="periods-select" data-testid="select-periods">
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none" data-testid="periods-none">Não mostrar</SelectItem>
+                      <SelectItem value="3" data-testid="periods-3">3 últimos meses</SelectItem>
+                      <SelectItem value="6" data-testid="periods-6">6 últimos meses</SelectItem>
+                      <SelectItem value="12" data-testid="periods-12">12 últimos meses</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {/* Botões de ação */}
+                <div className="flex gap-3 pt-4">
+                  <Button className="flex-1" data-testid="button-apply-config">
+                    Aplicar
+                  </Button>
+                  <Button variant="outline" className="flex-1" data-testid="button-fix-default">
+                    Fixar Padrão
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+          
           <Button variant="outline" data-testid="button-export-dre">
             <Download className="h-4 w-4 mr-2" />
             Exportar
