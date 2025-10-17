@@ -100,11 +100,63 @@ export default function DREPage() {
     queryKey: ['/api/manual-entry-periods'],
   })
 
+  // Calcular períodos anteriores baseado na configuração
+  const getPreviousPeriods = (currentPeriodId: string, count: number): string[] => {
+    if (count === 0 || !periods.length) return []
+    
+    const currentIndex = periods.findIndex(p => p.id === currentPeriodId)
+    if (currentIndex === -1) return []
+    
+    // Ordenar períodos cronologicamente (mais antigos primeiro)
+    const sortedPeriods = [...periods].sort((a, b) => {
+      if (a.year !== b.year) return a.year - b.year
+      return a.month - b.month
+    })
+    
+    const currentSortedIndex = sortedPeriods.findIndex(p => p.id === currentPeriodId)
+    const previousPeriods: string[] = []
+    
+    // Buscar os N períodos anteriores
+    for (let i = 1; i <= count && (currentSortedIndex - i) >= 0; i++) {
+      previousPeriods.push(sortedPeriods[currentSortedIndex - i].id)
+    }
+    
+    return previousPeriods.reverse() // Mais recente primeiro
+  }
+  
+  // Determinar quantos períodos anteriores buscar
+  const periodCount = config.mostrarPeriodos === '3' ? 3 
+    : config.mostrarPeriodos === '6' ? 6
+    : config.mostrarPeriodos === '12' ? 12
+    : 0
+  
+  const previousPeriodIds = getPreviousPeriods(selectedPeriodId, periodCount)
+  
   // Buscar dados da DRE para o período selecionado
   const { data: dreData, isLoading, error } = useQuery<DREData>({
     queryKey: ['/api/reports/dre', selectedPeriodId],
     enabled: !!selectedPeriodId,
   })
+  
+  // Buscar dados dos períodos anteriores
+  const previousPeriodsQueries = useQuery({
+    queryKey: ['/api/reports/dre-multiple', previousPeriodIds],
+    queryFn: async () => {
+      if (previousPeriodIds.length === 0) return []
+      
+      const results = await Promise.all(
+        previousPeriodIds.map(async (periodId) => {
+          const response = await fetch(`/api/reports/dre/${periodId}`)
+          if (!response.ok) throw new Error(`Erro ao buscar período ${periodId}`)
+          return response.json()
+        })
+      )
+      return results as DREData[]
+    },
+    enabled: previousPeriodIds.length > 0,
+  })
+  
+  const previousPeriodsData = previousPeriodsQueries.data || []
 
   // Selecionar o período mais recente por padrão (usando useEffect para evitar re-renders)
   useEffect(() => {
@@ -140,9 +192,10 @@ export default function DREPage() {
   }
   
   // Calcular Análise Vertical (% sobre Receita Bruta) - ETAPA 4
-  const calculateAV = (value: number) => {
-    if (!dreData || dreData.vendasBrutas === 0) return 0
-    return (value / dreData.vendasBrutas) * 100
+  const calculateAV = (value: number, vendasBrutasBase?: number) => {
+    const base = vendasBrutasBase ?? dreData?.vendasBrutas ?? 0
+    if (base === 0) return 0
+    return (value / base) * 100
   }
 
   return (
@@ -335,17 +388,29 @@ export default function DREPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="p-3 text-left font-semibold text-sm">Descrição</th>
-                  <th className="p-3 text-right font-semibold text-sm">Valor (R$)</th>
+                  <th className="p-3 text-left font-semibold text-sm sticky left-0 bg-muted/50 z-10">Descrição</th>
+                  
+                  {/* Período atual */}
+                  <th className="p-3 text-right font-semibold text-sm">{dreData?.periodo}</th>
                   {config.analiseVertical && (
-                    <th className="p-3 text-right font-semibold text-sm text-muted-foreground">A.V. (%)</th>
+                    <th className="p-3 text-right font-semibold text-sm text-muted-foreground">A.V.</th>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <th key={`period-${idx}`} className="p-3 text-right font-semibold text-sm">{prevData.periodo}</th>
+                      {config.analiseVertical && (
+                        <th key={`av-${idx}`} className="p-3 text-right font-semibold text-sm text-muted-foreground">A.V.</th>
+                      )}
+                    </>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {/* VENDAS BRUTAS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('vendas')}>
-                  <td className="p-3 font-semibold w-2/3 flex items-center gap-2" data-testid="label-vendas-brutas">
+                  <td className="p-3 font-semibold w-2/3 flex items-center gap-2 sticky left-0 bg-background z-10" data-testid="label-vendas-brutas">
                     <Button 
                       size="icon" 
                       variant="ghost" 
@@ -364,12 +429,26 @@ export default function DREPage() {
                       {formatPercent(100)}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-vendas-brutas-${idx}`} className="p-3 font-semibold text-right">
+                        {formatCurrency(prevData.vendasBrutas)}
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-vendas-brutas-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(100)}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {/* CATEGORIAS DE VENDAS (indentadas) */}
                 {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
                   <tr key={idx} className="border-b">
-                    <td className="p-3 pl-12" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
+                    <td className="p-3 pl-12 sticky left-0 bg-background z-10" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
                     <td className="p-3 text-right" data-testid={`value-categoria-${idx + 1}`}>
                       {formatCurrency(cat.valor)}
                     </td>
@@ -378,12 +457,26 @@ export default function DREPage() {
                         {formatPercent(calculateAV(cat.valor))}
                       </td>
                     )}
+                    
+                    {/* Períodos anteriores */}
+                    {previousPeriodsData.map((prevData, prevIdx) => (
+                      <>
+                        <td key={`prev-categoria-${idx}-${prevIdx}`} className="p-3 text-right">
+                          {formatCurrency(prevData.categorias[idx]?.valor || 0)}
+                        </td>
+                        {config.analiseVertical && (
+                          <td key={`prev-av-categoria-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground">
+                            {formatPercent(calculateAV(prevData.categorias[idx]?.valor || 0, prevData.vendasBrutas))}
+                          </td>
+                        )}
+                      </>
+                    ))}
                   </tr>
                 ))}
 
                 {/* DEDUÇÕES DAS VENDAS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('deducoes')}>
-                  <td className="p-3 font-semibold flex items-center gap-2" data-testid="label-deducoes-vendas">
+                  <td className="p-3 font-semibold flex items-center gap-2 sticky left-0 bg-background z-10" data-testid="label-deducoes-vendas">
                     <Button 
                       size="icon" 
                       variant="ghost" 
@@ -402,12 +495,26 @@ export default function DREPage() {
                       {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-deducoes-${idx}`} className="p-3 font-semibold text-right text-destructive">
+                        ({formatCurrency(prevData.devolucoes + prevData.descontos)})
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-deducoes-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(Math.abs(prevData.devolucoes + prevData.descontos), prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {expandedSections.has('deducoes') && (
                   <>
                     <tr className="border-b">
-                      <td className="p-3 pl-12" data-testid="label-devolucoes">(-) Devoluções de venda</td>
+                      <td className="p-3 pl-12 sticky left-0 bg-background z-10" data-testid="label-devolucoes">(-) Devoluções de venda</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-devolucoes">
                         ({formatCurrency(dreData.devolucoes)})
                       </td>
@@ -416,9 +523,23 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(dreData.devolucoes)))}
                         </td>
                       )}
+                      
+                      {/* Períodos anteriores */}
+                      {previousPeriodsData.map((prevData, idx) => (
+                        <>
+                          <td key={`prev-devolucoes-${idx}`} className="p-3 text-right text-destructive">
+                            ({formatCurrency(prevData.devolucoes)})
+                          </td>
+                          {config.analiseVertical && (
+                            <td key={`prev-av-devolucoes-${idx}`} className="p-3 text-right text-muted-foreground">
+                              {formatPercent(calculateAV(Math.abs(prevData.devolucoes), prevData.vendasBrutas))}
+                            </td>
+                          )}
+                        </>
+                      ))}
                     </tr>
                     <tr className="border-b">
-                      <td className="p-3 pl-12" data-testid="label-descontos">(-) Descontos concedidos</td>
+                      <td className="p-3 pl-12 sticky left-0 bg-background z-10" data-testid="label-descontos">(-) Descontos concedidos</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-descontos">
                         ({formatCurrency(dreData.descontos)})
                       </td>
@@ -427,13 +548,27 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(dreData.descontos)))}
                         </td>
                       )}
+                      
+                      {/* Períodos anteriores */}
+                      {previousPeriodsData.map((prevData, idx) => (
+                        <>
+                          <td key={`prev-descontos-${idx}`} className="p-3 text-right text-destructive">
+                            ({formatCurrency(prevData.descontos)})
+                          </td>
+                          {config.analiseVertical && (
+                            <td key={`prev-av-descontos-${idx}`} className="p-3 text-right text-muted-foreground">
+                              {formatPercent(calculateAV(Math.abs(prevData.descontos), prevData.vendasBrutas))}
+                            </td>
+                          )}
+                        </>
+                      ))}
                     </tr>
                   </>
                 )}
 
                 {/* VENDAS LÍQUIDAS */}
                 <tr className="border-b bg-muted/30">
-                  <td className="p-3 font-semibold" data-testid="label-vendas-liquidas">VENDAS LÍQUIDAS</td>
+                  <td className="p-3 font-semibold sticky left-0 bg-background z-10" data-testid="label-vendas-liquidas">VENDAS LÍQUIDAS</td>
                   <td className="p-3 font-semibold text-right" data-testid="value-vendas-liquidas">
                     {formatCurrency(dreData.vendasLiquidas)}
                   </td>
@@ -442,11 +577,25 @@ export default function DREPage() {
                       {formatPercent(calculateAV(dreData.vendasLiquidas))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-vendas-liquidas-${idx}`} className="p-3 font-semibold text-right">
+                        {formatCurrency(prevData.vendasLiquidas)}
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-vendas-liquidas-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(prevData.vendasLiquidas, prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {/* CUSTOS VARIÁVEIS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('custos')}>
-                  <td className="p-3 font-semibold flex items-center gap-2" data-testid="label-custos-variaveis">
+                  <td className="p-3 font-semibold flex items-center gap-2 sticky left-0 bg-background z-10" data-testid="label-custos-variaveis">
                     <Button 
                       size="icon" 
                       variant="ghost" 
@@ -465,12 +614,26 @@ export default function DREPage() {
                       {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.total)))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-custos-variaveis-${idx}`} className="p-3 font-semibold text-right text-destructive">
+                        ({formatCurrency(prevData.custosVariaveis.total)})
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-custos-variaveis-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.total), prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {expandedSections.has('custos') && (
                   <>
                     <tr className="border-b">
-                      <td className="p-3 pl-12" data-testid="label-cmv">CMV</td>
+                      <td className="p-3 pl-12 sticky left-0 bg-background z-10" data-testid="label-cmv">CMV</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-cmv">
                         ({formatCurrency(dreData.custosVariaveis.cmv)})
                       </td>
@@ -479,9 +642,23 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.cmv)))}
                         </td>
                       )}
+                      
+                      {/* Períodos anteriores */}
+                      {previousPeriodsData.map((prevData, idx) => (
+                        <>
+                          <td key={`prev-cmv-${idx}`} className="p-3 text-right text-destructive">
+                            ({formatCurrency(prevData.custosVariaveis.cmv)})
+                          </td>
+                          {config.analiseVertical && (
+                            <td key={`prev-av-cmv-${idx}`} className="p-3 text-right text-muted-foreground">
+                              {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.cmv), prevData.vendasBrutas))}
+                            </td>
+                          )}
+                        </>
+                      ))}
                     </tr>
                     <tr className="border-b">
-                      <td className="p-3 pl-12" data-testid="label-impostos">Impostos</td>
+                      <td className="p-3 pl-12 sticky left-0 bg-background z-10" data-testid="label-impostos">Impostos</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-impostos">
                         ({formatCurrency(dreData.custosVariaveis.impostos)})
                       </td>
@@ -490,9 +667,23 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.impostos)))}
                         </td>
                       )}
+                      
+                      {/* Períodos anteriores */}
+                      {previousPeriodsData.map((prevData, idx) => (
+                        <>
+                          <td key={`prev-impostos-${idx}`} className="p-3 text-right text-destructive">
+                            ({formatCurrency(prevData.custosVariaveis.impostos)})
+                          </td>
+                          {config.analiseVertical && (
+                            <td key={`prev-av-impostos-${idx}`} className="p-3 text-right text-muted-foreground">
+                              {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.impostos), prevData.vendasBrutas))}
+                            </td>
+                          )}
+                        </>
+                      ))}
                     </tr>
                     <tr className="border-b">
-                      <td className="p-3 pl-12" data-testid="label-comissoes">Comissões</td>
+                      <td className="p-3 pl-12 sticky left-0 bg-background z-10" data-testid="label-comissoes">Comissões</td>
                       <td className="p-3 text-right text-destructive" data-testid="value-comissoes">
                         ({formatCurrency(dreData.custosVariaveis.comissoes)})
                       </td>
@@ -501,13 +692,27 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.comissoes)))}
                         </td>
                       )}
+                      
+                      {/* Períodos anteriores */}
+                      {previousPeriodsData.map((prevData, idx) => (
+                        <>
+                          <td key={`prev-comissoes-${idx}`} className="p-3 text-right text-destructive">
+                            ({formatCurrency(prevData.custosVariaveis.comissoes)})
+                          </td>
+                          {config.analiseVertical && (
+                            <td key={`prev-av-comissoes-${idx}`} className="p-3 text-right text-muted-foreground">
+                              {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.comissoes), prevData.vendasBrutas))}
+                            </td>
+                          )}
+                        </>
+                      ))}
                     </tr>
                   </>
                 )}
 
                 {/* MARGEM DE CONTRIBUIÇÃO */}
                 <tr className="border-b bg-muted/30">
-                  <td className="p-3 font-semibold" data-testid="label-margem-contribuicao">MARGEM DE CONTRIBUIÇÃO</td>
+                  <td className="p-3 font-semibold sticky left-0 bg-background z-10" data-testid="label-margem-contribuicao">MARGEM DE CONTRIBUIÇÃO</td>
                   <td className="p-3 font-semibold text-right text-chart-2" data-testid="value-margem-contribuicao">
                     {formatCurrency(dreData.margemContribuicao)}
                   </td>
@@ -516,11 +721,25 @@ export default function DREPage() {
                       {formatPercent(calculateAV(dreData.margemContribuicao))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-margem-contribuicao-${idx}`} className="p-3 font-semibold text-right text-chart-2">
+                        {formatCurrency(prevData.margemContribuicao)}
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-margem-contribuicao-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(prevData.margemContribuicao, prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {/* DESPESAS OPERACIONAIS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('despesas')}>
-                  <td className="p-3 font-semibold flex items-center gap-2" data-testid="label-despesas-operacionais">
+                  <td className="p-3 font-semibold flex items-center gap-2 sticky left-0 bg-background z-10" data-testid="label-despesas-operacionais">
                     <Button 
                       size="icon" 
                       variant="ghost" 
@@ -539,11 +758,25 @@ export default function DREPage() {
                       {formatPercent(calculateAV(Math.abs(dreData.totalDespesasOperacionais)))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-despesas-operacionais-${idx}`} className="p-3 font-semibold text-right text-destructive">
+                        ({formatCurrency(prevData.totalDespesasOperacionais)})
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-despesas-operacionais-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(Math.abs(prevData.totalDespesasOperacionais), prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {expandedSections.has('despesas') && dreData.despesasOperacionais.map((desp, idx) => (
                   <tr key={idx} className="border-b">
-                    <td className="p-3 pl-12" data-testid={`label-despesa-${idx}`}>{desp.nome}</td>
+                    <td className="p-3 pl-12 sticky left-0 bg-background z-10" data-testid={`label-despesa-${idx}`}>{desp.nome}</td>
                     <td className="p-3 text-right text-destructive" data-testid={`value-despesa-${idx}`}>
                       ({formatCurrency(desp.valor)})
                     </td>
@@ -552,12 +785,26 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(desp.valor)))}
                       </td>
                     )}
+                    
+                    {/* Períodos anteriores */}
+                    {previousPeriodsData.map((prevData, prevIdx) => (
+                      <>
+                        <td key={`prev-despesa-${idx}-${prevIdx}`} className="p-3 text-right text-destructive">
+                          ({formatCurrency(prevData.despesasOperacionais[idx]?.valor || 0)})
+                        </td>
+                        {config.analiseVertical && (
+                          <td key={`prev-av-despesa-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground">
+                            {formatPercent(calculateAV(Math.abs(prevData.despesasOperacionais[idx]?.valor || 0), prevData.vendasBrutas))}
+                          </td>
+                        )}
+                      </>
+                    ))}
                   </tr>
                 ))}
 
                 {/* LUCRO OPERACIONAL */}
                 <tr className="border-b bg-muted/30">
-                  <td className="p-3 font-semibold" data-testid="label-lucro-operacional">LUCRO OPERACIONAL</td>
+                  <td className="p-3 font-semibold sticky left-0 bg-background z-10" data-testid="label-lucro-operacional">LUCRO OPERACIONAL</td>
                   <td className="p-3 font-semibold text-right text-chart-2" data-testid="value-lucro-operacional">
                     {formatCurrency(dreData.lucroOperacional)}
                   </td>
@@ -566,11 +813,25 @@ export default function DREPage() {
                       {formatPercent(calculateAV(dreData.lucroOperacional))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-lucro-operacional-${idx}`} className="p-3 font-semibold text-right text-chart-2">
+                        {formatCurrency(prevData.lucroOperacional)}
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-lucro-operacional-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(prevData.lucroOperacional, prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {/* SALDO NÃO OPERACIONAL - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('nao-op')}>
-                  <td className="p-3 font-semibold flex items-center gap-2" data-testid="label-saldo-nao-operacional">
+                  <td className="p-3 font-semibold flex items-center gap-2 sticky left-0 bg-background z-10" data-testid="label-saldo-nao-operacional">
                     <Button 
                       size="icon" 
                       variant="ghost" 
@@ -589,13 +850,27 @@ export default function DREPage() {
                       {formatPercent(calculateAV(dreData.saldoNaoOperacional))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-saldo-nao-operacional-${idx}`} className="p-3 font-semibold text-right">
+                        {formatCurrency(prevData.saldoNaoOperacional)}
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-saldo-nao-operacional-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(prevData.saldoNaoOperacional, prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {expandedSections.has('nao-op') && (
                   <>
                     {/* RECEITAS NÃO OPERACIONAIS */}
                     <tr className="border-b">
-                      <td className="p-3 pl-12 font-semibold" data-testid="label-receitas-nao-op">Receitas não operacionais</td>
+                      <td className="p-3 pl-12 font-semibold sticky left-0 bg-background z-10" data-testid="label-receitas-nao-op">Receitas não operacionais</td>
                       <td className="p-3 text-right font-semibold" data-testid="value-receitas-nao-op">
                         {formatCurrency(dreData.receitasNaoOperacionais.total)}
                       </td>
@@ -604,11 +879,25 @@ export default function DREPage() {
                           {formatPercent(calculateAV(dreData.receitasNaoOperacionais.total))}
                         </td>
                       )}
+                      
+                      {/* Períodos anteriores */}
+                      {previousPeriodsData.map((prevData, idx) => (
+                        <>
+                          <td key={`prev-receitas-nao-op-${idx}`} className="p-3 text-right font-semibold">
+                            {formatCurrency(prevData.receitasNaoOperacionais.total)}
+                          </td>
+                          {config.analiseVertical && (
+                            <td key={`prev-av-receitas-nao-op-${idx}`} className="p-3 text-right text-muted-foreground">
+                              {formatPercent(calculateAV(prevData.receitasNaoOperacionais.total, prevData.vendasBrutas))}
+                            </td>
+                          )}
+                        </>
+                      ))}
                     </tr>
 
                     {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
                       <tr key={idx} className="border-b">
-                        <td className="p-3 pl-16 text-sm" data-testid={`label-rec-nao-op-${idx}`}>
+                        <td className="p-3 pl-16 text-sm sticky left-0 bg-background z-10" data-testid={`label-rec-nao-op-${idx}`}>
                           {rec.nome}
                         </td>
                         <td className="p-3 text-right text-sm" data-testid={`value-rec-nao-op-${idx}`}>
@@ -619,12 +908,26 @@ export default function DREPage() {
                             {formatPercent(calculateAV(rec.valor))}
                           </td>
                         )}
+                        
+                        {/* Períodos anteriores */}
+                        {previousPeriodsData.map((prevData, prevIdx) => (
+                          <>
+                            <td key={`prev-rec-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-sm">
+                              {formatCurrency(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0)}
+                            </td>
+                            {config.analiseVertical && (
+                              <td key={`prev-av-rec-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground text-sm">
+                                {formatPercent(calculateAV(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0, prevData.vendasBrutas))}
+                              </td>
+                            )}
+                          </>
+                        ))}
                       </tr>
                     ))}
 
                     {/* DESPESAS NÃO OPERACIONAIS */}
                     <tr className="border-b">
-                      <td className="p-3 pl-12 font-semibold" data-testid="label-despesas-nao-op">Despesas não operacionais</td>
+                      <td className="p-3 pl-12 font-semibold sticky left-0 bg-background z-10" data-testid="label-despesas-nao-op">Despesas não operacionais</td>
                       <td className="p-3 text-right text-destructive font-semibold" data-testid="value-despesas-nao-op">
                         ({formatCurrency(dreData.despesasNaoOperacionais.total)})
                       </td>
@@ -633,11 +936,25 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(dreData.despesasNaoOperacionais.total)))}
                         </td>
                       )}
+                      
+                      {/* Períodos anteriores */}
+                      {previousPeriodsData.map((prevData, idx) => (
+                        <>
+                          <td key={`prev-despesas-nao-op-${idx}`} className="p-3 text-right text-destructive font-semibold">
+                            ({formatCurrency(prevData.despesasNaoOperacionais.total)})
+                          </td>
+                          {config.analiseVertical && (
+                            <td key={`prev-av-despesas-nao-op-${idx}`} className="p-3 text-right text-muted-foreground">
+                              {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.total), prevData.vendasBrutas))}
+                            </td>
+                          )}
+                        </>
+                      ))}
                     </tr>
 
                     {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
                       <tr key={idx} className="border-b">
-                        <td className="p-3 pl-16 text-sm" data-testid={`label-desp-nao-op-${idx}`}>
+                        <td className="p-3 pl-16 text-sm sticky left-0 bg-background z-10" data-testid={`label-desp-nao-op-${idx}`}>
                           {desp.nome}
                         </td>
                         <td className="p-3 text-right text-destructive text-sm" data-testid={`value-desp-nao-op-${idx}`}>
@@ -648,6 +965,20 @@ export default function DREPage() {
                             {formatPercent(calculateAV(Math.abs(desp.valor)))}
                           </td>
                         )}
+                        
+                        {/* Períodos anteriores */}
+                        {previousPeriodsData.map((prevData, prevIdx) => (
+                          <>
+                            <td key={`prev-desp-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-destructive text-sm">
+                              ({formatCurrency(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)})
+                            </td>
+                            {config.analiseVertical && (
+                              <td key={`prev-av-desp-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground text-sm">
+                                {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0), prevData.vendasBrutas))}
+                              </td>
+                            )}
+                          </>
+                        ))}
                       </tr>
                     ))}
                   </>
@@ -655,7 +986,7 @@ export default function DREPage() {
 
                 {/* RESULTADO LÍQUIDO MENSAL (R$) */}
                 <tr className="border-b bg-primary/10">
-                  <td className="p-3 font-bold" data-testid="label-resultado-liquido-rs">
+                  <td className="p-3 font-bold sticky left-0 bg-background z-10" data-testid="label-resultado-liquido-rs">
                     RESULTADO LÍQUIDO MENSAL (R$)
                   </td>
                   <td className="p-3 font-bold text-right text-lg text-chart-2" data-testid="value-resultado-liquido-rs">
@@ -666,11 +997,25 @@ export default function DREPage() {
                       {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-resultado-liquido-${idx}`} className="p-3 font-bold text-right text-lg text-chart-2">
+                        {formatCurrency(prevData.resultadoLiquidoMensal)}
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-resultado-liquido-${idx}`} className="p-3 font-bold text-right text-muted-foreground">
+                          {formatPercent(calculateAV(prevData.resultadoLiquidoMensal, prevData.vendasBrutas))}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
 
                 {/* RESULTADO LÍQUIDO MENSAL (%) */}
                 <tr className="border-b bg-primary/10">
-                  <td className="p-3 font-bold" data-testid="label-resultado-liquido-pct">
+                  <td className="p-3 font-bold sticky left-0 bg-background z-10" data-testid="label-resultado-liquido-pct">
                     RESULTADO LÍQUIDO MENSAL (%)
                   </td>
                   <td className="p-3 font-bold text-right text-lg text-chart-2" data-testid="value-resultado-liquido-pct">
@@ -681,6 +1026,20 @@ export default function DREPage() {
                       {formatPercent(dreData.margemLiquida)}
                     </td>
                   )}
+                  
+                  {/* Períodos anteriores */}
+                  {previousPeriodsData.map((prevData, idx) => (
+                    <>
+                      <td key={`prev-margem-liquida-${idx}`} className="p-3 font-bold text-right text-lg text-chart-2">
+                        {formatPercent(prevData.margemLiquida)}
+                      </td>
+                      {config.analiseVertical && (
+                        <td key={`prev-av-margem-liquida-${idx}`} className="p-3 font-bold text-right text-muted-foreground">
+                          {formatPercent(prevData.margemLiquida)}
+                        </td>
+                      )}
+                    </>
+                  ))}
                 </tr>
               </tbody>
             </table>
