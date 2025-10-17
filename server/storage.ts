@@ -1359,58 +1359,57 @@ export class DatabaseStorage implements IStorage {
     }
 
     // Buscar Impostos - REGRA: Simples Nacional evita duplicidade tributária
-    // 1. Primeiro verificar se existe Simples Nacional/DAS (campo MONEY direto)
-    const simplesNacionalField = custosVariaveisFields.find(f => 
-      f.fieldType === "MONEY" &&
-      (f.label.toLowerCase().includes("simples nacional") ||
-       f.label.toLowerCase().includes("das") ||
-       f.label.toLowerCase().includes("simples"))
+    const impostosParentField = custosVariaveisFields.find(f => 
+      (f.label.toLowerCase().includes("impostos") ||
+      f.label.toLowerCase().includes("tributos")) &&
+      (f.fieldType === "CALCULATED" || f.fieldType === "COMPOSITE")
     );
     
-    if (simplesNacionalField) {
-      const valorSimples = parseValue(valueMap.get(simplesNacionalField.id) || "0");
-      if (valorSimples > 0) {
-        // Empresa no Simples Nacional: DAS já inclui ICMS+PIS+Cofins
-        // Usar APENAS o valor do Simples, ignorar campos individuais
-        impostos = valorSimples;
-      } else {
-        // Simples zerado, calcular normalmente (caso seja Lucro Real/Presumido)
-        calcularImpostosIndividuais();
-      }
-    } else {
-      // Não tem Simples Nacional, calcular impostos individuais (Lucro Real/Presumido)
-      calcularImpostosIndividuais();
-    }
-    
-    // Função auxiliar para calcular impostos quando NÃO é Simples Nacional
-    function calcularImpostosIndividuais() {
-      const impostosParentField = custosVariaveisFields.find(f => 
-        (f.label.toLowerCase().includes("impostos") ||
-        f.label.toLowerCase().includes("tributos")) &&
-        (f.fieldType === "CALCULATED" || f.fieldType === "COMPOSITE")
+    if (impostosParentField) {
+      // Buscar todos os filhos MONEY de "Impostos"
+      const impostosFilhos = custosVariaveisFields.filter(f => 
+        f.parentFieldId === impostosParentField.id && 
+        f.fieldType === "MONEY"
       );
       
-      if (impostosParentField) {
-        // Se é CALCULATED/COMPOSITE, somar filhos MONEY (exceto Simples Nacional)
-        const impostosFilhos = custosVariaveisFields.filter(f => 
-          f.parentFieldId === impostosParentField.id && 
-          f.fieldType === "MONEY" &&
-          !f.label.toLowerCase().includes("simples nacional") &&
-          !f.label.toLowerCase().includes("das")
-        );
+      // Verificar se tem Simples Nacional entre os filhos
+      const simplesNacionalFilho = impostosFilhos.find(f => 
+        f.label.toLowerCase().includes("simples nacional") ||
+        f.label.toLowerCase().includes("das")
+      );
+      
+      if (simplesNacionalFilho) {
+        const valorSimples = parseValue(valueMap.get(simplesNacionalFilho.id) || "0");
+        if (valorSimples > 0) {
+          // Empresa no Simples Nacional: DAS já inclui ICMS+PIS+Cofins
+          // Usar APENAS Simples Nacional, ignorar ICMS/PIS/Cofins
+          impostos = valorSimples;
+        } else {
+          // Simples zerado, somar os outros impostos (ICMS, PIS, Cofins)
+          impostosFilhos
+            .filter(f => 
+              !f.label.toLowerCase().includes("simples nacional") &&
+              !f.label.toLowerCase().includes("das")
+            )
+            .forEach(filho => {
+              impostos += parseValue(valueMap.get(filho.id) || "0");
+            });
+        }
+      } else {
+        // Não tem Simples Nacional, somar todos os impostos normalmente
         impostosFilhos.forEach(filho => {
           impostos += parseValue(valueMap.get(filho.id) || "0");
         });
-      } else {
-        // Se não encontrou pai, buscar campo MONEY direto
-        const impostosField = custosVariaveisFields.find(f => 
-          (f.label.toLowerCase().includes("impostos") ||
-          f.label.toLowerCase().includes("tributos")) &&
-          f.fieldType === "MONEY"
-        );
-        if (impostosField) {
-          impostos = parseValue(valueMap.get(impostosField.id) || "0");
-        }
+      }
+    } else {
+      // Sem campo pai, buscar campo MONEY direto
+      const impostosField = custosVariaveisFields.find(f => 
+        (f.label.toLowerCase().includes("impostos") ||
+        f.label.toLowerCase().includes("tributos")) &&
+        f.fieldType === "MONEY"
+      );
+      if (impostosField) {
+        impostos = parseValue(valueMap.get(impostosField.id) || "0");
       }
     }
 
