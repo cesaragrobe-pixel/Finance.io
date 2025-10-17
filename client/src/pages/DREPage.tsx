@@ -34,7 +34,6 @@ interface DREData {
   saldoNaoOperacional: number
   resultadoLiquidoMensal: number
   margemLiquida: number
-  resultadoAcumuladoAno: number
 }
 
 export default function DREPage() {
@@ -379,16 +378,6 @@ export default function DREPage() {
                   </td>
                   <td className="p-3 font-bold text-right text-lg text-chart-2" data-testid="value-resultado-liquido-pct">
                     {formatPercent(dreData.margemLiquida)}
-                  </td>
-                </tr>
-
-                {/* RESULTADO LÍQ. ACUMULADO NO ANO (R$) */}
-                <tr className="border-b bg-muted/30">
-                  <td className="p-3 font-bold" data-testid="label-resultado-acumulado">
-                    RESULTADO LÍQ. ACUMULADO NO ANO (R$)
-                  </td>
-                  <td className="p-3 font-bold text-right text-chart-2" data-testid="value-resultado-acumulado">
-                    {formatCurrency(dreData.resultadoAcumuladoAno)}
                   </td>
                 </tr>
               </tbody>
