@@ -1365,15 +1365,21 @@ export class DatabaseStorage implements IStorage {
       (f.fieldType === "CALCULATED" || f.fieldType === "COMPOSITE")
     );
     
+    console.log('[DRE] Impostos Parent Field:', impostosParentField?.label, impostosParentField?.fieldType);
+    
     if (impostosParentField) {
       // Se é CALCULATED/COMPOSITE, somar filhos MONEY
       const impostosFilhos = custosVariaveisFields.filter(f => 
         f.parentFieldId === impostosParentField.id && 
         f.fieldType === "MONEY"
       );
+      console.log('[DRE] Impostos Filhos encontrados:', impostosFilhos.length);
       impostosFilhos.forEach(filho => {
-        impostos += parseValue(valueMap.get(filho.id) || "0");
+        const valor = parseValue(valueMap.get(filho.id) || "0");
+        console.log('[DRE] Imposto filho:', filho.label, 'Valor:', valor);
+        impostos += valor;
       });
+      console.log('[DRE] Total Impostos:', impostos);
     } else {
       // Se não encontrou pai, buscar campo MONEY direto
       const impostosField = custosVariaveisFields.find(f => 
@@ -1384,6 +1390,7 @@ export class DatabaseStorage implements IStorage {
       if (impostosField) {
         impostos = parseValue(valueMap.get(impostosField.id) || "0");
       }
+      console.log('[DRE] Impostos MONEY direto:', impostos);
     }
 
     // Buscar Comissões
