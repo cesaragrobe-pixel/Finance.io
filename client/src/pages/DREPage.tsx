@@ -377,14 +377,15 @@ export default function DREPage() {
 
       {/* DRE Table */}
       {dreData && (
-        <Card>
+        <Card className="w-full">
           <CardHeader className="bg-primary">
             <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
               DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0 overflow-x-auto overflow-y-visible">
-            <table className="w-full relative" style={{ minWidth: '800px' }}>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full relative" style={{ minWidth: '800px' }}>
               <thead>
                 <tr className="border-b bg-muted/50">
                   <th className="p-3 text-left font-semibold text-sm sticky left-0 bg-muted/50 z-10 min-w-[250px]">Descrição</th>
@@ -1042,6 +1043,7 @@ export default function DREPage() {
                 </tr>
               </tbody>
             </table>
+            </div>
           </CardContent>
       </Card>
       )}
