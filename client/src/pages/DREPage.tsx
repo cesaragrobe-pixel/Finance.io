@@ -327,12 +327,21 @@ export default function DREPage() {
         <Card>
           <CardHeader className="bg-primary">
             <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
-              DRE - Demonstração do Resultado do Exercício - {dreData.periodo}
+              DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
+              <thead>
+                <tr className="border-b bg-muted/50">
+                  <th className="p-3 text-left font-semibold text-sm">Descrição</th>
+                  <th className="p-3 text-right font-semibold text-sm">Valor (R$)</th>
+                  {config.analiseVertical && (
+                    <th className="p-3 text-right font-semibold text-sm text-muted-foreground">A.V. (%)</th>
+                  )}
+                </tr>
+              </thead>
               <tbody>
                 {/* VENDAS BRUTAS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('vendas')}>
