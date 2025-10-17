@@ -167,8 +167,8 @@ export default function DREPage() {
                 {/* CATEGORIAS DE VENDAS (indentadas) */}
                 {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
                   <tr key={idx} className="border-b">
-                    <td className="p-3 pl-12 text-muted-foreground" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
-                    <td className="p-3 text-right text-muted-foreground" data-testid={`value-categoria-${idx + 1}`}>
+                    <td className="p-3 pl-12" data-testid={`label-categoria-${idx + 1}`}>{cat.nome}</td>
+                    <td className="p-3 text-right" data-testid={`value-categoria-${idx + 1}`}>
                       {formatCurrency(cat.valor)}
                     </td>
                   </tr>
