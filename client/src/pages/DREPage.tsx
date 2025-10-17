@@ -383,16 +383,16 @@ export default function DREPage() {
               DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0 overflow-x-auto max-w-full">
-            <table className="w-full relative">
+          <CardContent className="p-0 overflow-x-auto overflow-y-visible">
+            <table className="w-full relative" style={{ minWidth: '800px' }}>
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="p-3 text-left font-semibold text-sm sticky left-0 bg-muted/50 z-10">Descrição</th>
+                  <th className="p-3 text-left font-semibold text-sm sticky left-0 bg-muted/50 z-10 min-w-[250px]">Descrição</th>
                   
                   {/* Período atual */}
-                  <th className="p-3 text-right font-semibold text-sm">{dreData?.periodo}</th>
+                  <th className="p-3 text-right font-semibold text-sm min-w-[140px]">{dreData?.periodo}</th>
                   {config.analiseVertical && (
-                    <th className="p-3 text-right font-semibold text-sm text-muted-foreground">A.V.</th>
+                    <th className="p-3 text-right font-semibold text-sm text-muted-foreground min-w-[80px]">A.V.</th>
                   )}
                   
                   {/* Períodos anteriores */}
