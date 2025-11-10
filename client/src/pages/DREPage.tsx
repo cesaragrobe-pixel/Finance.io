@@ -113,8 +113,6 @@ function GridRoot({ columns, children, className }: GridRootProps) {
   );
 }
 
-type GridRowVariant = 'header' | 'group' | 'detail' | 'total' | 'final';
-
 interface GridRowProps {
   variant: GridRowVariant;
   children: React.ReactNode;
@@ -124,32 +122,10 @@ interface GridRowProps {
 }
 
 function GridRow({ variant, children, onClick, interactive, className }: GridRowProps) {
-  const variantClasses: Record<GridRowVariant, string> = {
-    header: 'bg-muted/50 border-b',
-    group: 'bg-muted/30 border-b',
-    detail: 'bg-background border-b',
-    total: 'bg-muted/30 border-b',
-    final: 'bg-primary/10 border-b'
-  };
-  
   return (
-    <div 
-      className={cn(
-        'contents',
-        interactive && 'cursor-pointer hover-elevate',
-        variantClasses[variant],
-        className
-      )}
-      onClick={onClick}
-      style={{
-        '--row-bg': variant === 'detail' ? 'hsl(var(--background))' : 
-                    variant === 'header' ? 'hsl(var(--muted) / 0.5)' :
-                    variant === 'final' ? 'hsl(var(--primary) / 0.1)' :
-                    'hsl(var(--muted) / 0.3)'
-      } as React.CSSProperties}
-    >
+    <GridRowContext.Provider value={{ variant, interactive, onClick }}>
       {children}
-    </div>
+    </GridRowContext.Provider>
   );
 }
 
@@ -178,11 +154,25 @@ function GridCell({
   className,
   testId 
 }: GridCellProps) {
-  const stickyClasses = {
-    primary: `sticky left-0 z-20 bg-[var(--row-bg)]`,
-    secondary: `sticky z-20 bg-[var(--row-bg)]`,
-    tertiary: `sticky z-20 bg-[var(--row-bg)]`,
-    none: ''
+  const rowContext = useGridRowContext();
+  const { variant, interactive, onClick } = rowContext;
+  
+  // Map variant to background classes
+  const variantBgClasses: Record<GridRowVariant, string> = {
+    header: 'bg-muted/50',
+    group: 'bg-muted/30',
+    detail: 'bg-background',
+    total: 'bg-muted/30',
+    final: 'bg-primary/10'
+  };
+  
+  // Map variant to background color for sticky cells
+  const variantBgColors: Record<GridRowVariant, string> = {
+    header: 'hsl(var(--muted) / 0.5)',
+    group: 'hsl(var(--muted) / 0.3)',
+    detail: 'hsl(var(--background))',
+    total: 'hsl(var(--muted) / 0.3)',
+    final: 'hsl(var(--primary) / 0.1)'
   };
   
   const alignClasses = {
@@ -194,15 +184,20 @@ function GridCell({
   return (
     <div
       className={cn(
-        'p-3',
-        stickyClasses[sticky],
+        'p-3 border-b',
+        sticky !== 'none' ? 'sticky z-20' : variantBgClasses[variant],
         alignClasses[align],
         indent && 'pl-12',
         muted && 'text-muted-foreground',
         bold && 'font-semibold',
+        interactive && 'cursor-pointer hover-elevate',
         className
       )}
-      style={sticky !== 'none' && offset ? { left: `${offset}px` } : undefined}
+      style={sticky !== 'none' ? { 
+        left: `${offset}px`,
+        backgroundColor: variantBgColors[variant]
+      } : undefined}
+      onClick={interactive ? onClick : undefined}
       data-testid={testId}
     >
       {children}
