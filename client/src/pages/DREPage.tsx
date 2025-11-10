@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { CalendarIcon, Download, ChevronDown, ChevronRight, Settings } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 // Type para dados da DRE
 interface DREData {
@@ -45,6 +46,147 @@ interface DREConfig {
   analiseHorizontal: boolean
   comparativoCom: string
   mostrarPeriodos: string
+}
+
+// ============= GRID HELPERS =============
+function getGridTemplateColumns({ showAV, previousCount }: { showAV: boolean; previousCount: number }): string {
+  const baseColumns = ['300px', '140px'];
+  const avColumn = showAV ? ['90px'] : [];
+  const previousColumns = Array(previousCount).flatMap(() => 
+    showAV ? ['140px', '90px'] : ['140px']
+  );
+  
+  return [...baseColumns, ...avColumn, ...previousColumns]
+    .filter((col): col is string => col !== null)
+    .join(' ');
+}
+
+function getStickyOffsets({ showAV }: { showAV: boolean }): { descricao: number; periodoAtual: number; av: number } {
+  return {
+    descricao: 0,
+    periodoAtual: 300,
+    av: showAV ? 440 : 0
+  };
+}
+
+// ============= GRID COMPONENTS =============
+interface GridRootProps {
+  columns: string;
+  children: React.ReactNode;
+  className?: string;
+}
+
+function GridRoot({ columns, children, className }: GridRootProps) {
+  return (
+    <div className="overflow-x-auto w-full">
+      <div 
+        className={cn("grid min-w-max", className)}
+        style={{ 
+          gridTemplateColumns: columns,
+          gridAutoRows: 'auto'
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+type GridRowVariant = 'header' | 'group' | 'detail' | 'total' | 'final';
+
+interface GridRowProps {
+  variant: GridRowVariant;
+  children: React.ReactNode;
+  onClick?: () => void;
+  interactive?: boolean;
+  className?: string;
+}
+
+function GridRow({ variant, children, onClick, interactive, className }: GridRowProps) {
+  const variantClasses: Record<GridRowVariant, string> = {
+    header: 'bg-muted/50 border-b',
+    group: 'bg-muted/30 border-b',
+    detail: 'bg-background border-b',
+    total: 'bg-muted/30 border-b',
+    final: 'bg-primary/10 border-b'
+  };
+  
+  return (
+    <div 
+      className={cn(
+        'contents',
+        interactive && 'cursor-pointer hover-elevate',
+        variantClasses[variant],
+        className
+      )}
+      onClick={onClick}
+      style={{
+        '--row-bg': variant === 'detail' ? 'hsl(var(--background))' : 
+                    variant === 'header' ? 'hsl(var(--muted) / 0.5)' :
+                    variant === 'final' ? 'hsl(var(--primary) / 0.1)' :
+                    'hsl(var(--muted) / 0.3)'
+      } as React.CSSProperties}
+    >
+      {children}
+    </div>
+  );
+}
+
+type StickyLevel = 'primary' | 'secondary' | 'tertiary' | 'none';
+
+interface GridCellProps {
+  sticky?: StickyLevel;
+  offset?: number;
+  align?: 'start' | 'end' | 'center';
+  indent?: boolean;
+  muted?: boolean;
+  bold?: boolean;
+  children: React.ReactNode;
+  className?: string;
+  testId?: string;
+}
+
+function GridCell({ 
+  sticky = 'none', 
+  offset = 0, 
+  align = 'start', 
+  indent = false, 
+  muted = false,
+  bold = false,
+  children, 
+  className,
+  testId 
+}: GridCellProps) {
+  const stickyClasses = {
+    primary: `sticky left-0 z-20 bg-[var(--row-bg)]`,
+    secondary: `sticky z-20 bg-[var(--row-bg)]`,
+    tertiary: `sticky z-20 bg-[var(--row-bg)]`,
+    none: ''
+  };
+  
+  const alignClasses = {
+    start: 'text-left',
+    end: 'text-right',
+    center: 'text-center'
+  };
+  
+  return (
+    <div
+      className={cn(
+        'p-3',
+        stickyClasses[sticky],
+        alignClasses[align],
+        indent && 'pl-12',
+        muted && 'text-muted-foreground',
+        bold && 'font-semibold',
+        className
+      )}
+      style={sticky !== 'none' && offset ? { left: `${offset}px` } : undefined}
+      data-testid={testId}
+    >
+      {children}
+    </div>
+  );
 }
 
 export default function DREPage() {
@@ -375,7 +517,7 @@ export default function DREPage() {
         </Card>
       )}
 
-      {/* DRE Table */}
+      {/* DRE Grid */}
       {dreData && (
         <Card className="w-full min-w-0">
           <CardHeader className="bg-primary">
@@ -384,706 +526,651 @@ export default function DREPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="overflow-x-auto w-full">
-              <table className="min-w-max">
-              <thead>
-                <tr className="border-b bg-muted/50">
-                  <th className="sticky left-0 z-20 bg-muted/50 p-3 text-left font-semibold text-sm w-[300px]">
-                    Descrição
-                  </th>
-                  
-                  {/* Período atual - STICKY */}
-                  <th className="sticky left-[300px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm w-[140px]">
-                    {dreData?.periodo}
-                  </th>
-                  {config.analiseVertical && (
-                    <th className="sticky left-[440px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm text-muted-foreground w-[90px]">
-                      A.V.
-                    </th>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <th key={`period-${idx}`} className="p-3 text-right font-semibold text-sm">{prevData.periodo}</th>
-                      {config.analiseVertical && (
-                        <th key={`av-${idx}`} className="p-3 text-right font-semibold text-sm text-muted-foreground">A.V.</th>
-                      )}
-                    </>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {/* VENDAS BRUTAS - COLAPSÁVEL */}
-                <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('vendas')}>
-                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-vendas-brutas">
-                    <div className="flex items-center gap-2 p-3 font-semibold">
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-5 w-5"
-                        data-testid="button-toggle-vendas"
-                      >
-                        {expandedSections.has('vendas') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                      </Button>
-                      VENDAS BRUTAS
-                    </div>
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right w-[140px]" data-testid="value-vendas-brutas">
-                    {formatCurrency(dreData.vendasBrutas)}
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-vendas-brutas">
-                      {formatPercent(100)}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-vendas-brutas-${idx}`} className="p-3 font-semibold text-right">
-                        {formatCurrency(prevData.vendasBrutas)}
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-vendas-brutas-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(100)}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-
-                {/* CATEGORIAS DE VENDAS (indentadas) */}
-                {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
-                  <tr key={idx} className="border-b">
-                    <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid={`label-categoria-${idx + 1}`}>
-                      {cat.nome}
-                    </td>
-                    <td className="sticky left-[300px] z-20 bg-background p-3 text-right w-[140px]" data-testid={`value-categoria-${idx + 1}`}>
-                      {formatCurrency(cat.valor)}
-                    </td>
+            <GridRoot columns={getGridTemplateColumns({ 
+              showAV: config.analiseVertical, 
+              previousCount: previousPeriodsData.length 
+            })}>
+              {/* HEADER ROW */}
+              <GridRow variant="header">
+                <GridCell sticky="primary" offset={0} bold className="text-sm">
+                  Descrição
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold className="text-sm">
+                  {dreData?.periodo}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold className="text-sm">
+                    A.V.
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`header-prev-${idx}`}>
+                    <GridCell align="end" bold className="text-sm">{prevData.periodo}</GridCell>
                     {config.analiseVertical && (
-                      <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid={`av-categoria-${idx + 1}`}>
-                        {formatPercent(calculateAV(cat.valor))}
-                      </td>
+                      <GridCell align="end" muted bold className="text-sm">A.V.</GridCell>
                     )}
-                    
-                    {/* Períodos anteriores */}
-                    {previousPeriodsData.map((prevData, prevIdx) => (
-                      <>
-                        <td key={`prev-categoria-${idx}-${prevIdx}`} className="p-3 text-right">
-                          {formatCurrency(prevData.categorias[idx]?.valor || 0)}
-                        </td>
-                        {config.analiseVertical && (
-                          <td key={`prev-av-categoria-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(prevData.categorias[idx]?.valor || 0, prevData.vendasBrutas))}
-                          </td>
-                        )}
-                      </>
-                    ))}
-                  </tr>
+                  </React.Fragment>
                 ))}
+              </GridRow>
 
-                {/* DEDUÇÕES DAS VENDAS - COLAPSÁVEL */}
-                <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('deducoes')}>
-                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-deducoes-vendas">
-                    <div className="flex items-center gap-2 p-3 font-semibold">
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-5 w-5"
-                        data-testid="button-toggle-deducoes"
-                      >
-                        {expandedSections.has('deducoes') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                      </Button>
-                      DEDUÇÕES DAS VENDAS
-                    </div>
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive w-[140px]" data-testid="value-deducoes-vendas">
-                    ({formatCurrency(dreData.devolucoes + dreData.descontos)})
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-deducoes-vendas">
-                      {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-deducoes-${idx}`} className="p-3 font-semibold text-right text-destructive">
-                        ({formatCurrency(prevData.devolucoes + prevData.descontos)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-deducoes-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(Math.abs(prevData.devolucoes + prevData.descontos), prevData.vendasBrutas))}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-
-                {expandedSections.has('deducoes') && (
-                  <>
-                    <tr className="border-b">
-                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-devolucoes">
-                        (-) Devoluções de venda
-                      </td>
-                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-devolucoes">
-                        ({formatCurrency(dreData.devolucoes)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-devolucoes">
-                          {formatPercent(calculateAV(Math.abs(dreData.devolucoes)))}
-                        </td>
-                      )}
-                      
-                      {/* Períodos anteriores */}
-                      {previousPeriodsData.map((prevData, idx) => (
-                        <>
-                          <td key={`prev-devolucoes-${idx}`} className="p-3 text-right text-destructive">
-                            ({formatCurrency(prevData.devolucoes)})
-                          </td>
-                          {config.analiseVertical && (
-                            <td key={`prev-av-devolucoes-${idx}`} className="p-3 text-right text-muted-foreground">
-                              {formatPercent(calculateAV(Math.abs(prevData.devolucoes), prevData.vendasBrutas))}
-                            </td>
-                          )}
-                        </>
-                      ))}
-                    </tr>
-                    <tr className="border-b">
-                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-descontos">
-                        (-) Descontos concedidos
-                      </td>
-                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-descontos">
-                        ({formatCurrency(dreData.descontos)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-descontos">
-                          {formatPercent(calculateAV(Math.abs(dreData.descontos)))}
-                        </td>
-                      )}
-                      
-                      {/* Períodos anteriores */}
-                      {previousPeriodsData.map((prevData, idx) => (
-                        <>
-                          <td key={`prev-descontos-${idx}`} className="p-3 text-right text-destructive">
-                            ({formatCurrency(prevData.descontos)})
-                          </td>
-                          {config.analiseVertical && (
-                            <td key={`prev-av-descontos-${idx}`} className="p-3 text-right text-muted-foreground">
-                              {formatPercent(calculateAV(Math.abs(prevData.descontos), prevData.vendasBrutas))}
-                            </td>
-                          )}
-                        </>
-                      ))}
-                    </tr>
-                  </>
+              {/* VENDAS BRUTAS - COLAPSÁVEL */}
+              <GridRow variant="group" interactive onClick={() => toggleSection('vendas')}>
+                <GridCell sticky="primary" offset={0} className="p-0" testId="label-vendas-brutas">
+                  <div className="flex items-center gap-2 p-3 font-semibold">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-5 w-5"
+                      data-testid="button-toggle-vendas"
+                    >
+                      {expandedSections.has('vendas') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </Button>
+                    VENDAS BRUTAS
+                  </div>
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold testId="value-vendas-brutas">
+                  {formatCurrency(dreData.vendasBrutas)}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-vendas-brutas">
+                    {formatPercent(100)}
+                  </GridCell>
                 )}
-
-                {/* VENDAS LÍQUIDAS */}
-                <tr className="border-b bg-muted/30">
-                  <td className="sticky left-0 z-20 bg-background p-3 font-semibold w-[300px]" data-testid="label-vendas-liquidas">
-                    VENDAS LÍQUIDAS
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right w-[140px]" data-testid="value-vendas-liquidas">
-                    {formatCurrency(dreData.vendasLiquidas)}
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-vendas-liquidas">
-                      {formatPercent(calculateAV(dreData.vendasLiquidas))}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-vendas-liquidas-${idx}`} className="p-3 font-semibold text-right">
-                        {formatCurrency(prevData.vendasLiquidas)}
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-vendas-liquidas-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(prevData.vendasLiquidas, prevData.vendasBrutas))}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-
-                {/* CUSTOS VARIÁVEIS - COLAPSÁVEL */}
-                <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('custos')}>
-                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-custos-variaveis">
-                    <div className="flex items-center gap-2 p-3 font-semibold">
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-5 w-5"
-                        data-testid="button-toggle-custos"
-                      >
-                        {expandedSections.has('custos') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                      </Button>
-                      CUSTOS VARIÁVEIS
-                    </div>
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive w-[140px]" data-testid="value-custos-variaveis">
-                    ({formatCurrency(dreData.custosVariaveis.total)})
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-custos-variaveis">
-                      {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.total)))}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-custos-variaveis-${idx}`} className="p-3 font-semibold text-right text-destructive">
-                        ({formatCurrency(prevData.custosVariaveis.total)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-custos-variaveis-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.total), prevData.vendasBrutas))}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-
-                {expandedSections.has('custos') && (
-                  <>
-                    <tr className="border-b">
-                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-cmv">
-                        CMV
-                      </td>
-                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-cmv">
-                        ({formatCurrency(dreData.custosVariaveis.cmv)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-cmv">
-                          {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.cmv)))}
-                        </td>
-                      )}
-                      
-                      {/* Períodos anteriores */}
-                      {previousPeriodsData.map((prevData, idx) => (
-                        <>
-                          <td key={`prev-cmv-${idx}`} className="p-3 text-right text-destructive">
-                            ({formatCurrency(prevData.custosVariaveis.cmv)})
-                          </td>
-                          {config.analiseVertical && (
-                            <td key={`prev-av-cmv-${idx}`} className="p-3 text-right text-muted-foreground">
-                              {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.cmv), prevData.vendasBrutas))}
-                            </td>
-                          )}
-                        </>
-                      ))}
-                    </tr>
-                    <tr className="border-b">
-                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-impostos">
-                        Impostos
-                      </td>
-                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-impostos">
-                        ({formatCurrency(dreData.custosVariaveis.impostos)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-impostos">
-                          {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.impostos)))}
-                        </td>
-                      )}
-                      
-                      {/* Períodos anteriores */}
-                      {previousPeriodsData.map((prevData, idx) => (
-                        <>
-                          <td key={`prev-impostos-${idx}`} className="p-3 text-right text-destructive">
-                            ({formatCurrency(prevData.custosVariaveis.impostos)})
-                          </td>
-                          {config.analiseVertical && (
-                            <td key={`prev-av-impostos-${idx}`} className="p-3 text-right text-muted-foreground">
-                              {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.impostos), prevData.vendasBrutas))}
-                            </td>
-                          )}
-                        </>
-                      ))}
-                    </tr>
-                    <tr className="border-b">
-                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-comissoes">
-                        Comissões
-                      </td>
-                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-comissoes">
-                        ({formatCurrency(dreData.custosVariaveis.comissoes)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-comissoes">
-                          {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.comissoes)))}
-                        </td>
-                      )}
-                      
-                      {/* Períodos anteriores */}
-                      {previousPeriodsData.map((prevData, idx) => (
-                        <>
-                          <td key={`prev-comissoes-${idx}`} className="p-3 text-right text-destructive">
-                            ({formatCurrency(prevData.custosVariaveis.comissoes)})
-                          </td>
-                          {config.analiseVertical && (
-                            <td key={`prev-av-comissoes-${idx}`} className="p-3 text-right text-muted-foreground">
-                              {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.comissoes), prevData.vendasBrutas))}
-                            </td>
-                          )}
-                        </>
-                      ))}
-                    </tr>
-                  </>
-                )}
-
-                {/* MARGEM DE CONTRIBUIÇÃO */}
-                <tr className="border-b bg-muted/30">
-                  <td className="sticky left-0 z-20 bg-background p-3 font-semibold w-[300px]" data-testid="label-margem-contribuicao">
-                    MARGEM DE CONTRIBUIÇÃO
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-chart-2 w-[140px]" data-testid="value-margem-contribuicao">
-                    {formatCurrency(dreData.margemContribuicao)}
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-margem-contribuicao">
-                      {formatPercent(calculateAV(dreData.margemContribuicao))}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-margem-contribuicao-${idx}`} className="p-3 font-semibold text-right text-chart-2">
-                        {formatCurrency(prevData.margemContribuicao)}
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-margem-contribuicao-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(prevData.margemContribuicao, prevData.vendasBrutas))}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-
-                {/* DESPESAS OPERACIONAIS - COLAPSÁVEL */}
-                <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('despesas')}>
-                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-despesas-operacionais">
-                    <div className="flex items-center gap-2 p-3 font-semibold">
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-5 w-5"
-                        data-testid="button-toggle-despesas"
-                      >
-                        {expandedSections.has('despesas') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                      </Button>
-                      DESPESAS OPERACIONAIS (FIXAS)
-                    </div>
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive w-[140px]" data-testid="value-despesas-operacionais">
-                    ({formatCurrency(dreData.totalDespesasOperacionais)})
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-despesas-operacionais">
-                      {formatPercent(calculateAV(Math.abs(dreData.totalDespesasOperacionais)))}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-despesas-operacionais-${idx}`} className="p-3 font-semibold text-right text-destructive">
-                        ({formatCurrency(prevData.totalDespesasOperacionais)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-despesas-operacionais-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(Math.abs(prevData.totalDespesasOperacionais), prevData.vendasBrutas))}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-
-                {expandedSections.has('despesas') && dreData.despesasOperacionais.map((desp, idx) => (
-                  <tr key={idx} className="border-b">
-                    <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid={`label-despesa-${idx}`}>
-                      {desp.nome}
-                    </td>
-                    <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid={`value-despesa-${idx}`}>
-                      ({formatCurrency(desp.valor)})
-                    </td>
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`vendas-brutas-prev-${idx}`}>
+                    <GridCell align="end" bold>{formatCurrency(prevData.vendasBrutas)}</GridCell>
                     {config.analiseVertical && (
-                      <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid={`av-despesa-${idx}`}>
-                        {formatPercent(calculateAV(Math.abs(desp.valor)))}
-                      </td>
+                      <GridCell align="end" muted bold>{formatPercent(100)}</GridCell>
                     )}
-                    
-                    {/* Períodos anteriores */}
-                    {previousPeriodsData.map((prevData, prevIdx) => (
-                      <>
-                        <td key={`prev-despesa-${idx}-${prevIdx}`} className="p-3 text-right text-destructive">
-                          ({formatCurrency(prevData.despesasOperacionais[idx]?.valor || 0)})
-                        </td>
-                        {config.analiseVertical && (
-                          <td key={`prev-av-despesa-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(Math.abs(prevData.despesasOperacionais[idx]?.valor || 0), prevData.vendasBrutas))}
-                          </td>
-                        )}
-                      </>
-                    ))}
-                  </tr>
+                  </React.Fragment>
                 ))}
+              </GridRow>
 
-                {/* LUCRO OPERACIONAL */}
-                <tr className="border-b bg-muted/30">
-                  <td className="sticky left-0 z-20 bg-background p-3 font-semibold w-[300px]" data-testid="label-lucro-operacional">
-                    LUCRO OPERACIONAL
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-chart-2 w-[140px]" data-testid="value-lucro-operacional">
-                    {formatCurrency(dreData.lucroOperacional)}
-                  </td>
+              {/* CATEGORIAS DE VENDAS (indentadas) */}
+              {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
+                <GridRow key={`categoria-${idx}`} variant="detail">
+                  <GridCell sticky="primary" offset={0} indent testId={`label-categoria-${idx + 1}`}>
+                    {cat.nome}
+                  </GridCell>
+                  <GridCell sticky="secondary" offset={300} align="end" testId={`value-categoria-${idx + 1}`}>
+                    {formatCurrency(cat.valor)}
+                  </GridCell>
                   {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-lucro-operacional">
-                      {formatPercent(calculateAV(dreData.lucroOperacional))}
-                    </td>
+                    <GridCell sticky="tertiary" offset={440} align="end" muted testId={`av-categoria-${idx + 1}`}>
+                      {formatPercent(calculateAV(cat.valor))}
+                    </GridCell>
                   )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-lucro-operacional-${idx}`} className="p-3 font-semibold text-right text-chart-2">
-                        {formatCurrency(prevData.lucroOperacional)}
-                      </td>
+                  {previousPeriodsData.map((prevData, prevIdx) => (
+                    <React.Fragment key={`cat-${idx}-prev-${prevIdx}`}>
+                      <GridCell align="end">{formatCurrency(prevData.categorias[idx]?.valor || 0)}</GridCell>
                       {config.analiseVertical && (
-                        <td key={`prev-av-lucro-operacional-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(prevData.lucroOperacional, prevData.vendasBrutas))}
-                        </td>
+                        <GridCell align="end" muted>{formatPercent(calculateAV(prevData.categorias[idx]?.valor || 0, prevData.vendasBrutas))}</GridCell>
                       )}
-                    </>
+                    </React.Fragment>
                   ))}
-                </tr>
+                </GridRow>
+              ))}
 
-                {/* SALDO NÃO OPERACIONAL - COLAPSÁVEL */}
-                <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('nao-op')}>
-                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-saldo-nao-operacional">
-                    <div className="flex items-center gap-2 p-3 font-semibold">
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-5 w-5"
-                        data-testid="button-toggle-nao-op"
-                      >
-                        {expandedSections.has('nao-op') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                      </Button>
-                      SALDO NÃO OPERACIONAL
-                    </div>
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right w-[140px]" data-testid="value-saldo-nao-operacional">
-                    {formatCurrency(dreData.saldoNaoOperacional)}
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-saldo-nao-operacional">
-                      {formatPercent(calculateAV(dreData.saldoNaoOperacional))}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-saldo-nao-operacional-${idx}`} className="p-3 font-semibold text-right">
-                        {formatCurrency(prevData.saldoNaoOperacional)}
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-saldo-nao-operacional-${idx}`} className="p-3 font-semibold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(prevData.saldoNaoOperacional, prevData.vendasBrutas))}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-
-                {expandedSections.has('nao-op') && (
-                  <>
-                    {/* RECEITAS NÃO OPERACIONAIS */}
-                    <tr className="border-b">
-                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 font-semibold w-[300px]" data-testid="label-receitas-nao-op">
-                        Receitas não operacionais
-                      </td>
-                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right font-semibold w-[140px]" data-testid="value-receitas-nao-op">
-                        {formatCurrency(dreData.receitasNaoOperacionais.total)}
-                      </td>
-                      {config.analiseVertical && (
-                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-receitas-nao-op">
-                          {formatPercent(calculateAV(dreData.receitasNaoOperacionais.total))}
-                        </td>
-                      )}
-                      
-                      {/* Períodos anteriores */}
-                      {previousPeriodsData.map((prevData, idx) => (
-                        <>
-                          <td key={`prev-receitas-nao-op-${idx}`} className="p-3 text-right font-semibold">
-                            {formatCurrency(prevData.receitasNaoOperacionais.total)}
-                          </td>
-                          {config.analiseVertical && (
-                            <td key={`prev-av-receitas-nao-op-${idx}`} className="p-3 text-right text-muted-foreground">
-                              {formatPercent(calculateAV(prevData.receitasNaoOperacionais.total, prevData.vendasBrutas))}
-                            </td>
-                          )}
-                        </>
-                      ))}
-                    </tr>
-
-                    {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
-                      <tr key={idx} className="border-b">
-                        <td className="sticky left-0 z-20 bg-background p-3 pl-16 text-sm w-[300px]" data-testid={`label-rec-nao-op-${idx}`}>
-                          {rec.nome}
-                        </td>
-                        <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-sm w-[140px]" data-testid={`value-rec-nao-op-${idx}`}>
-                          {formatCurrency(rec.valor)}
-                        </td>
-                        {config.analiseVertical && (
-                          <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground text-sm w-[90px]" data-testid={`av-rec-nao-op-${idx}`}>
-                            {formatPercent(calculateAV(rec.valor))}
-                          </td>
-                        )}
-                        
-                        {/* Períodos anteriores */}
-                        {previousPeriodsData.map((prevData, prevIdx) => (
-                          <>
-                            <td key={`prev-rec-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-sm">
-                              {formatCurrency(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0)}
-                            </td>
-                            {config.analiseVertical && (
-                              <td key={`prev-av-rec-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground text-sm">
-                                {formatPercent(calculateAV(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0, prevData.vendasBrutas))}
-                              </td>
-                            )}
-                          </>
-                        ))}
-                      </tr>
-                    ))}
-
-                    {/* DESPESAS NÃO OPERACIONAIS */}
-                    <tr className="border-b">
-                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 font-semibold w-[300px]" data-testid="label-despesas-nao-op">
-                        Despesas não operacionais
-                      </td>
-                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive font-semibold w-[140px]" data-testid="value-despesas-nao-op">
-                        ({formatCurrency(dreData.despesasNaoOperacionais.total)})
-                      </td>
-                      {config.analiseVertical && (
-                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-despesas-nao-op">
-                          {formatPercent(calculateAV(Math.abs(dreData.despesasNaoOperacionais.total)))}
-                        </td>
-                      )}
-                      
-                      {/* Períodos anteriores */}
-                      {previousPeriodsData.map((prevData, idx) => (
-                        <>
-                          <td key={`prev-despesas-nao-op-${idx}`} className="p-3 text-right text-destructive font-semibold">
-                            ({formatCurrency(prevData.despesasNaoOperacionais.total)})
-                          </td>
-                          {config.analiseVertical && (
-                            <td key={`prev-av-despesas-nao-op-${idx}`} className="p-3 text-right text-muted-foreground">
-                              {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.total), prevData.vendasBrutas))}
-                            </td>
-                          )}
-                        </>
-                      ))}
-                    </tr>
-
-                    {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
-                      <tr key={idx} className="border-b">
-                        <td className="sticky left-0 z-20 bg-background p-3 pl-16 text-sm w-[300px]" data-testid={`label-desp-nao-op-${idx}`}>
-                          {desp.nome}
-                        </td>
-                        <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive text-sm w-[140px]" data-testid={`value-desp-nao-op-${idx}`}>
-                          ({formatCurrency(desp.valor)})
-                        </td>
-                        {config.analiseVertical && (
-                          <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground text-sm w-[90px]" data-testid={`av-desp-nao-op-${idx}`}>
-                            {formatPercent(calculateAV(Math.abs(desp.valor)))}
-                          </td>
-                        )}
-                        
-                        {/* Períodos anteriores */}
-                        {previousPeriodsData.map((prevData, prevIdx) => (
-                          <>
-                            <td key={`prev-desp-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-destructive text-sm">
-                              ({formatCurrency(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)})
-                            </td>
-                            {config.analiseVertical && (
-                              <td key={`prev-av-desp-nao-op-${idx}-${prevIdx}`} className="p-3 text-right text-muted-foreground text-sm">
-                                {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0), prevData.vendasBrutas))}
-                              </td>
-                            )}
-                          </>
-                        ))}
-                      </tr>
-                    ))}
-                  </>
+              {/* DEDUÇÕES DAS VENDAS - COLAPSÁVEL */}
+              <GridRow variant="group" interactive onClick={() => toggleSection('deducoes')}>
+                <GridCell sticky="primary" offset={0} className="p-0" testId="label-deducoes-vendas">
+                  <div className="flex items-center gap-2 p-3 font-semibold">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-5 w-5"
+                      data-testid="button-toggle-deducoes"
+                    >
+                      {expandedSections.has('deducoes') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </Button>
+                    DEDUÇÕES DAS VENDAS
+                  </div>
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-deducoes-vendas">
+                  ({formatCurrency(dreData.devolucoes + dreData.descontos)})
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-deducoes-vendas">
+                    {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
+                  </GridCell>
                 )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`deducoes-prev-${idx}`}>
+                    <GridCell align="end" bold className="text-destructive">
+                      ({formatCurrency(prevData.devolucoes + prevData.descontos)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted bold>
+                        {formatPercent(calculateAV(Math.abs(prevData.devolucoes + prevData.descontos), prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
 
-                {/* RESULTADO LÍQUIDO MENSAL (R$) */}
-                <tr className="border-b bg-primary/10">
-                  <td className="sticky left-0 z-20 bg-background p-3 font-bold w-[300px]" data-testid="label-resultado-liquido-rs">
-                    RESULTADO LÍQUIDO MENSAL (R$)
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-bold text-right text-lg text-chart-2 w-[140px]" data-testid="value-resultado-liquido-rs">
-                    {formatCurrency(dreData.resultadoLiquidoMensal)}
-                  </td>
+              {expandedSections.has('deducoes') && (
+                <>
+                  <GridRow variant="detail">
+                    <GridCell sticky="primary" offset={0} indent testId="label-devolucoes">
+                      (-) Devoluções de venda
+                    </GridCell>
+                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-devolucoes">
+                      ({formatCurrency(dreData.devolucoes)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-devolucoes">
+                        {formatPercent(calculateAV(Math.abs(dreData.devolucoes)))}
+                      </GridCell>
+                    )}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <React.Fragment key={`devolucoes-prev-${idx}`}>
+                        <GridCell align="end" className="text-destructive">
+                          ({formatCurrency(prevData.devolucoes)})
+                        </GridCell>
+                        {config.analiseVertical && (
+                          <GridCell align="end" muted>
+                            {formatPercent(calculateAV(Math.abs(prevData.devolucoes), prevData.vendasBrutas))}
+                          </GridCell>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </GridRow>
+                  <GridRow variant="detail">
+                    <GridCell sticky="primary" offset={0} indent testId="label-descontos">
+                      (-) Descontos concedidos
+                    </GridCell>
+                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-descontos">
+                      ({formatCurrency(dreData.descontos)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-descontos">
+                        {formatPercent(calculateAV(Math.abs(dreData.descontos)))}
+                      </GridCell>
+                    )}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <React.Fragment key={`descontos-prev-${idx}`}>
+                        <GridCell align="end" className="text-destructive">
+                          ({formatCurrency(prevData.descontos)})
+                        </GridCell>
+                        {config.analiseVertical && (
+                          <GridCell align="end" muted>
+                            {formatPercent(calculateAV(Math.abs(prevData.descontos), prevData.vendasBrutas))}
+                          </GridCell>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </GridRow>
+                </>
+              )}
+
+              {/* VENDAS LÍQUIDAS */}
+              <GridRow variant="total">
+                <GridCell sticky="primary" offset={0} bold testId="label-vendas-liquidas">
+                  VENDAS LÍQUIDAS
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold testId="value-vendas-liquidas">
+                  {formatCurrency(dreData.vendasLiquidas)}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-vendas-liquidas">
+                    {formatPercent(calculateAV(dreData.vendasLiquidas))}
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`vendas-liquidas-prev-${idx}`}>
+                    <GridCell align="end" bold>
+                      {formatCurrency(prevData.vendasLiquidas)}
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted bold>
+                        {formatPercent(calculateAV(prevData.vendasLiquidas, prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+
+              {/* CUSTOS VARIÁVEIS - COLAPSÁVEL */}
+              <GridRow variant="group" interactive onClick={() => toggleSection('custos')}>
+                <GridCell sticky="primary" offset={0} className="p-0" testId="label-custos-variaveis">
+                  <div className="flex items-center gap-2 p-3 font-semibold">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-5 w-5"
+                      data-testid="button-toggle-custos"
+                    >
+                      {expandedSections.has('custos') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </Button>
+                    CUSTOS VARIÁVEIS
+                  </div>
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-custos-variaveis">
+                  ({formatCurrency(dreData.custosVariaveis.total)})
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-custos-variaveis">
+                    {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.total)))}
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`custos-variaveis-prev-${idx}`}>
+                    <GridCell align="end" bold className="text-destructive">
+                      ({formatCurrency(prevData.custosVariaveis.total)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted bold>
+                        {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.total), prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+
+              {expandedSections.has('custos') && (
+                <>
+                  <GridRow variant="detail">
+                    <GridCell sticky="primary" offset={0} indent testId="label-cmv">
+                      CMV
+                    </GridCell>
+                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-cmv">
+                      ({formatCurrency(dreData.custosVariaveis.cmv)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-cmv">
+                        {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.cmv)))}
+                      </GridCell>
+                    )}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <React.Fragment key={`cmv-prev-${idx}`}>
+                        <GridCell align="end" className="text-destructive">
+                          ({formatCurrency(prevData.custosVariaveis.cmv)})
+                        </GridCell>
+                        {config.analiseVertical && (
+                          <GridCell align="end" muted>
+                            {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.cmv), prevData.vendasBrutas))}
+                          </GridCell>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </GridRow>
+                  <GridRow variant="detail">
+                    <GridCell sticky="primary" offset={0} indent testId="label-impostos">
+                      Impostos
+                    </GridCell>
+                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-impostos">
+                      ({formatCurrency(dreData.custosVariaveis.impostos)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-impostos">
+                        {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.impostos)))}
+                      </GridCell>
+                    )}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <React.Fragment key={`impostos-prev-${idx}`}>
+                        <GridCell align="end" className="text-destructive">
+                          ({formatCurrency(prevData.custosVariaveis.impostos)})
+                        </GridCell>
+                        {config.analiseVertical && (
+                          <GridCell align="end" muted>
+                            {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.impostos), prevData.vendasBrutas))}
+                          </GridCell>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </GridRow>
+                  <GridRow variant="detail">
+                    <GridCell sticky="primary" offset={0} indent testId="label-comissoes">
+                      Comissões
+                    </GridCell>
+                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-comissoes">
+                      ({formatCurrency(dreData.custosVariaveis.comissoes)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-comissoes">
+                        {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.comissoes)))}
+                      </GridCell>
+                    )}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <React.Fragment key={`comissoes-prev-${idx}`}>
+                        <GridCell align="end" className="text-destructive">
+                          ({formatCurrency(prevData.custosVariaveis.comissoes)})
+                        </GridCell>
+                        {config.analiseVertical && (
+                          <GridCell align="end" muted>
+                            {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.comissoes), prevData.vendasBrutas))}
+                          </GridCell>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </GridRow>
+                </>
+              )}
+
+              {/* MARGEM DE CONTRIBUIÇÃO */}
+              <GridRow variant="total">
+                <GridCell sticky="primary" offset={0} bold testId="label-margem-contribuicao">
+                  MARGEM DE CONTRIBUIÇÃO
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold className="text-chart-2" testId="value-margem-contribuicao">
+                  {formatCurrency(dreData.margemContribuicao)}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-margem-contribuicao">
+                    {formatPercent(calculateAV(dreData.margemContribuicao))}
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`margem-contribuicao-prev-${idx}`}>
+                    <GridCell align="end" bold className="text-chart-2">
+                      {formatCurrency(prevData.margemContribuicao)}
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted bold>
+                        {formatPercent(calculateAV(prevData.margemContribuicao, prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+
+              {/* DESPESAS OPERACIONAIS - COLAPSÁVEL */}
+              <GridRow variant="group" interactive onClick={() => toggleSection('despesas')}>
+                <GridCell sticky="primary" offset={0} className="p-0" testId="label-despesas-operacionais">
+                  <div className="flex items-center gap-2 p-3 font-semibold">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-5 w-5"
+                      data-testid="button-toggle-despesas"
+                    >
+                      {expandedSections.has('despesas') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </Button>
+                    DESPESAS OPERACIONAIS (FIXAS)
+                  </div>
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-despesas-operacionais">
+                  ({formatCurrency(dreData.totalDespesasOperacionais)})
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-despesas-operacionais">
+                    {formatPercent(calculateAV(Math.abs(dreData.totalDespesasOperacionais)))}
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`despesas-operacionais-prev-${idx}`}>
+                    <GridCell align="end" bold className="text-destructive">
+                      ({formatCurrency(prevData.totalDespesasOperacionais)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted bold>
+                        {formatPercent(calculateAV(Math.abs(prevData.totalDespesasOperacionais), prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+
+              {expandedSections.has('despesas') && dreData.despesasOperacionais.map((desp, idx) => (
+                <GridRow key={`despesa-${idx}`} variant="detail">
+                  <GridCell sticky="primary" offset={0} indent testId={`label-despesa-${idx}`}>
+                    {desp.nome}
+                  </GridCell>
+                  <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId={`value-despesa-${idx}`}>
+                    ({formatCurrency(desp.valor)})
+                  </GridCell>
                   {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-bold text-right text-muted-foreground w-[90px]" data-testid="av-resultado-liquido-rs">
-                      {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
-                    </td>
+                    <GridCell sticky="tertiary" offset={440} align="end" muted testId={`av-despesa-${idx}`}>
+                      {formatPercent(calculateAV(Math.abs(desp.valor)))}
+                    </GridCell>
                   )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-resultado-liquido-${idx}`} className="p-3 font-bold text-right text-lg text-chart-2">
-                        {formatCurrency(prevData.resultadoLiquidoMensal)}
-                      </td>
+                  {previousPeriodsData.map((prevData, prevIdx) => (
+                    <React.Fragment key={`despesa-${idx}-prev-${prevIdx}`}>
+                      <GridCell align="end" className="text-destructive">
+                        ({formatCurrency(prevData.despesasOperacionais[idx]?.valor || 0)})
+                      </GridCell>
                       {config.analiseVertical && (
-                        <td key={`prev-av-resultado-liquido-${idx}`} className="p-3 font-bold text-right text-muted-foreground">
-                          {formatPercent(calculateAV(prevData.resultadoLiquidoMensal, prevData.vendasBrutas))}
-                        </td>
+                        <GridCell align="end" muted>
+                          {formatPercent(calculateAV(Math.abs(prevData.despesasOperacionais[idx]?.valor || 0), prevData.vendasBrutas))}
+                        </GridCell>
                       )}
-                    </>
+                    </React.Fragment>
                   ))}
-                </tr>
+                </GridRow>
+              ))}
 
-                {/* RESULTADO LÍQUIDO MENSAL (%) */}
-                <tr className="border-b bg-primary/10">
-                  <td className="sticky left-0 z-20 bg-background p-3 font-bold w-[300px]" data-testid="label-resultado-liquido-pct">
-                    RESULTADO LÍQUIDO MENSAL (%)
-                  </td>
-                  <td className="sticky left-[300px] z-20 bg-background p-3 font-bold text-right text-lg text-chart-2 w-[140px]" data-testid="value-resultado-liquido-pct">
+              {/* LUCRO OPERACIONAL */}
+              <GridRow variant="total">
+                <GridCell sticky="primary" offset={0} bold testId="label-lucro-operacional">
+                  LUCRO OPERACIONAL
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold className="text-chart-2" testId="value-lucro-operacional">
+                  {formatCurrency(dreData.lucroOperacional)}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-lucro-operacional">
+                    {formatPercent(calculateAV(dreData.lucroOperacional))}
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`lucro-operacional-prev-${idx}`}>
+                    <GridCell align="end" bold className="text-chart-2">
+                      {formatCurrency(prevData.lucroOperacional)}
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted bold>
+                        {formatPercent(calculateAV(prevData.lucroOperacional, prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+
+              {/* SALDO NÃO OPERACIONAL - COLAPSÁVEL */}
+              <GridRow variant="group" interactive onClick={() => toggleSection('nao-op')}>
+                <GridCell sticky="primary" offset={0} className="p-0" testId="label-saldo-nao-operacional">
+                  <div className="flex items-center gap-2 p-3 font-semibold">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-5 w-5"
+                      data-testid="button-toggle-nao-op"
+                    >
+                      {expandedSections.has('nao-op') ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </Button>
+                    SALDO NÃO OPERACIONAL
+                  </div>
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" bold testId="value-saldo-nao-operacional">
+                  {formatCurrency(dreData.saldoNaoOperacional)}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-saldo-nao-operacional">
+                    {formatPercent(calculateAV(dreData.saldoNaoOperacional))}
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`saldo-nao-operacional-prev-${idx}`}>
+                    <GridCell align="end" bold>
+                      {formatCurrency(prevData.saldoNaoOperacional)}
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted bold>
+                        {formatPercent(calculateAV(prevData.saldoNaoOperacional, prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+
+              {expandedSections.has('nao-op') && (
+                <>
+                  {/* RECEITAS NÃO OPERACIONAIS */}
+                  <GridRow variant="detail">
+                    <GridCell sticky="primary" offset={0} indent bold testId="label-receitas-nao-op">
+                      Receitas não operacionais
+                    </GridCell>
+                    <GridCell sticky="secondary" offset={300} align="end" bold testId="value-receitas-nao-op">
+                      {formatCurrency(dreData.receitasNaoOperacionais.total)}
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-receitas-nao-op">
+                        {formatPercent(calculateAV(dreData.receitasNaoOperacionais.total))}
+                      </GridCell>
+                    )}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <React.Fragment key={`receitas-nao-op-prev-${idx}`}>
+                        <GridCell align="end" bold>
+                          {formatCurrency(prevData.receitasNaoOperacionais.total)}
+                        </GridCell>
+                        {config.analiseVertical && (
+                          <GridCell align="end" muted>
+                            {formatPercent(calculateAV(prevData.receitasNaoOperacionais.total, prevData.vendasBrutas))}
+                          </GridCell>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </GridRow>
+
+                  {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
+                    <GridRow key={`rec-nao-op-${idx}`} variant="detail">
+                      <GridCell sticky="primary" offset={0} indent className="pl-16 text-sm" testId={`label-rec-nao-op-${idx}`}>
+                        {rec.nome}
+                      </GridCell>
+                      <GridCell sticky="secondary" offset={300} align="end" className="text-sm" testId={`value-rec-nao-op-${idx}`}>
+                        {formatCurrency(rec.valor)}
+                      </GridCell>
+                      {config.analiseVertical && (
+                        <GridCell sticky="tertiary" offset={440} align="end" muted className="text-sm" testId={`av-rec-nao-op-${idx}`}>
+                          {formatPercent(calculateAV(rec.valor))}
+                        </GridCell>
+                      )}
+                      {previousPeriodsData.map((prevData, prevIdx) => (
+                        <React.Fragment key={`rec-nao-op-${idx}-prev-${prevIdx}`}>
+                          <GridCell align="end" className="text-sm">
+                            {formatCurrency(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0)}
+                          </GridCell>
+                          {config.analiseVertical && (
+                            <GridCell align="end" muted className="text-sm">
+                              {formatPercent(calculateAV(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0, prevData.vendasBrutas))}
+                            </GridCell>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </GridRow>
+                  ))}
+
+                  {/* DESPESAS NÃO OPERACIONAIS */}
+                  <GridRow variant="detail">
+                    <GridCell sticky="primary" offset={0} indent bold testId="label-despesas-nao-op">
+                      Despesas não operacionais
+                    </GridCell>
+                    <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-despesas-nao-op">
+                      ({formatCurrency(dreData.despesasNaoOperacionais.total)})
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-despesas-nao-op">
+                        {formatPercent(calculateAV(Math.abs(dreData.despesasNaoOperacionais.total)))}
+                      </GridCell>
+                    )}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <React.Fragment key={`despesas-nao-op-prev-${idx}`}>
+                        <GridCell align="end" bold className="text-destructive">
+                          ({formatCurrency(prevData.despesasNaoOperacionais.total)})
+                        </GridCell>
+                        {config.analiseVertical && (
+                          <GridCell align="end" muted>
+                            {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.total), prevData.vendasBrutas))}
+                          </GridCell>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </GridRow>
+
+                  {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
+                    <GridRow key={`desp-nao-op-${idx}`} variant="detail">
+                      <GridCell sticky="primary" offset={0} indent className="pl-16 text-sm" testId={`label-desp-nao-op-${idx}`}>
+                        {desp.nome}
+                      </GridCell>
+                      <GridCell sticky="secondary" offset={300} align="end" className="text-destructive text-sm" testId={`value-desp-nao-op-${idx}`}>
+                        ({formatCurrency(desp.valor)})
+                      </GridCell>
+                      {config.analiseVertical && (
+                        <GridCell sticky="tertiary" offset={440} align="end" muted className="text-sm" testId={`av-desp-nao-op-${idx}`}>
+                          {formatPercent(calculateAV(Math.abs(desp.valor)))}
+                        </GridCell>
+                      )}
+                      {previousPeriodsData.map((prevData, prevIdx) => (
+                        <React.Fragment key={`desp-nao-op-${idx}-prev-${prevIdx}`}>
+                          <GridCell align="end" className="text-destructive text-sm">
+                            ({formatCurrency(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)})
+                          </GridCell>
+                          {config.analiseVertical && (
+                            <GridCell align="end" muted className="text-sm">
+                              {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0), prevData.vendasBrutas))}
+                            </GridCell>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </GridRow>
+                  ))}
+                </>
+              )}
+
+              {/* RESULTADO LÍQUIDO MENSAL (R$) */}
+              <GridRow variant="final">
+                <GridCell sticky="primary" offset={0} className="font-bold" testId="label-resultado-liquido-rs">
+                  RESULTADO LÍQUIDO MENSAL (R$)
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" className="font-bold text-lg text-chart-2" testId="value-resultado-liquido-rs">
+                  {formatCurrency(dreData.resultadoLiquidoMensal)}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted className="font-bold" testId="av-resultado-liquido-rs">
+                    {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`resultado-liquido-prev-${idx}`}>
+                    <GridCell align="end" className="font-bold text-lg text-chart-2">
+                      {formatCurrency(prevData.resultadoLiquidoMensal)}
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted className="font-bold">
+                        {formatPercent(calculateAV(prevData.resultadoLiquidoMensal, prevData.vendasBrutas))}
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+
+              {/* RESULTADO LÍQUIDO MENSAL (%) */}
+              <GridRow variant="final">
+                <GridCell sticky="primary" offset={0} className="font-bold" testId="label-resultado-liquido-pct">
+                  RESULTADO LÍQUIDO MENSAL (%)
+                </GridCell>
+                <GridCell sticky="secondary" offset={300} align="end" className="font-bold text-lg text-chart-2" testId="value-resultado-liquido-pct">
+                  {formatPercent(dreData.margemLiquida)}
+                </GridCell>
+                {config.analiseVertical && (
+                  <GridCell sticky="tertiary" offset={440} align="end" muted className="font-bold" testId="av-margem-liquida">
                     {formatPercent(dreData.margemLiquida)}
-                  </td>
-                  {config.analiseVertical && (
-                    <td className="sticky left-[440px] z-20 bg-background p-3 font-bold text-right text-muted-foreground w-[90px]" data-testid="av-margem-liquida">
-                      {formatPercent(dreData.margemLiquida)}
-                    </td>
-                  )}
-                  
-                  {/* Períodos anteriores */}
-                  {previousPeriodsData.map((prevData, idx) => (
-                    <>
-                      <td key={`prev-margem-liquida-${idx}`} className="p-3 font-bold text-right text-lg text-chart-2">
+                  </GridCell>
+                )}
+                {previousPeriodsData.map((prevData, idx) => (
+                  <React.Fragment key={`margem-liquida-prev-${idx}`}>
+                    <GridCell align="end" className="font-bold text-lg text-chart-2">
+                      {formatPercent(prevData.margemLiquida)}
+                    </GridCell>
+                    {config.analiseVertical && (
+                      <GridCell align="end" muted className="font-bold">
                         {formatPercent(prevData.margemLiquida)}
-                      </td>
-                      {config.analiseVertical && (
-                        <td key={`prev-av-margem-liquida-${idx}`} className="p-3 font-bold text-right text-muted-foreground">
-                          {formatPercent(prevData.margemLiquida)}
-                        </td>
-                      )}
-                    </>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-            </div>
+                      </GridCell>
+                    )}
+                  </React.Fragment>
+                ))}
+              </GridRow>
+            </GridRoot>
           </CardContent>
       </Card>
       )}
