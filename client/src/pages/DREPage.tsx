@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, Fragment } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -544,12 +544,12 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`header-prev-${idx}`}>
+                  <Fragment key={`header-prev-${idx}`}>
                     <GridCell align="end" bold className="text-sm">{prevData.periodo}</GridCell>
                     {config.analiseVertical && (
                       <GridCell align="end" muted bold className="text-sm">A.V.</GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -577,12 +577,12 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`vendas-brutas-prev-${idx}`}>
+                  <Fragment key={`vendas-brutas-prev-${idx}`}>
                     <GridCell align="end" bold>{formatCurrency(prevData.vendasBrutas)}</GridCell>
                     {config.analiseVertical && (
                       <GridCell align="end" muted bold>{formatPercent(100)}</GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -601,12 +601,12 @@ export default function DREPage() {
                     </GridCell>
                   )}
                   {previousPeriodsData.map((prevData, prevIdx) => (
-                    <React.Fragment key={`cat-${idx}-prev-${prevIdx}`}>
+                    <Fragment key={`cat-${idx}-prev-${prevIdx}`}>
                       <GridCell align="end">{formatCurrency(prevData.categorias[idx]?.valor || 0)}</GridCell>
                       {config.analiseVertical && (
                         <GridCell align="end" muted>{formatPercent(calculateAV(prevData.categorias[idx]?.valor || 0, prevData.vendasBrutas))}</GridCell>
                       )}
-                    </React.Fragment>
+                    </Fragment>
                   ))}
                 </GridRow>
               ))}
@@ -635,7 +635,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`deducoes-prev-${idx}`}>
+                  <Fragment key={`deducoes-prev-${idx}`}>
                     <GridCell align="end" bold className="text-destructive">
                       ({formatCurrency(prevData.devolucoes + prevData.descontos)})
                     </GridCell>
@@ -644,7 +644,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(prevData.devolucoes + prevData.descontos), prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -663,7 +663,7 @@ export default function DREPage() {
                       </GridCell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
-                      <React.Fragment key={`devolucoes-prev-${idx}`}>
+                      <Fragment key={`devolucoes-prev-${idx}`}>
                         <GridCell align="end" className="text-destructive">
                           ({formatCurrency(prevData.devolucoes)})
                         </GridCell>
@@ -672,7 +672,7 @@ export default function DREPage() {
                             {formatPercent(calculateAV(Math.abs(prevData.devolucoes), prevData.vendasBrutas))}
                           </GridCell>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                   </GridRow>
                   <GridRow variant="detail">
@@ -688,7 +688,7 @@ export default function DREPage() {
                       </GridCell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
-                      <React.Fragment key={`descontos-prev-${idx}`}>
+                      <Fragment key={`descontos-prev-${idx}`}>
                         <GridCell align="end" className="text-destructive">
                           ({formatCurrency(prevData.descontos)})
                         </GridCell>
@@ -697,7 +697,7 @@ export default function DREPage() {
                             {formatPercent(calculateAV(Math.abs(prevData.descontos), prevData.vendasBrutas))}
                           </GridCell>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                   </GridRow>
                 </>
@@ -717,7 +717,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`vendas-liquidas-prev-${idx}`}>
+                  <Fragment key={`vendas-liquidas-prev-${idx}`}>
                     <GridCell align="end" bold>
                       {formatCurrency(prevData.vendasLiquidas)}
                     </GridCell>
@@ -726,7 +726,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(prevData.vendasLiquidas, prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -754,7 +754,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`custos-variaveis-prev-${idx}`}>
+                  <Fragment key={`custos-variaveis-prev-${idx}`}>
                     <GridCell align="end" bold className="text-destructive">
                       ({formatCurrency(prevData.custosVariaveis.total)})
                     </GridCell>
@@ -763,7 +763,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.total), prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -782,7 +782,7 @@ export default function DREPage() {
                       </GridCell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
-                      <React.Fragment key={`cmv-prev-${idx}`}>
+                      <Fragment key={`cmv-prev-${idx}`}>
                         <GridCell align="end" className="text-destructive">
                           ({formatCurrency(prevData.custosVariaveis.cmv)})
                         </GridCell>
@@ -791,7 +791,7 @@ export default function DREPage() {
                             {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.cmv), prevData.vendasBrutas))}
                           </GridCell>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                   </GridRow>
                   <GridRow variant="detail">
@@ -807,7 +807,7 @@ export default function DREPage() {
                       </GridCell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
-                      <React.Fragment key={`impostos-prev-${idx}`}>
+                      <Fragment key={`impostos-prev-${idx}`}>
                         <GridCell align="end" className="text-destructive">
                           ({formatCurrency(prevData.custosVariaveis.impostos)})
                         </GridCell>
@@ -816,7 +816,7 @@ export default function DREPage() {
                             {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.impostos), prevData.vendasBrutas))}
                           </GridCell>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                   </GridRow>
                   <GridRow variant="detail">
@@ -832,7 +832,7 @@ export default function DREPage() {
                       </GridCell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
-                      <React.Fragment key={`comissoes-prev-${idx}`}>
+                      <Fragment key={`comissoes-prev-${idx}`}>
                         <GridCell align="end" className="text-destructive">
                           ({formatCurrency(prevData.custosVariaveis.comissoes)})
                         </GridCell>
@@ -841,7 +841,7 @@ export default function DREPage() {
                             {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.comissoes), prevData.vendasBrutas))}
                           </GridCell>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                   </GridRow>
                 </>
@@ -861,7 +861,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`margem-contribuicao-prev-${idx}`}>
+                  <Fragment key={`margem-contribuicao-prev-${idx}`}>
                     <GridCell align="end" bold className="text-chart-2">
                       {formatCurrency(prevData.margemContribuicao)}
                     </GridCell>
@@ -870,7 +870,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(prevData.margemContribuicao, prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -898,7 +898,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`despesas-operacionais-prev-${idx}`}>
+                  <Fragment key={`despesas-operacionais-prev-${idx}`}>
                     <GridCell align="end" bold className="text-destructive">
                       ({formatCurrency(prevData.totalDespesasOperacionais)})
                     </GridCell>
@@ -907,7 +907,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(prevData.totalDespesasOperacionais), prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -925,7 +925,7 @@ export default function DREPage() {
                     </GridCell>
                   )}
                   {previousPeriodsData.map((prevData, prevIdx) => (
-                    <React.Fragment key={`despesa-${idx}-prev-${prevIdx}`}>
+                    <Fragment key={`despesa-${idx}-prev-${prevIdx}`}>
                       <GridCell align="end" className="text-destructive">
                         ({formatCurrency(prevData.despesasOperacionais[idx]?.valor || 0)})
                       </GridCell>
@@ -934,7 +934,7 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(prevData.despesasOperacionais[idx]?.valor || 0), prevData.vendasBrutas))}
                         </GridCell>
                       )}
-                    </React.Fragment>
+                    </Fragment>
                   ))}
                 </GridRow>
               ))}
@@ -953,7 +953,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`lucro-operacional-prev-${idx}`}>
+                  <Fragment key={`lucro-operacional-prev-${idx}`}>
                     <GridCell align="end" bold className="text-chart-2">
                       {formatCurrency(prevData.lucroOperacional)}
                     </GridCell>
@@ -962,7 +962,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(prevData.lucroOperacional, prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -990,7 +990,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`saldo-nao-operacional-prev-${idx}`}>
+                  <Fragment key={`saldo-nao-operacional-prev-${idx}`}>
                     <GridCell align="end" bold>
                       {formatCurrency(prevData.saldoNaoOperacional)}
                     </GridCell>
@@ -999,7 +999,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(prevData.saldoNaoOperacional, prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -1019,7 +1019,7 @@ export default function DREPage() {
                       </GridCell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
-                      <React.Fragment key={`receitas-nao-op-prev-${idx}`}>
+                      <Fragment key={`receitas-nao-op-prev-${idx}`}>
                         <GridCell align="end" bold>
                           {formatCurrency(prevData.receitasNaoOperacionais.total)}
                         </GridCell>
@@ -1028,7 +1028,7 @@ export default function DREPage() {
                             {formatPercent(calculateAV(prevData.receitasNaoOperacionais.total, prevData.vendasBrutas))}
                           </GridCell>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                   </GridRow>
 
@@ -1046,7 +1046,7 @@ export default function DREPage() {
                         </GridCell>
                       )}
                       {previousPeriodsData.map((prevData, prevIdx) => (
-                        <React.Fragment key={`rec-nao-op-${idx}-prev-${prevIdx}`}>
+                        <Fragment key={`rec-nao-op-${idx}-prev-${prevIdx}`}>
                           <GridCell align="end" className="text-sm">
                             {formatCurrency(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0)}
                           </GridCell>
@@ -1055,7 +1055,7 @@ export default function DREPage() {
                               {formatPercent(calculateAV(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0, prevData.vendasBrutas))}
                             </GridCell>
                           )}
-                        </React.Fragment>
+                        </Fragment>
                       ))}
                     </GridRow>
                   ))}
@@ -1074,7 +1074,7 @@ export default function DREPage() {
                       </GridCell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
-                      <React.Fragment key={`despesas-nao-op-prev-${idx}`}>
+                      <Fragment key={`despesas-nao-op-prev-${idx}`}>
                         <GridCell align="end" bold className="text-destructive">
                           ({formatCurrency(prevData.despesasNaoOperacionais.total)})
                         </GridCell>
@@ -1083,7 +1083,7 @@ export default function DREPage() {
                             {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.total), prevData.vendasBrutas))}
                           </GridCell>
                         )}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                   </GridRow>
 
@@ -1101,7 +1101,7 @@ export default function DREPage() {
                         </GridCell>
                       )}
                       {previousPeriodsData.map((prevData, prevIdx) => (
-                        <React.Fragment key={`desp-nao-op-${idx}-prev-${prevIdx}`}>
+                        <Fragment key={`desp-nao-op-${idx}-prev-${prevIdx}`}>
                           <GridCell align="end" className="text-destructive text-sm">
                             ({formatCurrency(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)})
                           </GridCell>
@@ -1110,7 +1110,7 @@ export default function DREPage() {
                               {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0), prevData.vendasBrutas))}
                             </GridCell>
                           )}
-                        </React.Fragment>
+                        </Fragment>
                       ))}
                     </GridRow>
                   ))}
@@ -1131,7 +1131,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`resultado-liquido-prev-${idx}`}>
+                  <Fragment key={`resultado-liquido-prev-${idx}`}>
                     <GridCell align="end" className="font-bold text-lg text-chart-2">
                       {formatCurrency(prevData.resultadoLiquidoMensal)}
                     </GridCell>
@@ -1140,7 +1140,7 @@ export default function DREPage() {
                         {formatPercent(calculateAV(prevData.resultadoLiquidoMensal, prevData.vendasBrutas))}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
 
@@ -1158,7 +1158,7 @@ export default function DREPage() {
                   </GridCell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
-                  <React.Fragment key={`margem-liquida-prev-${idx}`}>
+                  <Fragment key={`margem-liquida-prev-${idx}`}>
                     <GridCell align="end" className="font-bold text-lg text-chart-2">
                       {formatPercent(prevData.margemLiquida)}
                     </GridCell>
@@ -1167,7 +1167,7 @@ export default function DREPage() {
                         {formatPercent(prevData.margemLiquida)}
                       </GridCell>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </GridRow>
             </GridRoot>
