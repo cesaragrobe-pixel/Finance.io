@@ -388,12 +388,18 @@ export default function DREPage() {
               <table className="min-w-max">
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="p-3 text-left font-semibold text-sm sticky left-0 bg-muted/50 z-10 w-[300px]">Descrição</th>
+                  <th className="p-0 w-[300px]">
+                    <div className="sticky left-0 z-20 bg-muted/50 p-3 text-left font-semibold text-sm">Descrição</div>
+                  </th>
                   
                   {/* Período atual - STICKY */}
-                  <th className="p-3 text-right font-semibold text-sm sticky left-[300px] bg-muted/50 z-10 w-[140px]">{dreData?.periodo}</th>
+                  <th className="p-0 w-[140px]">
+                    <div className="sticky left-[300px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm">{dreData?.periodo}</div>
+                  </th>
                   {config.analiseVertical && (
-                    <th className="p-3 text-right font-semibold text-sm text-muted-foreground sticky left-[440px] bg-muted/50 z-10 w-[90px]">A.V.</th>
+                    <th className="p-0 w-[90px]">
+                      <div className="sticky left-[440px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm text-muted-foreground">A.V.</div>
+                    </th>
                   )}
                   
                   {/* Períodos anteriores */}
