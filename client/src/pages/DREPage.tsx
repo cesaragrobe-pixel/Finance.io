@@ -123,9 +123,11 @@ interface GridRowProps {
 
 function GridRow({ variant, children, onClick, interactive, className }: GridRowProps) {
   return (
-    <GridRowContext.Provider value={{ variant, interactive, onClick }}>
-      {children}
-    </GridRowContext.Provider>
+    <div className={cn("contents", className)}>
+      <GridRowContext.Provider value={{ variant, interactive, onClick }}>
+        {children}
+      </GridRowContext.Provider>
+    </div>
   );
 }
 
