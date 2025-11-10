@@ -388,17 +388,17 @@ export default function DREPage() {
               <table className="min-w-max">
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="p-0 w-[300px]">
-                    <div className="sticky left-0 z-20 bg-muted/50 p-3 text-left font-semibold text-sm">Descrição</div>
+                  <th className="sticky left-0 z-20 bg-muted/50 p-3 text-left font-semibold text-sm w-[300px]">
+                    Descrição
                   </th>
                   
                   {/* Período atual - STICKY */}
-                  <th className="p-0 w-[140px]">
-                    <div className="sticky left-[300px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm">{dreData?.periodo}</div>
+                  <th className="sticky left-[300px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm w-[140px]">
+                    {dreData?.periodo}
                   </th>
                   {config.analiseVertical && (
-                    <th className="p-0 w-[90px]">
-                      <div className="sticky left-[440px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm text-muted-foreground">A.V.</div>
+                    <th className="sticky left-[440px] z-20 bg-muted/50 p-3 text-right font-semibold text-sm text-muted-foreground w-[90px]">
+                      A.V.
                     </th>
                   )}
                   
@@ -416,8 +416,8 @@ export default function DREPage() {
               <tbody>
                 {/* VENDAS BRUTAS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('vendas')}>
-                  <td className="p-0 w-[300px]" data-testid="label-vendas-brutas">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold flex items-center gap-2">
+                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-vendas-brutas">
+                    <div className="flex items-center gap-2 p-3 font-semibold">
                       <Button 
                         size="icon" 
                         variant="ghost" 
@@ -429,16 +429,12 @@ export default function DREPage() {
                       VENDAS BRUTAS
                     </div>
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-vendas-brutas">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right">
-                      {formatCurrency(dreData.vendasBrutas)}
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right w-[140px]" data-testid="value-vendas-brutas">
+                    {formatCurrency(dreData.vendasBrutas)}
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-vendas-brutas">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(100)}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-vendas-brutas">
+                      {formatPercent(100)}
                     </td>
                   )}
                   
@@ -460,19 +456,15 @@ export default function DREPage() {
                 {/* CATEGORIAS DE VENDAS (indentadas) */}
                 {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
                   <tr key={idx} className="border-b">
-                    <td className="p-0 w-[300px]" data-testid={`label-categoria-${idx + 1}`}>
-                      <div className="sticky left-0 z-20 bg-background p-3 pl-12">{cat.nome}</div>
+                    <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid={`label-categoria-${idx + 1}`}>
+                      {cat.nome}
                     </td>
-                    <td className="p-0 w-[140px]" data-testid={`value-categoria-${idx + 1}`}>
-                      <div className="sticky left-[300px] z-20 bg-background p-3 text-right">
-                        {formatCurrency(cat.valor)}
-                      </div>
+                    <td className="sticky left-[300px] z-20 bg-background p-3 text-right w-[140px]" data-testid={`value-categoria-${idx + 1}`}>
+                      {formatCurrency(cat.valor)}
                     </td>
                     {config.analiseVertical && (
-                      <td className="p-0 w-[90px]" data-testid={`av-categoria-${idx + 1}`}>
-                        <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                          {formatPercent(calculateAV(cat.valor))}
-                        </div>
+                      <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid={`av-categoria-${idx + 1}`}>
+                        {formatPercent(calculateAV(cat.valor))}
                       </td>
                     )}
                     
@@ -494,8 +486,8 @@ export default function DREPage() {
 
                 {/* DEDUÇÕES DAS VENDAS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('deducoes')}>
-                  <td className="p-0 w-[300px]" data-testid="label-deducoes-vendas">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold flex items-center gap-2">
+                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-deducoes-vendas">
+                    <div className="flex items-center gap-2 p-3 font-semibold">
                       <Button 
                         size="icon" 
                         variant="ghost" 
@@ -507,16 +499,12 @@ export default function DREPage() {
                       DEDUÇÕES DAS VENDAS
                     </div>
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-deducoes-vendas">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive">
-                      ({formatCurrency(dreData.devolucoes + dreData.descontos)})
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive w-[140px]" data-testid="value-deducoes-vendas">
+                    ({formatCurrency(dreData.devolucoes + dreData.descontos)})
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-deducoes-vendas">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-deducoes-vendas">
+                      {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
                     </td>
                   )}
                   
@@ -538,19 +526,15 @@ export default function DREPage() {
                 {expandedSections.has('deducoes') && (
                   <>
                     <tr className="border-b">
-                      <td className="p-0 w-[300px]" data-testid="label-devolucoes">
-                        <div className="sticky left-0 z-20 bg-background p-3 pl-12">(-) Devoluções de venda</div>
+                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-devolucoes">
+                        (-) Devoluções de venda
                       </td>
-                      <td className="p-0 w-[140px]" data-testid="value-devolucoes">
-                        <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive">
-                          ({formatCurrency(dreData.devolucoes)})
-                        </div>
+                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-devolucoes">
+                        ({formatCurrency(dreData.devolucoes)})
                       </td>
                       {config.analiseVertical && (
-                        <td className="p-0 w-[90px]" data-testid="av-devolucoes">
-                          <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(Math.abs(dreData.devolucoes)))}
-                          </div>
+                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-devolucoes">
+                          {formatPercent(calculateAV(Math.abs(dreData.devolucoes)))}
                         </td>
                       )}
                       
@@ -569,19 +553,15 @@ export default function DREPage() {
                       ))}
                     </tr>
                     <tr className="border-b">
-                      <td className="p-0 w-[300px]" data-testid="label-descontos">
-                        <div className="sticky left-0 z-20 bg-background p-3 pl-12">(-) Descontos concedidos</div>
+                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-descontos">
+                        (-) Descontos concedidos
                       </td>
-                      <td className="p-0 w-[140px]" data-testid="value-descontos">
-                        <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive">
-                          ({formatCurrency(dreData.descontos)})
-                        </div>
+                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-descontos">
+                        ({formatCurrency(dreData.descontos)})
                       </td>
                       {config.analiseVertical && (
-                        <td className="p-0 w-[90px]" data-testid="av-descontos">
-                          <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(Math.abs(dreData.descontos)))}
-                          </div>
+                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-descontos">
+                          {formatPercent(calculateAV(Math.abs(dreData.descontos)))}
                         </td>
                       )}
                       
@@ -604,19 +584,15 @@ export default function DREPage() {
 
                 {/* VENDAS LÍQUIDAS */}
                 <tr className="border-b bg-muted/30">
-                  <td className="p-0 w-[300px]" data-testid="label-vendas-liquidas">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold">VENDAS LÍQUIDAS</div>
+                  <td className="sticky left-0 z-20 bg-background p-3 font-semibold w-[300px]" data-testid="label-vendas-liquidas">
+                    VENDAS LÍQUIDAS
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-vendas-liquidas">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right">
-                      {formatCurrency(dreData.vendasLiquidas)}
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right w-[140px]" data-testid="value-vendas-liquidas">
+                    {formatCurrency(dreData.vendasLiquidas)}
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-vendas-liquidas">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(dreData.vendasLiquidas))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-vendas-liquidas">
+                      {formatPercent(calculateAV(dreData.vendasLiquidas))}
                     </td>
                   )}
                   
@@ -637,8 +613,8 @@ export default function DREPage() {
 
                 {/* CUSTOS VARIÁVEIS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('custos')}>
-                  <td className="p-0 w-[300px]" data-testid="label-custos-variaveis">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold flex items-center gap-2">
+                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-custos-variaveis">
+                    <div className="flex items-center gap-2 p-3 font-semibold">
                       <Button 
                         size="icon" 
                         variant="ghost" 
@@ -650,16 +626,12 @@ export default function DREPage() {
                       CUSTOS VARIÁVEIS
                     </div>
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-custos-variaveis">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive">
-                      ({formatCurrency(dreData.custosVariaveis.total)})
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive w-[140px]" data-testid="value-custos-variaveis">
+                    ({formatCurrency(dreData.custosVariaveis.total)})
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-custos-variaveis">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.total)))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-custos-variaveis">
+                      {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.total)))}
                     </td>
                   )}
                   
@@ -681,19 +653,15 @@ export default function DREPage() {
                 {expandedSections.has('custos') && (
                   <>
                     <tr className="border-b">
-                      <td className="p-0 w-[300px]" data-testid="label-cmv">
-                        <div className="sticky left-0 z-20 bg-background p-3 pl-12">CMV</div>
+                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-cmv">
+                        CMV
                       </td>
-                      <td className="p-0 w-[140px]" data-testid="value-cmv">
-                        <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive">
-                          ({formatCurrency(dreData.custosVariaveis.cmv)})
-                        </div>
+                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-cmv">
+                        ({formatCurrency(dreData.custosVariaveis.cmv)})
                       </td>
                       {config.analiseVertical && (
-                        <td className="p-0 w-[90px]" data-testid="av-cmv">
-                          <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.cmv)))}
-                          </div>
+                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-cmv">
+                          {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.cmv)))}
                         </td>
                       )}
                       
@@ -712,19 +680,15 @@ export default function DREPage() {
                       ))}
                     </tr>
                     <tr className="border-b">
-                      <td className="p-0 w-[300px]" data-testid="label-impostos">
-                        <div className="sticky left-0 z-20 bg-background p-3 pl-12">Impostos</div>
+                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-impostos">
+                        Impostos
                       </td>
-                      <td className="p-0 w-[140px]" data-testid="value-impostos">
-                        <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive">
-                          ({formatCurrency(dreData.custosVariaveis.impostos)})
-                        </div>
+                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-impostos">
+                        ({formatCurrency(dreData.custosVariaveis.impostos)})
                       </td>
                       {config.analiseVertical && (
-                        <td className="p-0 w-[90px]" data-testid="av-impostos">
-                          <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.impostos)))}
-                          </div>
+                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-impostos">
+                          {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.impostos)))}
                         </td>
                       )}
                       
@@ -743,19 +707,15 @@ export default function DREPage() {
                       ))}
                     </tr>
                     <tr className="border-b">
-                      <td className="p-0 w-[300px]" data-testid="label-comissoes">
-                        <div className="sticky left-0 z-20 bg-background p-3 pl-12">Comissões</div>
+                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid="label-comissoes">
+                        Comissões
                       </td>
-                      <td className="p-0 w-[140px]" data-testid="value-comissoes">
-                        <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive">
-                          ({formatCurrency(dreData.custosVariaveis.comissoes)})
-                        </div>
+                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid="value-comissoes">
+                        ({formatCurrency(dreData.custosVariaveis.comissoes)})
                       </td>
                       {config.analiseVertical && (
-                        <td className="p-0 w-[90px]" data-testid="av-comissoes">
-                          <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.comissoes)))}
-                          </div>
+                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-comissoes">
+                          {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.comissoes)))}
                         </td>
                       )}
                       
@@ -778,19 +738,15 @@ export default function DREPage() {
 
                 {/* MARGEM DE CONTRIBUIÇÃO */}
                 <tr className="border-b bg-muted/30">
-                  <td className="p-0 w-[300px]" data-testid="label-margem-contribuicao">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold">MARGEM DE CONTRIBUIÇÃO</div>
+                  <td className="sticky left-0 z-20 bg-background p-3 font-semibold w-[300px]" data-testid="label-margem-contribuicao">
+                    MARGEM DE CONTRIBUIÇÃO
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-margem-contribuicao">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-chart-2">
-                      {formatCurrency(dreData.margemContribuicao)}
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-chart-2 w-[140px]" data-testid="value-margem-contribuicao">
+                    {formatCurrency(dreData.margemContribuicao)}
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-margem-contribuicao">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(dreData.margemContribuicao))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-margem-contribuicao">
+                      {formatPercent(calculateAV(dreData.margemContribuicao))}
                     </td>
                   )}
                   
@@ -811,8 +767,8 @@ export default function DREPage() {
 
                 {/* DESPESAS OPERACIONAIS - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('despesas')}>
-                  <td className="p-0 w-[300px]" data-testid="label-despesas-operacionais">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold flex items-center gap-2">
+                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-despesas-operacionais">
+                    <div className="flex items-center gap-2 p-3 font-semibold">
                       <Button 
                         size="icon" 
                         variant="ghost" 
@@ -824,16 +780,12 @@ export default function DREPage() {
                       DESPESAS OPERACIONAIS (FIXAS)
                     </div>
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-despesas-operacionais">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive">
-                      ({formatCurrency(dreData.totalDespesasOperacionais)})
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-destructive w-[140px]" data-testid="value-despesas-operacionais">
+                    ({formatCurrency(dreData.totalDespesasOperacionais)})
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-despesas-operacionais">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(Math.abs(dreData.totalDespesasOperacionais)))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-despesas-operacionais">
+                      {formatPercent(calculateAV(Math.abs(dreData.totalDespesasOperacionais)))}
                     </td>
                   )}
                   
@@ -854,19 +806,15 @@ export default function DREPage() {
 
                 {expandedSections.has('despesas') && dreData.despesasOperacionais.map((desp, idx) => (
                   <tr key={idx} className="border-b">
-                    <td className="p-0 w-[300px]" data-testid={`label-despesa-${idx}`}>
-                      <div className="sticky left-0 z-20 bg-background p-3 pl-12">{desp.nome}</div>
+                    <td className="sticky left-0 z-20 bg-background p-3 pl-12 w-[300px]" data-testid={`label-despesa-${idx}`}>
+                      {desp.nome}
                     </td>
-                    <td className="p-0 w-[140px]" data-testid={`value-despesa-${idx}`}>
-                      <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive">
-                        ({formatCurrency(desp.valor)})
-                      </div>
+                    <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive w-[140px]" data-testid={`value-despesa-${idx}`}>
+                      ({formatCurrency(desp.valor)})
                     </td>
                     {config.analiseVertical && (
-                      <td className="p-0 w-[90px]" data-testid={`av-despesa-${idx}`}>
-                        <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                          {formatPercent(calculateAV(Math.abs(desp.valor)))}
-                        </div>
+                      <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid={`av-despesa-${idx}`}>
+                        {formatPercent(calculateAV(Math.abs(desp.valor)))}
                       </td>
                     )}
                     
@@ -888,19 +836,15 @@ export default function DREPage() {
 
                 {/* LUCRO OPERACIONAL */}
                 <tr className="border-b bg-muted/30">
-                  <td className="p-0 w-[300px]" data-testid="label-lucro-operacional">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold">LUCRO OPERACIONAL</div>
+                  <td className="sticky left-0 z-20 bg-background p-3 font-semibold w-[300px]" data-testid="label-lucro-operacional">
+                    LUCRO OPERACIONAL
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-lucro-operacional">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-chart-2">
-                      {formatCurrency(dreData.lucroOperacional)}
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right text-chart-2 w-[140px]" data-testid="value-lucro-operacional">
+                    {formatCurrency(dreData.lucroOperacional)}
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-lucro-operacional">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(dreData.lucroOperacional))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-lucro-operacional">
+                      {formatPercent(calculateAV(dreData.lucroOperacional))}
                     </td>
                   )}
                   
@@ -921,8 +865,8 @@ export default function DREPage() {
 
                 {/* SALDO NÃO OPERACIONAL - COLAPSÁVEL */}
                 <tr className="border-b bg-muted/30 hover-elevate cursor-pointer" onClick={() => toggleSection('nao-op')}>
-                  <td className="p-0 w-[300px]" data-testid="label-saldo-nao-operacional">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-semibold flex items-center gap-2">
+                  <td className="sticky left-0 z-20 bg-background p-0 w-[300px]" data-testid="label-saldo-nao-operacional">
+                    <div className="flex items-center gap-2 p-3 font-semibold">
                       <Button 
                         size="icon" 
                         variant="ghost" 
@@ -934,16 +878,12 @@ export default function DREPage() {
                       SALDO NÃO OPERACIONAL
                     </div>
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-saldo-nao-operacional">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right">
-                      {formatCurrency(dreData.saldoNaoOperacional)}
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-semibold text-right w-[140px]" data-testid="value-saldo-nao-operacional">
+                    {formatCurrency(dreData.saldoNaoOperacional)}
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-saldo-nao-operacional">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(dreData.saldoNaoOperacional))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-semibold text-right text-muted-foreground w-[90px]" data-testid="av-saldo-nao-operacional">
+                      {formatPercent(calculateAV(dreData.saldoNaoOperacional))}
                     </td>
                   )}
                   
@@ -966,19 +906,15 @@ export default function DREPage() {
                   <>
                     {/* RECEITAS NÃO OPERACIONAIS */}
                     <tr className="border-b">
-                      <td className="p-0 w-[300px]" data-testid="label-receitas-nao-op">
-                        <div className="sticky left-0 z-20 bg-background p-3 pl-12 font-semibold">Receitas não operacionais</div>
+                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 font-semibold w-[300px]" data-testid="label-receitas-nao-op">
+                        Receitas não operacionais
                       </td>
-                      <td className="p-0 w-[140px]" data-testid="value-receitas-nao-op">
-                        <div className="sticky left-[300px] z-20 bg-background p-3 text-right font-semibold">
-                          {formatCurrency(dreData.receitasNaoOperacionais.total)}
-                        </div>
+                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right font-semibold w-[140px]" data-testid="value-receitas-nao-op">
+                        {formatCurrency(dreData.receitasNaoOperacionais.total)}
                       </td>
                       {config.analiseVertical && (
-                        <td className="p-0 w-[90px]" data-testid="av-receitas-nao-op">
-                          <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(dreData.receitasNaoOperacionais.total))}
-                          </div>
+                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-receitas-nao-op">
+                          {formatPercent(calculateAV(dreData.receitasNaoOperacionais.total))}
                         </td>
                       )}
                       
@@ -999,21 +935,15 @@ export default function DREPage() {
 
                     {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
                       <tr key={idx} className="border-b">
-                        <td className="p-0 w-[300px]" data-testid={`label-rec-nao-op-${idx}`}>
-                          <div className="sticky left-0 z-20 bg-background p-3 pl-16 text-sm">
-                            {rec.nome}
-                          </div>
+                        <td className="sticky left-0 z-20 bg-background p-3 pl-16 text-sm w-[300px]" data-testid={`label-rec-nao-op-${idx}`}>
+                          {rec.nome}
                         </td>
-                        <td className="p-0 w-[140px]" data-testid={`value-rec-nao-op-${idx}`}>
-                          <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-sm">
-                            {formatCurrency(rec.valor)}
-                          </div>
+                        <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-sm w-[140px]" data-testid={`value-rec-nao-op-${idx}`}>
+                          {formatCurrency(rec.valor)}
                         </td>
                         {config.analiseVertical && (
-                          <td className="p-0 w-[90px]" data-testid={`av-rec-nao-op-${idx}`}>
-                            <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground text-sm">
-                              {formatPercent(calculateAV(rec.valor))}
-                            </div>
+                          <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground text-sm w-[90px]" data-testid={`av-rec-nao-op-${idx}`}>
+                            {formatPercent(calculateAV(rec.valor))}
                           </td>
                         )}
                         
@@ -1035,19 +965,15 @@ export default function DREPage() {
 
                     {/* DESPESAS NÃO OPERACIONAIS */}
                     <tr className="border-b">
-                      <td className="p-0 w-[300px]" data-testid="label-despesas-nao-op">
-                        <div className="sticky left-0 z-20 bg-background p-3 pl-12 font-semibold">Despesas não operacionais</div>
+                      <td className="sticky left-0 z-20 bg-background p-3 pl-12 font-semibold w-[300px]" data-testid="label-despesas-nao-op">
+                        Despesas não operacionais
                       </td>
-                      <td className="p-0 w-[140px]" data-testid="value-despesas-nao-op">
-                        <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive font-semibold">
-                          ({formatCurrency(dreData.despesasNaoOperacionais.total)})
-                        </div>
+                      <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive font-semibold w-[140px]" data-testid="value-despesas-nao-op">
+                        ({formatCurrency(dreData.despesasNaoOperacionais.total)})
                       </td>
                       {config.analiseVertical && (
-                        <td className="p-0 w-[90px]" data-testid="av-despesas-nao-op">
-                          <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground">
-                            {formatPercent(calculateAV(Math.abs(dreData.despesasNaoOperacionais.total)))}
-                          </div>
+                        <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground w-[90px]" data-testid="av-despesas-nao-op">
+                          {formatPercent(calculateAV(Math.abs(dreData.despesasNaoOperacionais.total)))}
                         </td>
                       )}
                       
@@ -1068,21 +994,15 @@ export default function DREPage() {
 
                     {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
                       <tr key={idx} className="border-b">
-                        <td className="p-0 w-[300px]" data-testid={`label-desp-nao-op-${idx}`}>
-                          <div className="sticky left-0 z-20 bg-background p-3 pl-16 text-sm">
-                            {desp.nome}
-                          </div>
+                        <td className="sticky left-0 z-20 bg-background p-3 pl-16 text-sm w-[300px]" data-testid={`label-desp-nao-op-${idx}`}>
+                          {desp.nome}
                         </td>
-                        <td className="p-0 w-[140px]" data-testid={`value-desp-nao-op-${idx}`}>
-                          <div className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive text-sm">
-                            ({formatCurrency(desp.valor)})
-                          </div>
+                        <td className="sticky left-[300px] z-20 bg-background p-3 text-right text-destructive text-sm w-[140px]" data-testid={`value-desp-nao-op-${idx}`}>
+                          ({formatCurrency(desp.valor)})
                         </td>
                         {config.analiseVertical && (
-                          <td className="p-0 w-[90px]" data-testid={`av-desp-nao-op-${idx}`}>
-                            <div className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground text-sm">
-                              {formatPercent(calculateAV(Math.abs(desp.valor)))}
-                            </div>
+                          <td className="sticky left-[440px] z-20 bg-background p-3 text-right text-muted-foreground text-sm w-[90px]" data-testid={`av-desp-nao-op-${idx}`}>
+                            {formatPercent(calculateAV(Math.abs(desp.valor)))}
                           </td>
                         )}
                         
@@ -1106,21 +1026,15 @@ export default function DREPage() {
 
                 {/* RESULTADO LÍQUIDO MENSAL (R$) */}
                 <tr className="border-b bg-primary/10">
-                  <td className="p-0 w-[300px]" data-testid="label-resultado-liquido-rs">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-bold">
-                      RESULTADO LÍQUIDO MENSAL (R$)
-                    </div>
+                  <td className="sticky left-0 z-20 bg-background p-3 font-bold w-[300px]" data-testid="label-resultado-liquido-rs">
+                    RESULTADO LÍQUIDO MENSAL (R$)
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-resultado-liquido-rs">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-bold text-right text-lg text-chart-2">
-                      {formatCurrency(dreData.resultadoLiquidoMensal)}
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-bold text-right text-lg text-chart-2 w-[140px]" data-testid="value-resultado-liquido-rs">
+                    {formatCurrency(dreData.resultadoLiquidoMensal)}
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-resultado-liquido-rs">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-bold text-right text-muted-foreground">
-                        {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-bold text-right text-muted-foreground w-[90px]" data-testid="av-resultado-liquido-rs">
+                      {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
                     </td>
                   )}
                   
@@ -1141,21 +1055,15 @@ export default function DREPage() {
 
                 {/* RESULTADO LÍQUIDO MENSAL (%) */}
                 <tr className="border-b bg-primary/10">
-                  <td className="p-0 w-[300px]" data-testid="label-resultado-liquido-pct">
-                    <div className="sticky left-0 z-20 bg-background p-3 font-bold">
-                      RESULTADO LÍQUIDO MENSAL (%)
-                    </div>
+                  <td className="sticky left-0 z-20 bg-background p-3 font-bold w-[300px]" data-testid="label-resultado-liquido-pct">
+                    RESULTADO LÍQUIDO MENSAL (%)
                   </td>
-                  <td className="p-0 w-[140px]" data-testid="value-resultado-liquido-pct">
-                    <div className="sticky left-[300px] z-20 bg-background p-3 font-bold text-right text-lg text-chart-2">
-                      {formatPercent(dreData.margemLiquida)}
-                    </div>
+                  <td className="sticky left-[300px] z-20 bg-background p-3 font-bold text-right text-lg text-chart-2 w-[140px]" data-testid="value-resultado-liquido-pct">
+                    {formatPercent(dreData.margemLiquida)}
                   </td>
                   {config.analiseVertical && (
-                    <td className="p-0 w-[90px]" data-testid="av-margem-liquida">
-                      <div className="sticky left-[440px] z-20 bg-background p-3 font-bold text-right text-muted-foreground">
-                        {formatPercent(dreData.margemLiquida)}
-                      </div>
+                    <td className="sticky left-[440px] z-20 bg-background p-3 font-bold text-right text-muted-foreground w-[90px]" data-testid="av-margem-liquida">
+                      {formatPercent(dreData.margemLiquida)}
                     </td>
                   )}
                   
