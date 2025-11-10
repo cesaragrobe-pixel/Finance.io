@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from "react"
+import { useState, useEffect, Fragment, createContext, useContext } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -70,6 +70,27 @@ function getStickyOffsets({ showAV }: { showAV: boolean }): { descricao: number;
 }
 
 // ============= GRID COMPONENTS =============
+
+// GridRow Context
+type GridRowVariant = 'header' | 'group' | 'detail' | 'total' | 'final';
+
+interface GridRowContextValue {
+  variant: GridRowVariant;
+  interactive?: boolean;
+  onClick?: () => void;
+}
+
+const GridRowContext = createContext<GridRowContextValue | null>(null);
+
+function useGridRowContext() {
+  const context = useContext(GridRowContext);
+  if (!context) {
+    throw new Error('GridCell must be used within GridRow');
+  }
+  return context;
+}
+
+//
 interface GridRootProps {
   columns: string;
   children: React.ReactNode;
