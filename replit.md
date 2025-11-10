@@ -15,36 +15,6 @@ FinanceIA is a multi-tenant SaaS platform providing AI-powered financial analysi
 - **Automated Testing**: Use `run_test` for critical/new features, complex logic, critical flows, external API integrations
 - **Phased Development**: ALWAYS short phases (2-3 days), independently testable deliveries
 
-## ⚠️ PROBLEMAS PENDENTES
-
-### 🐛 ETAPA 5 - Scroll Horizontal DRE (CRÍTICO)
-**Status:** NÃO RESOLVIDO - Precisa solução definitiva na próxima sessão
-
-**Problema:**
-- Scroll horizontal está aparecendo na **página inteira** (move sidebar e tudo)
-- Deveria estar **APENAS dentro do Card da DRE** (isolado)
-
-**Comportamento esperado:**
-1. ✅ Scroll VERTICAL (↑↓) → Página inteira (normal)
-2. ✅ Scroll HORIZONTAL (←→) → **SOMENTE dentro do Card da DRE**
-3. ✅ Sidebar **SEMPRE visível** (nunca move horizontalmente)
-4. ✅ Colunas fixas (sticky): Descrição + Período Atual + A.V.
-5. ✅ Períodos anteriores (09/2024, 10/2024...) rolam horizontalmente
-
-**Tentativas realizadas:**
-- Container página: `overflow-x-hidden` ❌
-- Card: `max-w-full` ❌  
-- Div interna: `overflow-x-auto` ❌
-- Tabela: `min-w-max` ❌
-
-**Próxima sessão:**
-- Revisar toda estrutura de containers
-- Testar solução com `position: relative` nos containers
-- Considerar usar `display: grid` ou `flex` com `min-width: 0`
-- Analisar se `min-w-max` na tabela está causando o problema
-
----
-
 ## System Architecture
 
 ### Tech Stack
