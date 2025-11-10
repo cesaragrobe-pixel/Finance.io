@@ -377,14 +377,14 @@ export default function DREPage() {
 
       {/* DRE Table */}
       {dreData && (
-        <Card className="w-full max-w-full">
+        <Card className="w-full min-w-0">
           <CardHeader className="bg-primary">
             <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
               DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0 overflow-hidden">
-            <div className="overflow-x-auto overscroll-x-contain max-w-full">
+          <CardContent className="p-0">
+            <div className="overflow-x-auto w-full">
               <table className="min-w-max">
               <thead>
                 <tr className="border-b bg-muted/50">
