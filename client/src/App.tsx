@@ -53,7 +53,16 @@ function ProtectedRouter() {
                 <Route path="/templates/:id/edit" component={() => <EditTemplatePage />} />
                 <Route path="/templates" component={() => <TemplatesPage />} />
                 
-                {/* Páginas de Relatórios */}
+                {/* Páginas de Relatórios - Rotas em português */}
+                <Route path="/relatorios/dre" component={() => <DREPage />} />
+                <Route path="/relatorios/centro-custos" component={() => <CostCenterPage />} />
+                <Route path="/relatorios/fluxo-caixa-direto" component={() => <CashFlowDirectPage />} />
+                <Route path="/relatorios/fluxo-caixa-indireto" component={() => <CashFlowIndirectPage />} />
+                <Route path="/relatorios/fluxo-projetado" component={() => <CashFlowProjectedPage />} />
+                <Route path="/relatorios/balanco" component={() => <BalanceSheetPage />} />
+                <Route path="/relatorios/kpis" component={() => <KPIsPage />} />
+                
+                {/* Páginas de Relatórios - Rotas em inglês (compatibilidade) */}
                 <Route path="/reports/dre" component={() => <DREPage />} />
                 <Route path="/reports/cost-center" component={() => <CostCenterPage />} />
                 <Route path="/reports/direct-cashflow" component={() => <CashFlowDirectPage />} />
