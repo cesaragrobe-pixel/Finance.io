@@ -95,8 +95,8 @@ interface DRETableProps {
 
 function DRETable({ children, className }: DRETableProps) {
   return (
-    <div className="overflow-x-auto w-full relative">
-      <table className={cn("w-full border-collapse", className)} style={{ minWidth: '800px' }}>
+    <div className="overflow-x-auto w-full relative" style={{ maxWidth: '100%' }}>
+      <table className={cn("border-collapse", className)} style={{ width: 'max-content', minWidth: '100%' }}>
         {children}
       </table>
     </div>
