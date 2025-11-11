@@ -95,11 +95,9 @@ interface DRETableProps {
 
 function DRETable({ children, className }: DRETableProps) {
   return (
-    <div className="overflow-x-auto w-full relative" style={{ maxWidth: '100%' }}>
-      <table className={cn("border-collapse", className)} style={{ width: 'max-content', minWidth: '100%' }}>
-        {children}
-      </table>
-    </div>
+    <table className={cn("border-collapse w-full", className)} style={{ minWidth: 'max-content' }}>
+      {children}
+    </table>
   );
 }
 
@@ -532,13 +530,13 @@ export default function DREPage() {
 
       {/* DRE Grid */}
       {dreData && (
-        <Card className="w-full min-w-0">
+        <Card className="w-full overflow-hidden">
           <CardHeader className="bg-primary">
             <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
               DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0">
+          <CardContent className="p-0 overflow-x-auto">
             <DRETable>
               <thead>
               <DRERow variant="header">
