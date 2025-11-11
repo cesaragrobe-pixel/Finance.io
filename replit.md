@@ -130,17 +130,24 @@ Quando usuário seleciona "Ponto Zero" no Parâmetro 3:
 
 **Fluxo:** Implementar → Testar (run_test) → **✋ PAUSAR** → Validação do usuário → Autorização → Próxima etapa
 
-1. **Drawer de Configurações (UI)** - Botão + Drawer + Formulário (sem lógica)
-2. **Estado Local** - React state conectado ao formulário
-3. **Persistência localStorage** - Fixar/Restaurar padrão
-4. **Análise Vertical (Frontend)** - Coluna A.V. com % sobre Receita Bruta
-5. **Períodos Anteriores (Frontend)** - 3/6/12 meses com scroll horizontal
+1. ✅ **Drawer de Configurações (UI)** - Botão + Drawer + Formulário (sem lógica)
+2. ✅ **Estado Local** - React state conectado ao formulário
+3. ✅ **Persistência localStorage** - Fixar/Restaurar padrão
+4. ✅ **Análise Vertical (Frontend)** - Coluna A.V. com % sobre Receita Bruta
+5. ✅ **Períodos Anteriores (Frontend)** - 3/6/12 meses com scroll horizontal + sticky columns
 6. **Análise Comparativa (Backend)** - Endpoint médias 12/6/3 meses, mês anterior, ano anterior
 7. **Análise Comparativa (Frontend)** - Integrar coluna comparativa (sem Ponto Zero)
 8. **Análise Horizontal (Frontend)** - Coluna A.H. com % variação e cores
 9. **Ponto Zero (Backend)** - Tabela branch_settings + endpoint + cálculo média range
 10. **Ponto Zero (Frontend)** - Tela configuração + integração
 11. **Polimento Final** - Sticky column mobile + responsividade + loading states
+
+**PROGRESSO ATUAL:** ETAPA 5 CONCLUÍDA (Nov 11, 2024)
+- Tabela HTML semântica com 3 colunas sticky (Descrição, Período Atual, A.V.)
+- Scroll horizontal dentro do container da DRE (não na página toda)
+- Backgrounds opacos (bg-accent) nas colunas fixas para evitar sobreposição visual
+- Fetch paralelo de até 12 períodos anteriores
+- Solução flex: min-w-0 + overflow-y-auto/overflow-x-hidden no layout principal
 
 ### Data Handling and Quality Protocols
 - **Data Format Consistency**: Critical rule to validate any data format changes in a sandbox environment before production.
