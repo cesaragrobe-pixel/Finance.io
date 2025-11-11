@@ -53,6 +53,9 @@ function ProtectedRouter() {
                 <Route path="/templates/:id/edit" component={() => <EditTemplatePage />} />
                 <Route path="/templates" component={() => <TemplatesPage />} />
                 
+                {/* Páginas de Relatórios - Rotas curtas */}
+                <Route path="/dre" component={() => <DREPage />} />
+                
                 {/* Páginas de Relatórios - Rotas em português */}
                 <Route path="/relatorios/dre" component={() => <DREPage />} />
                 <Route path="/relatorios/centro-custos" component={() => <CostCenterPage />} />
