@@ -559,7 +559,7 @@ export default function DREPage() {
                   Descrição
                 </DRECell>
                 <DRECell sticky={true} stickyLeft={300} stickyBg="header" align="right" bold className="text-sm">
-                  {dreData?.periodo}
+                  {dreData?.periodo && formatPeriodHeader(dreData.periodo)}
                 </DRECell>
                 {config.analiseVertical && (
                   <DRECell sticky={true} stickyLeft={440} stickyBg="header" align="right" muted bold className="text-sm">
@@ -568,7 +568,7 @@ export default function DREPage() {
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`header-prev-${idx}`}>
-                    <DRECell align="right" bold className="text-sm">{prevData.periodo}</DRECell>
+                    <DRECell align="right" bold className="text-sm">{formatPeriodHeader(prevData.periodo)}</DRECell>
                     {config.analiseVertical && (
                       <DRECell align="right" muted bold className="text-sm">A.V.</DRECell>
                     )}
