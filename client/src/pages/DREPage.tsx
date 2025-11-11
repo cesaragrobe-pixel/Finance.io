@@ -157,7 +157,7 @@ function DRECell({
   
   // Background classes for sticky cells - 100% OPACOS
   const stickyBgClasses: Record<string, string> = {
-    header: 'bg-muted',
+    header: 'bg-primary text-primary-foreground',
     group: 'bg-muted',
     detail: 'bg-background',
     total: 'bg-muted',
@@ -518,7 +518,7 @@ export default function DREPage() {
         <Card className="w-full min-w-0">
           <CardHeader className="bg-primary p-3">
             <div className="flex items-center justify-between gap-4 flex-wrap">
-              <CardTitle className="text-base font-semibold text-primary-foreground" data-testid="card-title-dre">
+              <CardTitle className="text-lg font-semibold text-primary-foreground" data-testid="card-title-dre">
                 DRE - Demonstração do Resultado do Exercício - {dreData?.periodo && formatPeriodHeader(dreData.periodo)}
               </CardTitle>
               
@@ -549,24 +549,24 @@ export default function DREPage() {
           <CardContent className="p-0">
             <div className="relative max-w-full overflow-x-auto max-h-[calc(100vh-200px)] overflow-y-auto">
               <DRETable>
-              <thead className="sticky top-0 z-30 bg-muted">
+              <thead className="sticky top-0 z-30 bg-primary">
               <DRERow variant="header">
-                <DRECell sticky={true} stickyLeft={0} stickyBg="header" bold className="text-sm">
+                <DRECell sticky={true} stickyLeft={0} stickyBg="header" bold className="text-sm text-primary-foreground">
                   Descrição
                 </DRECell>
-                <DRECell sticky={true} stickyLeft={300} stickyBg="header" align="right" bold className="text-sm">
+                <DRECell sticky={true} stickyLeft={300} stickyBg="header" align="right" bold className="text-sm text-primary-foreground">
                   {dreData?.periodo && formatPeriodHeader(dreData.periodo)}
                 </DRECell>
                 {config.analiseVertical && (
-                  <DRECell sticky={true} stickyLeft={440} stickyBg="header" align="right" muted bold className="text-sm">
+                  <DRECell sticky={true} stickyLeft={440} stickyBg="header" align="right" bold className="text-sm text-primary-foreground/70">
                     A.V.
                   </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`header-prev-${idx}`}>
-                    <DRECell align="right" bold className="text-sm">{formatPeriodHeader(prevData.periodo)}</DRECell>
+                    <DRECell align="right" bold className="text-sm text-primary-foreground">{formatPeriodHeader(prevData.periodo)}</DRECell>
                     {config.analiseVertical && (
-                      <DRECell align="right" muted bold className="text-sm">A.V.</DRECell>
+                      <DRECell align="right" bold className="text-sm text-primary-foreground/70">A.V.</DRECell>
                     )}
                   </Fragment>
                 ))}
