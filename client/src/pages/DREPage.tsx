@@ -155,12 +155,12 @@ function DRECell({
   // Map align to explicit Tailwind classes (avoid dynamic template strings)
   const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
   
-  // Background classes for sticky cells - 100% OPACOS com destaque visual
+  // Background classes for sticky cells - 100% OPACOS
   const stickyBgClasses: Record<string, string> = {
-    header: 'bg-accent',
-    group: 'bg-accent',
-    detail: 'bg-accent',
-    total: 'bg-accent',
+    header: 'bg-muted',
+    group: 'bg-muted',
+    detail: 'bg-background',
+    total: 'bg-muted',
     final: 'bg-accent'
   };
   
@@ -549,7 +549,7 @@ export default function DREPage() {
           <CardContent className="p-0">
             <div className="relative max-w-full overflow-x-auto max-h-[calc(100vh-200px)] overflow-y-auto">
               <DRETable>
-              <thead className="sticky top-0 z-30 bg-muted/50">
+              <thead className="sticky top-0 z-30 bg-muted">
               <DRERow variant="header">
                 <DRECell sticky={true} stickyLeft={0} stickyBg="header" bold className="text-sm">
                   Descrição
