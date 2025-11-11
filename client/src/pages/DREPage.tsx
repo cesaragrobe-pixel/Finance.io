@@ -84,75 +84,55 @@ function getColumnCount({ showAV, previousCount }: { showAV: boolean; previousCo
 }
 
 
-// ============= GRID COMPONENTS =============
+// ============= TABLE COMPONENTS =============
 
-// GridRow Context
-type GridRowVariant = 'header' | 'group' | 'detail' | 'total' | 'final';
+type RowVariant = 'header' | 'group' | 'detail' | 'total' | 'final';
 
-interface GridRowContextValue {
-  variant: GridRowVariant;
-  interactive?: boolean;
-  onClick?: () => void;
-}
-
-const GridRowContext = createContext<GridRowContextValue | null>(null);
-
-function useGridRowContext() {
-  const context = useContext(GridRowContext);
-  if (!context) {
-    throw new Error('GridCell must be used within GridRow');
-  }
-  return context;
-}
-
-//
-interface GridRootProps {
-  columns: string;
+interface DRETableProps {
   children: React.ReactNode;
   className?: string;
 }
 
-function GridRoot({ columns, children, className }: GridRootProps) {
+function DRETable({ children, className }: DRETableProps) {
   return (
     <div className="overflow-x-auto w-full">
-      <div 
-        className={cn("min-w-max", className)}
-        style={{ 
-          display: 'grid',
-          gridTemplateColumns: columns,
-          gridAutoRows: 'auto'
-        }}
-      >
+      <table className={cn("w-full border-collapse min-w-max", className)}>
         {children}
-      </div>
+      </table>
     </div>
   );
 }
 
-interface GridRowProps {
-  variant: GridRowVariant;
+interface DRERowProps {
+  variant: RowVariant;
   children: React.ReactNode;
   onClick?: () => void;
   interactive?: boolean;
-  className?: string;
 }
 
-function GridRow({ variant, children, onClick, interactive, className }: GridRowProps) {
+function DRERow({ variant, children, onClick, interactive }: DRERowProps) {
+  const variantClasses: Record<RowVariant, string> = {
+    header: 'bg-muted/50',
+    group: 'bg-muted/30',
+    detail: 'bg-background',
+    total: 'bg-muted/30',
+    final: 'bg-primary/10'
+  };
+  
   return (
-    <div className={cn("contents", className)}>
-      <GridRowContext.Provider value={{ variant, interactive, onClick }}>
-        {children}
-      </GridRowContext.Provider>
-    </div>
+    <tr 
+      className={cn(variantClasses[variant], interactive && 'cursor-pointer hover-elevate')}
+      onClick={onClick}
+    >
+      {children}
+    </tr>
   );
 }
 
-type StickyLevel = 'primary' | 'secondary' | 'tertiary' | 'none';
-
-interface GridCellProps {
-  sticky?: StickyLevel;
-  offset?: number;
-  align?: 'start' | 'end' | 'center';
+interface DRECellProps {
+  sticky?: boolean;
+  stickyLeft?: number;
+  align?: 'left' | 'right' | 'center';
   indent?: boolean;
   muted?: boolean;
   bold?: boolean;
@@ -161,65 +141,33 @@ interface GridCellProps {
   testId?: string;
 }
 
-function GridCell({ 
-  sticky = 'none', 
-  offset = 0, 
-  align = 'start', 
-  indent = false, 
+function DRECell({ 
+  sticky = false,
+  stickyLeft = 0,
+  align = 'left',
+  indent = false,
   muted = false,
   bold = false,
-  children, 
+  children,
   className,
-  testId 
-}: GridCellProps) {
-  const rowContext = useGridRowContext();
-  const { variant, interactive, onClick } = rowContext;
-  
-  // Map variant to background classes
-  const variantBgClasses: Record<GridRowVariant, string> = {
-    header: 'bg-muted/50',
-    group: 'bg-muted/30',
-    detail: 'bg-background',
-    total: 'bg-muted/30',
-    final: 'bg-primary/10'
-  };
-  
-  // Map variant to background color for sticky cells
-  const variantBgColors: Record<GridRowVariant, string> = {
-    header: 'hsl(var(--muted) / 0.5)',
-    group: 'hsl(var(--muted) / 0.3)',
-    detail: 'hsl(var(--background))',
-    total: 'hsl(var(--muted) / 0.3)',
-    final: 'hsl(var(--primary) / 0.1)'
-  };
-  
-  const alignClasses = {
-    start: 'text-left',
-    end: 'text-right',
-    center: 'text-center'
-  };
-  
+  testId
+}: DRECellProps) {
   return (
-    <div
+    <td
       className={cn(
-        'p-3 border-b',
-        sticky !== 'none' ? 'sticky z-20' : variantBgClasses[variant],
-        alignClasses[align],
+        'p-3 border-b whitespace-nowrap',
+        `text-${align}`,
+        sticky && 'sticky z-20 bg-inherit',
         indent && 'pl-12',
         muted && 'text-muted-foreground',
         bold && 'font-semibold',
-        interactive && 'cursor-pointer hover-elevate',
         className
       )}
-      style={sticky !== 'none' ? { 
-        left: `${offset}px`,
-        backgroundColor: variantBgColors[variant]
-      } : undefined}
-      onClick={interactive ? onClick : undefined}
+      style={sticky ? { left: `${stickyLeft}px` } : undefined}
       data-testid={testId}
     >
       {children}
-    </div>
+    </td>
   );
 }
 
@@ -560,12 +508,9 @@ export default function DREPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <GridRoot columns={getGridTemplateColumns({ 
-              showAV: config.analiseVertical, 
-              previousCount: previousPeriodsData.length 
-            })}>
-              {/* HEADER ROW */}
-              <GridRow variant="header">
+            <DRETable>
+              <thead>
+              <DRERow variant="header">
                 <GridCell sticky="primary" offset={0} bold className="text-sm">
                   Descrição
                 </GridCell>
