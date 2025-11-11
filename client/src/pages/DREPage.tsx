@@ -155,13 +155,13 @@ function DRECell({
   // Map align to explicit Tailwind classes (avoid dynamic template strings)
   const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
   
-  // Background classes for sticky cells - OPACOS com leve destaque
+  // Background classes for sticky cells - 100% OPACOS com destaque visual
   const stickyBgClasses: Record<string, string> = {
-    header: 'bg-muted',
-    group: 'bg-muted/80',
-    detail: 'bg-card',
-    total: 'bg-muted/80',
-    final: 'bg-primary/20'
+    header: 'bg-accent',
+    group: 'bg-accent',
+    detail: 'bg-accent',
+    total: 'bg-accent',
+    final: 'bg-accent'
   };
   
   // Larguras fixas para colunas sticky
