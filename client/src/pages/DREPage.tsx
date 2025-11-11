@@ -366,14 +366,14 @@ export default function DREPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground" data-testid="title-dre">
+          <h1 className="text-lg font-bold text-foreground" data-testid="title-dre">
             DRE - Demonstração do Resultado do Exercício
           </h1>
-          <p className="text-muted-foreground" data-testid="subtitle-dre">
+          <p className="text-xs text-muted-foreground" data-testid="subtitle-dre">
             Análise detalhada do resultado financeiro
           </p>
         </div>
