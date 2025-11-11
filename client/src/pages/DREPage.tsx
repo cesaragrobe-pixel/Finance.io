@@ -69,6 +69,21 @@ function getStickyOffsets({ showAV }: { showAV: boolean }): { descricao: number;
   };
 }
 
+// Helper: Calcula quantas células cada linha deve ter
+function getColumnCount({ showAV, previousCount }: { showAV: boolean; previousCount: number }): number {
+  // Base: Descrição + Período Atual
+  let count = 2;
+  
+  // A.V. do período atual
+  if (showAV) count += 1;
+  
+  // Para cada período anterior: valor + (opcionalmente A.V.)
+  count += previousCount * (showAV ? 2 : 1);
+  
+  return count;
+}
+
+
 // ============= GRID COMPONENTS =============
 
 // GridRow Context
@@ -101,8 +116,9 @@ function GridRoot({ columns, children, className }: GridRootProps) {
   return (
     <div className="overflow-x-auto w-full">
       <div 
-        className={cn("grid min-w-max", className)}
+        className={cn("min-w-max", className)}
         style={{ 
+          display: 'grid',
           gridTemplateColumns: columns,
           gridAutoRows: 'auto'
         }}
