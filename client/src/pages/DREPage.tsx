@@ -530,7 +530,7 @@ export default function DREPage() {
 
       {/* DRE Grid */}
       {dreData && (
-        <Card className="w-full min-w-0 overflow-hidden">
+        <Card className="w-full min-w-0">
           <CardHeader className="bg-primary">
             <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
               DRE - {dreData.periodo}

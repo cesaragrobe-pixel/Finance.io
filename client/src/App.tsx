@@ -35,9 +35,9 @@ function ProtectedRouter() {
       <SidebarProvider style={{ "--sidebar-width": "20rem", "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
         <div className="flex h-screen w-full">
           <AppSidebar />
-          <div className="flex flex-col flex-1">
+          <div className="flex flex-col flex-1 min-w-0">
             <DashboardHeader />
-            <main className="flex-1 overflow-auto">
+            <main className="flex-1 overflow-y-auto overflow-x-hidden">
               <Switch>
                 <Route path="/" component={() => <Dashboard />} />
                 <Route path="/upload" component={() => 
