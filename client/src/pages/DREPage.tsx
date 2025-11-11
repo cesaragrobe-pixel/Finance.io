@@ -166,19 +166,35 @@ function DRECell({
     final: 'bg-primary/10'
   };
   
+  // Larguras fixas para colunas sticky
+  const stickyWidths: Record<number, string> = {
+    0: '300px',    // Descrição
+    300: '140px',  // Período Atual
+    440: '90px'    // A.V.
+  };
+  
+  // Build inline style for sticky cells
+  const stickyStyle = sticky ? {
+    position: 'sticky' as const,
+    left: `${stickyLeft}px`,
+    width: stickyWidths[stickyLeft] || 'auto',
+    minWidth: stickyWidths[stickyLeft] || 'auto',
+    maxWidth: stickyWidths[stickyLeft] || 'auto'
+  } : undefined;
+  
   return (
     <td
       className={cn(
         'p-3 border-b whitespace-nowrap',
         alignClass,
-        sticky && 'sticky z-20',
+        sticky && 'z-20',
         sticky && stickyBgClasses[stickyBg],
         indent && 'pl-12',
         muted && 'text-muted-foreground',
         bold && 'font-semibold',
         className
       )}
-      style={sticky ? { left: `${stickyLeft}px` } : undefined}
+      style={stickyStyle}
       data-testid={testId}
     >
       {children}
