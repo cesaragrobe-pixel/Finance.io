@@ -547,9 +547,9 @@ export default function DREPage() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="relative max-w-full overflow-x-auto">
+            <div className="relative max-w-full overflow-x-auto max-h-[calc(100vh-200px)] overflow-y-auto">
               <DRETable>
-              <thead className="sticky top-0 z-30">
+              <thead className="sticky top-0 z-30 bg-muted/50">
               <DRERow variant="header">
                 <DRECell sticky={true} stickyLeft={0} stickyBg="header" bold className="text-sm">
                   Descrição
