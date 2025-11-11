@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import { PageHeaderProvider } from "./contexts/PageHeaderContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AppSidebar } from "./components/AppSidebar";
 import { DashboardHeader } from "./components/DashboardHeader";
@@ -33,13 +32,12 @@ import NotFound from "@/pages/not-found";
 function ProtectedRouter() {
   return (
     <ProtectedRoute>
-      <PageHeaderProvider>
-        <SidebarProvider style={{ "--sidebar-width": "20rem", "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
-          <div className="flex h-screen w-full">
-            <AppSidebar />
-            <div className="flex flex-col flex-1 min-w-0">
-              <DashboardHeader />
-              <main className="flex-1 overflow-y-auto overflow-x-hidden">
+      <SidebarProvider style={{ "--sidebar-width": "20rem", "--sidebar-width-icon": "4rem" } as React.CSSProperties}>
+        <div className="flex h-screen w-full">
+          <AppSidebar />
+          <div className="flex flex-col flex-1 min-w-0">
+            <DashboardHeader />
+            <main className="flex-1 overflow-y-auto overflow-x-hidden">
               <Switch>
                 <Route path="/" component={() => <Dashboard />} />
                 <Route path="/upload" component={() => 
