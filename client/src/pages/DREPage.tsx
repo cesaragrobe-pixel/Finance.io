@@ -530,14 +530,15 @@ export default function DREPage() {
 
       {/* DRE Grid */}
       {dreData && (
-        <Card className="w-full overflow-hidden">
+        <Card className="w-full min-w-0 overflow-hidden">
           <CardHeader className="bg-primary">
             <CardTitle className="text-lg text-primary-foreground" data-testid="card-title-dre">
               DRE - {dreData.periodo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0 overflow-x-auto">
-            <DRETable>
+          <CardContent className="p-0">
+            <div className="relative max-w-full overflow-x-auto">
+              <DRETable>
               <thead>
               <DRERow variant="header">
                 <DRECell sticky={true} stickyLeft={0} stickyBg="header" bold className="text-sm">
@@ -1181,6 +1182,7 @@ export default function DREPage() {
               </DRERow>
               </tbody>
             </DRETable>
+            </div>
           </CardContent>
       </Card>
       )}
