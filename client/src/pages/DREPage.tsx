@@ -511,30 +511,31 @@ export default function DREPage() {
             <DRETable>
               <thead>
               <DRERow variant="header">
-                <GridCell sticky="primary" offset={0} bold className="text-sm">
+                <DRECell sticky={true} stickyLeft={0} bold className="text-sm">
                   Descrição
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold className="text-sm">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold className="text-sm">
                   {dreData?.periodo}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold className="text-sm">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold className="text-sm">
                     A.V.
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`header-prev-${idx}`}>
-                    <GridCell align="end" bold className="text-sm">{prevData.periodo}</GridCell>
+                    <DRECell align="right" bold className="text-sm">{prevData.periodo}</DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold className="text-sm">A.V.</GridCell>
+                      <DRECell align="right" muted bold className="text-sm">A.V.</DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
-
+              </DRERow>
+              </thead>
+              <tbody>
               {/* VENDAS BRUTAS - COLAPSÁVEL */}
-              <GridRow variant="group" interactive onClick={() => toggleSection('vendas')}>
-                <GridCell sticky="primary" offset={0} className="p-0" testId="label-vendas-brutas">
+              <DRERow variant="group" interactive onClick={() => toggleSection('vendas')}>
+                <DRECell sticky={true} stickyLeft={0} className="p-0" testId="label-vendas-brutas">
                   <div className="flex items-center gap-2 p-3 font-semibold">
                     <Button 
                       size="icon" 
@@ -546,53 +547,53 @@ export default function DREPage() {
                     </Button>
                     VENDAS BRUTAS
                   </div>
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold testId="value-vendas-brutas">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold testId="value-vendas-brutas">
                   {formatCurrency(dreData.vendasBrutas)}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-vendas-brutas">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-vendas-brutas">
                     {formatPercent(100)}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`vendas-brutas-prev-${idx}`}>
-                    <GridCell align="end" bold>{formatCurrency(prevData.vendasBrutas)}</GridCell>
+                    <DRECell align="right" bold>{formatCurrency(prevData.vendasBrutas)}</DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>{formatPercent(100)}</GridCell>
+                      <DRECell align="right" muted bold>{formatPercent(100)}</DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {/* CATEGORIAS DE VENDAS (indentadas) */}
               {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
-                <GridRow key={`categoria-${idx}`} variant="detail">
-                  <GridCell sticky="primary" offset={0} indent testId={`label-categoria-${idx + 1}`}>
+                <DRERow key={`categoria-${idx}`} variant="detail">
+                  <DRECell sticky={true} stickyLeft={0} indent testId={`label-categoria-${idx + 1}`}>
                     {cat.nome}
-                  </GridCell>
-                  <GridCell sticky="secondary" offset={300} align="end" testId={`value-categoria-${idx + 1}`}>
+                  </DRECell>
+                  <DRECell sticky={true} stickyLeft={300} align="right" testId={`value-categoria-${idx + 1}`}>
                     {formatCurrency(cat.valor)}
-                  </GridCell>
+                  </DRECell>
                   {config.analiseVertical && (
-                    <GridCell sticky="tertiary" offset={440} align="end" muted testId={`av-categoria-${idx + 1}`}>
+                    <DRECell sticky={true} stickyLeft={440} align="right" muted testId={`av-categoria-${idx + 1}`}>
                       {formatPercent(calculateAV(cat.valor))}
-                    </GridCell>
+                    </DRECell>
                   )}
                   {previousPeriodsData.map((prevData, prevIdx) => (
                     <Fragment key={`cat-${idx}-prev-${prevIdx}`}>
-                      <GridCell align="end">{formatCurrency(prevData.categorias[idx]?.valor || 0)}</GridCell>
+                      <DRECell align="right">{formatCurrency(prevData.categorias[idx]?.valor || 0)}</DRECell>
                       {config.analiseVertical && (
-                        <GridCell align="end" muted>{formatPercent(calculateAV(prevData.categorias[idx]?.valor || 0, prevData.vendasBrutas))}</GridCell>
+                        <DRECell align="right" muted>{formatPercent(calculateAV(prevData.categorias[idx]?.valor || 0, prevData.vendasBrutas))}</DRECell>
                       )}
                     </Fragment>
                   ))}
-                </GridRow>
+                </DRERow>
               ))}
 
               {/* DEDUÇÕES DAS VENDAS - COLAPSÁVEL */}
-              <GridRow variant="group" interactive onClick={() => toggleSection('deducoes')}>
-                <GridCell sticky="primary" offset={0} className="p-0" testId="label-deducoes-vendas">
+              <DRERow variant="group" interactive onClick={() => toggleSection('deducoes')}>
+                <DRECell sticky={true} stickyLeft={0} className="p-0" testId="label-deducoes-vendas">
                   <div className="flex items-center gap-2 p-3 font-semibold">
                     <Button 
                       size="icon" 
@@ -604,114 +605,114 @@ export default function DREPage() {
                     </Button>
                     DEDUÇÕES DAS VENDAS
                   </div>
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-deducoes-vendas">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold className="text-destructive" testId="value-deducoes-vendas">
                   ({formatCurrency(dreData.devolucoes + dreData.descontos)})
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-deducoes-vendas">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-deducoes-vendas">
                     {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`deducoes-prev-${idx}`}>
-                    <GridCell align="end" bold className="text-destructive">
+                    <DRECell align="right" bold className="text-destructive">
                       ({formatCurrency(prevData.devolucoes + prevData.descontos)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>
+                      <DRECell align="right" muted bold>
                         {formatPercent(calculateAV(Math.abs(prevData.devolucoes + prevData.descontos), prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {expandedSections.has('deducoes') && (
                 <>
-                  <GridRow variant="detail">
-                    <GridCell sticky="primary" offset={0} indent testId="label-devolucoes">
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} indent testId="label-devolucoes">
                       (-) Devoluções de venda
-                    </GridCell>
-                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-devolucoes">
+                    </DRECell>
+                    <DRECell sticky={true} stickyLeft={300} align="right" className="text-destructive" testId="value-devolucoes">
                       ({formatCurrency(dreData.devolucoes)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-devolucoes">
+                      <DRECell sticky={true} stickyLeft={440} align="right" muted testId="av-devolucoes">
                         {formatPercent(calculateAV(Math.abs(dreData.devolucoes)))}
-                      </GridCell>
+                      </DRECell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`devolucoes-prev-${idx}`}>
-                        <GridCell align="end" className="text-destructive">
+                        <DRECell align="right" className="text-destructive">
                           ({formatCurrency(prevData.devolucoes)})
-                        </GridCell>
+                        </DRECell>
                         {config.analiseVertical && (
-                          <GridCell align="end" muted>
+                          <DRECell align="right" muted>
                             {formatPercent(calculateAV(Math.abs(prevData.devolucoes), prevData.vendasBrutas))}
-                          </GridCell>
+                          </DRECell>
                         )}
                       </Fragment>
                     ))}
-                  </GridRow>
-                  <GridRow variant="detail">
-                    <GridCell sticky="primary" offset={0} indent testId="label-descontos">
+                  </DRERow>
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} indent testId="label-descontos">
                       (-) Descontos concedidos
-                    </GridCell>
-                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-descontos">
+                    </DRECell>
+                    <DRECell sticky={true} stickyLeft={300} align="right" className="text-destructive" testId="value-descontos">
                       ({formatCurrency(dreData.descontos)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-descontos">
+                      <DRECell sticky={true} stickyLeft={440} align="right" muted testId="av-descontos">
                         {formatPercent(calculateAV(Math.abs(dreData.descontos)))}
-                      </GridCell>
+                      </DRECell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`descontos-prev-${idx}`}>
-                        <GridCell align="end" className="text-destructive">
+                        <DRECell align="right" className="text-destructive">
                           ({formatCurrency(prevData.descontos)})
-                        </GridCell>
+                        </DRECell>
                         {config.analiseVertical && (
-                          <GridCell align="end" muted>
+                          <DRECell align="right" muted>
                             {formatPercent(calculateAV(Math.abs(prevData.descontos), prevData.vendasBrutas))}
-                          </GridCell>
+                          </DRECell>
                         )}
                       </Fragment>
                     ))}
-                  </GridRow>
+                  </DRERow>
                 </>
               )}
 
               {/* VENDAS LÍQUIDAS */}
-              <GridRow variant="total">
-                <GridCell sticky="primary" offset={0} bold testId="label-vendas-liquidas">
+              <DRERow variant="total">
+                <DRECell sticky={true} stickyLeft={0} bold testId="label-vendas-liquidas">
                   VENDAS LÍQUIDAS
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold testId="value-vendas-liquidas">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold testId="value-vendas-liquidas">
                   {formatCurrency(dreData.vendasLiquidas)}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-vendas-liquidas">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-vendas-liquidas">
                     {formatPercent(calculateAV(dreData.vendasLiquidas))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`vendas-liquidas-prev-${idx}`}>
-                    <GridCell align="end" bold>
+                    <DRECell align="right" bold>
                       {formatCurrency(prevData.vendasLiquidas)}
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>
+                      <DRECell align="right" muted bold>
                         {formatPercent(calculateAV(prevData.vendasLiquidas, prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {/* CUSTOS VARIÁVEIS - COLAPSÁVEL */}
-              <GridRow variant="group" interactive onClick={() => toggleSection('custos')}>
-                <GridCell sticky="primary" offset={0} className="p-0" testId="label-custos-variaveis">
+              <DRERow variant="group" interactive onClick={() => toggleSection('custos')}>
+                <DRECell sticky={true} stickyLeft={0} className="p-0" testId="label-custos-variaveis">
                   <div className="flex items-center gap-2 p-3 font-semibold">
                     <Button 
                       size="icon" 
@@ -723,139 +724,139 @@ export default function DREPage() {
                     </Button>
                     CUSTOS VARIÁVEIS
                   </div>
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-custos-variaveis">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold className="text-destructive" testId="value-custos-variaveis">
                   ({formatCurrency(dreData.custosVariaveis.total)})
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-custos-variaveis">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-custos-variaveis">
                     {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.total)))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`custos-variaveis-prev-${idx}`}>
-                    <GridCell align="end" bold className="text-destructive">
+                    <DRECell align="right" bold className="text-destructive">
                       ({formatCurrency(prevData.custosVariaveis.total)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>
+                      <DRECell align="right" muted bold>
                         {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.total), prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {expandedSections.has('custos') && (
                 <>
-                  <GridRow variant="detail">
-                    <GridCell sticky="primary" offset={0} indent testId="label-cmv">
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} indent testId="label-cmv">
                       CMV
-                    </GridCell>
-                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-cmv">
+                    </DRECell>
+                    <DRECell sticky={true} stickyLeft={300} align="right" className="text-destructive" testId="value-cmv">
                       ({formatCurrency(dreData.custosVariaveis.cmv)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-cmv">
+                      <DRECell sticky={true} stickyLeft={440} align="right" muted testId="av-cmv">
                         {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.cmv)))}
-                      </GridCell>
+                      </DRECell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`cmv-prev-${idx}`}>
-                        <GridCell align="end" className="text-destructive">
+                        <DRECell align="right" className="text-destructive">
                           ({formatCurrency(prevData.custosVariaveis.cmv)})
-                        </GridCell>
+                        </DRECell>
                         {config.analiseVertical && (
-                          <GridCell align="end" muted>
+                          <DRECell align="right" muted>
                             {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.cmv), prevData.vendasBrutas))}
-                          </GridCell>
+                          </DRECell>
                         )}
                       </Fragment>
                     ))}
-                  </GridRow>
-                  <GridRow variant="detail">
-                    <GridCell sticky="primary" offset={0} indent testId="label-impostos">
+                  </DRERow>
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} indent testId="label-impostos">
                       Impostos
-                    </GridCell>
-                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-impostos">
+                    </DRECell>
+                    <DRECell sticky={true} stickyLeft={300} align="right" className="text-destructive" testId="value-impostos">
                       ({formatCurrency(dreData.custosVariaveis.impostos)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-impostos">
+                      <DRECell sticky={true} stickyLeft={440} align="right" muted testId="av-impostos">
                         {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.impostos)))}
-                      </GridCell>
+                      </DRECell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`impostos-prev-${idx}`}>
-                        <GridCell align="end" className="text-destructive">
+                        <DRECell align="right" className="text-destructive">
                           ({formatCurrency(prevData.custosVariaveis.impostos)})
-                        </GridCell>
+                        </DRECell>
                         {config.analiseVertical && (
-                          <GridCell align="end" muted>
+                          <DRECell align="right" muted>
                             {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.impostos), prevData.vendasBrutas))}
-                          </GridCell>
+                          </DRECell>
                         )}
                       </Fragment>
                     ))}
-                  </GridRow>
-                  <GridRow variant="detail">
-                    <GridCell sticky="primary" offset={0} indent testId="label-comissoes">
+                  </DRERow>
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} indent testId="label-comissoes">
                       Comissões
-                    </GridCell>
-                    <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId="value-comissoes">
+                    </DRECell>
+                    <DRECell sticky={true} stickyLeft={300} align="right" className="text-destructive" testId="value-comissoes">
                       ({formatCurrency(dreData.custosVariaveis.comissoes)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-comissoes">
+                      <DRECell sticky={true} stickyLeft={440} align="right" muted testId="av-comissoes">
                         {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.comissoes)))}
-                      </GridCell>
+                      </DRECell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`comissoes-prev-${idx}`}>
-                        <GridCell align="end" className="text-destructive">
+                        <DRECell align="right" className="text-destructive">
                           ({formatCurrency(prevData.custosVariaveis.comissoes)})
-                        </GridCell>
+                        </DRECell>
                         {config.analiseVertical && (
-                          <GridCell align="end" muted>
+                          <DRECell align="right" muted>
                             {formatPercent(calculateAV(Math.abs(prevData.custosVariaveis.comissoes), prevData.vendasBrutas))}
-                          </GridCell>
+                          </DRECell>
                         )}
                       </Fragment>
                     ))}
-                  </GridRow>
+                  </DRERow>
                 </>
               )}
 
               {/* MARGEM DE CONTRIBUIÇÃO */}
-              <GridRow variant="total">
-                <GridCell sticky="primary" offset={0} bold testId="label-margem-contribuicao">
+              <DRERow variant="total">
+                <DRECell sticky={true} stickyLeft={0} bold testId="label-margem-contribuicao">
                   MARGEM DE CONTRIBUIÇÃO
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold className="text-chart-2" testId="value-margem-contribuicao">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold className="text-chart-2" testId="value-margem-contribuicao">
                   {formatCurrency(dreData.margemContribuicao)}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-margem-contribuicao">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-margem-contribuicao">
                     {formatPercent(calculateAV(dreData.margemContribuicao))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`margem-contribuicao-prev-${idx}`}>
-                    <GridCell align="end" bold className="text-chart-2">
+                    <DRECell align="right" bold className="text-chart-2">
                       {formatCurrency(prevData.margemContribuicao)}
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>
+                      <DRECell align="right" muted bold>
                         {formatPercent(calculateAV(prevData.margemContribuicao, prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {/* DESPESAS OPERACIONAIS - COLAPSÁVEL */}
-              <GridRow variant="group" interactive onClick={() => toggleSection('despesas')}>
-                <GridCell sticky="primary" offset={0} className="p-0" testId="label-despesas-operacionais">
+              <DRERow variant="group" interactive onClick={() => toggleSection('despesas')}>
+                <DRECell sticky={true} stickyLeft={0} className="p-0" testId="label-despesas-operacionais">
                   <div className="flex items-center gap-2 p-3 font-semibold">
                     <Button 
                       size="icon" 
@@ -867,87 +868,87 @@ export default function DREPage() {
                     </Button>
                     DESPESAS OPERACIONAIS (FIXAS)
                   </div>
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-despesas-operacionais">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold className="text-destructive" testId="value-despesas-operacionais">
                   ({formatCurrency(dreData.totalDespesasOperacionais)})
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-despesas-operacionais">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-despesas-operacionais">
                     {formatPercent(calculateAV(Math.abs(dreData.totalDespesasOperacionais)))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`despesas-operacionais-prev-${idx}`}>
-                    <GridCell align="end" bold className="text-destructive">
+                    <DRECell align="right" bold className="text-destructive">
                       ({formatCurrency(prevData.totalDespesasOperacionais)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>
+                      <DRECell align="right" muted bold>
                         {formatPercent(calculateAV(Math.abs(prevData.totalDespesasOperacionais), prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {expandedSections.has('despesas') && dreData.despesasOperacionais.map((desp, idx) => (
-                <GridRow key={`despesa-${idx}`} variant="detail">
-                  <GridCell sticky="primary" offset={0} indent testId={`label-despesa-${idx}`}>
+                <DRERow key={`despesa-${idx}`} variant="detail">
+                  <DRECell sticky={true} stickyLeft={0} indent testId={`label-despesa-${idx}`}>
                     {desp.nome}
-                  </GridCell>
-                  <GridCell sticky="secondary" offset={300} align="end" className="text-destructive" testId={`value-despesa-${idx}`}>
+                  </DRECell>
+                  <DRECell sticky={true} stickyLeft={300} align="right" className="text-destructive" testId={`value-despesa-${idx}`}>
                     ({formatCurrency(desp.valor)})
-                  </GridCell>
+                  </DRECell>
                   {config.analiseVertical && (
-                    <GridCell sticky="tertiary" offset={440} align="end" muted testId={`av-despesa-${idx}`}>
+                    <DRECell sticky={true} stickyLeft={440} align="right" muted testId={`av-despesa-${idx}`}>
                       {formatPercent(calculateAV(Math.abs(desp.valor)))}
-                    </GridCell>
+                    </DRECell>
                   )}
                   {previousPeriodsData.map((prevData, prevIdx) => (
                     <Fragment key={`despesa-${idx}-prev-${prevIdx}`}>
-                      <GridCell align="end" className="text-destructive">
+                      <DRECell align="right" className="text-destructive">
                         ({formatCurrency(prevData.despesasOperacionais[idx]?.valor || 0)})
-                      </GridCell>
+                      </DRECell>
                       {config.analiseVertical && (
-                        <GridCell align="end" muted>
+                        <DRECell align="right" muted>
                           {formatPercent(calculateAV(Math.abs(prevData.despesasOperacionais[idx]?.valor || 0), prevData.vendasBrutas))}
-                        </GridCell>
+                        </DRECell>
                       )}
                     </Fragment>
                   ))}
-                </GridRow>
+                </DRERow>
               ))}
 
               {/* LUCRO OPERACIONAL */}
-              <GridRow variant="total">
-                <GridCell sticky="primary" offset={0} bold testId="label-lucro-operacional">
+              <DRERow variant="total">
+                <DRECell sticky={true} stickyLeft={0} bold testId="label-lucro-operacional">
                   LUCRO OPERACIONAL
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold className="text-chart-2" testId="value-lucro-operacional">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold className="text-chart-2" testId="value-lucro-operacional">
                   {formatCurrency(dreData.lucroOperacional)}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-lucro-operacional">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-lucro-operacional">
                     {formatPercent(calculateAV(dreData.lucroOperacional))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`lucro-operacional-prev-${idx}`}>
-                    <GridCell align="end" bold className="text-chart-2">
+                    <DRECell align="right" bold className="text-chart-2">
                       {formatCurrency(prevData.lucroOperacional)}
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>
+                      <DRECell align="right" muted bold>
                         {formatPercent(calculateAV(prevData.lucroOperacional, prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {/* SALDO NÃO OPERACIONAL - COLAPSÁVEL */}
-              <GridRow variant="group" interactive onClick={() => toggleSection('nao-op')}>
-                <GridCell sticky="primary" offset={0} className="p-0" testId="label-saldo-nao-operacional">
+              <DRERow variant="group" interactive onClick={() => toggleSection('nao-op')}>
+                <DRECell sticky={true} stickyLeft={0} className="p-0" testId="label-saldo-nao-operacional">
                   <div className="flex items-center gap-2 p-3 font-semibold">
                     <Button 
                       size="icon" 
@@ -959,197 +960,198 @@ export default function DREPage() {
                     </Button>
                     SALDO NÃO OPERACIONAL
                   </div>
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" bold testId="value-saldo-nao-operacional">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" bold testId="value-saldo-nao-operacional">
                   {formatCurrency(dreData.saldoNaoOperacional)}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted bold testId="av-saldo-nao-operacional">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted bold testId="av-saldo-nao-operacional">
                     {formatPercent(calculateAV(dreData.saldoNaoOperacional))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`saldo-nao-operacional-prev-${idx}`}>
-                    <GridCell align="end" bold>
+                    <DRECell align="right" bold>
                       {formatCurrency(prevData.saldoNaoOperacional)}
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted bold>
+                      <DRECell align="right" muted bold>
                         {formatPercent(calculateAV(prevData.saldoNaoOperacional, prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {expandedSections.has('nao-op') && (
                 <>
                   {/* RECEITAS NÃO OPERACIONAIS */}
-                  <GridRow variant="detail">
-                    <GridCell sticky="primary" offset={0} indent bold testId="label-receitas-nao-op">
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} indent bold testId="label-receitas-nao-op">
                       Receitas não operacionais
-                    </GridCell>
-                    <GridCell sticky="secondary" offset={300} align="end" bold testId="value-receitas-nao-op">
+                    </DRECell>
+                    <DRECell sticky={true} stickyLeft={300} align="right" bold testId="value-receitas-nao-op">
                       {formatCurrency(dreData.receitasNaoOperacionais.total)}
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-receitas-nao-op">
+                      <DRECell sticky={true} stickyLeft={440} align="right" muted testId="av-receitas-nao-op">
                         {formatPercent(calculateAV(dreData.receitasNaoOperacionais.total))}
-                      </GridCell>
+                      </DRECell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`receitas-nao-op-prev-${idx}`}>
-                        <GridCell align="end" bold>
+                        <DRECell align="right" bold>
                           {formatCurrency(prevData.receitasNaoOperacionais.total)}
-                        </GridCell>
+                        </DRECell>
                         {config.analiseVertical && (
-                          <GridCell align="end" muted>
+                          <DRECell align="right" muted>
                             {formatPercent(calculateAV(prevData.receitasNaoOperacionais.total, prevData.vendasBrutas))}
-                          </GridCell>
+                          </DRECell>
                         )}
                       </Fragment>
                     ))}
-                  </GridRow>
+                  </DRERow>
 
                   {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
-                    <GridRow key={`rec-nao-op-${idx}`} variant="detail">
-                      <GridCell sticky="primary" offset={0} indent className="pl-16 text-sm" testId={`label-rec-nao-op-${idx}`}>
+                    <DRERow key={`rec-nao-op-${idx}`} variant="detail">
+                      <DRECell sticky={true} stickyLeft={0} indent className="pl-16 text-sm" testId={`label-rec-nao-op-${idx}`}>
                         {rec.nome}
-                      </GridCell>
-                      <GridCell sticky="secondary" offset={300} align="end" className="text-sm" testId={`value-rec-nao-op-${idx}`}>
+                      </DRECell>
+                      <DRECell sticky={true} stickyLeft={300} align="right" className="text-sm" testId={`value-rec-nao-op-${idx}`}>
                         {formatCurrency(rec.valor)}
-                      </GridCell>
+                      </DRECell>
                       {config.analiseVertical && (
-                        <GridCell sticky="tertiary" offset={440} align="end" muted className="text-sm" testId={`av-rec-nao-op-${idx}`}>
+                        <DRECell sticky={true} stickyLeft={440} align="right" muted className="text-sm" testId={`av-rec-nao-op-${idx}`}>
                           {formatPercent(calculateAV(rec.valor))}
-                        </GridCell>
+                        </DRECell>
                       )}
                       {previousPeriodsData.map((prevData, prevIdx) => (
                         <Fragment key={`rec-nao-op-${idx}-prev-${prevIdx}`}>
-                          <GridCell align="end" className="text-sm">
+                          <DRECell align="right" className="text-sm">
                             {formatCurrency(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0)}
-                          </GridCell>
+                          </DRECell>
                           {config.analiseVertical && (
-                            <GridCell align="end" muted className="text-sm">
+                            <DRECell align="right" muted className="text-sm">
                               {formatPercent(calculateAV(prevData.receitasNaoOperacionais.detalhes[idx]?.valor || 0, prevData.vendasBrutas))}
-                            </GridCell>
+                            </DRECell>
                           )}
                         </Fragment>
                       ))}
-                    </GridRow>
+                    </DRERow>
                   ))}
 
                   {/* DESPESAS NÃO OPERACIONAIS */}
-                  <GridRow variant="detail">
-                    <GridCell sticky="primary" offset={0} indent bold testId="label-despesas-nao-op">
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} indent bold testId="label-despesas-nao-op">
                       Despesas não operacionais
-                    </GridCell>
-                    <GridCell sticky="secondary" offset={300} align="end" bold className="text-destructive" testId="value-despesas-nao-op">
+                    </DRECell>
+                    <DRECell sticky={true} stickyLeft={300} align="right" bold className="text-destructive" testId="value-despesas-nao-op">
                       ({formatCurrency(dreData.despesasNaoOperacionais.total)})
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell sticky="tertiary" offset={440} align="end" muted testId="av-despesas-nao-op">
+                      <DRECell sticky={true} stickyLeft={440} align="right" muted testId="av-despesas-nao-op">
                         {formatPercent(calculateAV(Math.abs(dreData.despesasNaoOperacionais.total)))}
-                      </GridCell>
+                      </DRECell>
                     )}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`despesas-nao-op-prev-${idx}`}>
-                        <GridCell align="end" bold className="text-destructive">
+                        <DRECell align="right" bold className="text-destructive">
                           ({formatCurrency(prevData.despesasNaoOperacionais.total)})
-                        </GridCell>
+                        </DRECell>
                         {config.analiseVertical && (
-                          <GridCell align="end" muted>
+                          <DRECell align="right" muted>
                             {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.total), prevData.vendasBrutas))}
-                          </GridCell>
+                          </DRECell>
                         )}
                       </Fragment>
                     ))}
-                  </GridRow>
+                  </DRERow>
 
                   {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
-                    <GridRow key={`desp-nao-op-${idx}`} variant="detail">
-                      <GridCell sticky="primary" offset={0} indent className="pl-16 text-sm" testId={`label-desp-nao-op-${idx}`}>
+                    <DRERow key={`desp-nao-op-${idx}`} variant="detail">
+                      <DRECell sticky={true} stickyLeft={0} indent className="pl-16 text-sm" testId={`label-desp-nao-op-${idx}`}>
                         {desp.nome}
-                      </GridCell>
-                      <GridCell sticky="secondary" offset={300} align="end" className="text-destructive text-sm" testId={`value-desp-nao-op-${idx}`}>
+                      </DRECell>
+                      <DRECell sticky={true} stickyLeft={300} align="right" className="text-destructive text-sm" testId={`value-desp-nao-op-${idx}`}>
                         ({formatCurrency(desp.valor)})
-                      </GridCell>
+                      </DRECell>
                       {config.analiseVertical && (
-                        <GridCell sticky="tertiary" offset={440} align="end" muted className="text-sm" testId={`av-desp-nao-op-${idx}`}>
+                        <DRECell sticky={true} stickyLeft={440} align="right" muted className="text-sm" testId={`av-desp-nao-op-${idx}`}>
                           {formatPercent(calculateAV(Math.abs(desp.valor)))}
-                        </GridCell>
+                        </DRECell>
                       )}
                       {previousPeriodsData.map((prevData, prevIdx) => (
                         <Fragment key={`desp-nao-op-${idx}-prev-${prevIdx}`}>
-                          <GridCell align="end" className="text-destructive text-sm">
+                          <DRECell align="right" className="text-destructive text-sm">
                             ({formatCurrency(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)})
-                          </GridCell>
+                          </DRECell>
                           {config.analiseVertical && (
-                            <GridCell align="end" muted className="text-sm">
+                            <DRECell align="right" muted className="text-sm">
                               {formatPercent(calculateAV(Math.abs(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0), prevData.vendasBrutas))}
-                            </GridCell>
+                            </DRECell>
                           )}
                         </Fragment>
                       ))}
-                    </GridRow>
+                    </DRERow>
                   ))}
                 </>
               )}
 
               {/* RESULTADO LÍQUIDO MENSAL (R$) */}
-              <GridRow variant="final">
-                <GridCell sticky="primary" offset={0} className="font-bold" testId="label-resultado-liquido-rs">
+              <DRERow variant="final">
+                <DRECell sticky={true} stickyLeft={0} className="font-bold" testId="label-resultado-liquido-rs">
                   RESULTADO LÍQUIDO MENSAL (R$)
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" className="font-bold text-lg text-chart-2" testId="value-resultado-liquido-rs">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" className="font-bold text-lg text-chart-2" testId="value-resultado-liquido-rs">
                   {formatCurrency(dreData.resultadoLiquidoMensal)}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted className="font-bold" testId="av-resultado-liquido-rs">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted className="font-bold" testId="av-resultado-liquido-rs">
                     {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`resultado-liquido-prev-${idx}`}>
-                    <GridCell align="end" className="font-bold text-lg text-chart-2">
+                    <DRECell align="right" className="font-bold text-lg text-chart-2">
                       {formatCurrency(prevData.resultadoLiquidoMensal)}
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted className="font-bold">
+                      <DRECell align="right" muted className="font-bold">
                         {formatPercent(calculateAV(prevData.resultadoLiquidoMensal, prevData.vendasBrutas))}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
+              </DRERow>
 
               {/* RESULTADO LÍQUIDO MENSAL (%) */}
-              <GridRow variant="final">
-                <GridCell sticky="primary" offset={0} className="font-bold" testId="label-resultado-liquido-pct">
+              <DRERow variant="final">
+                <DRECell sticky={true} stickyLeft={0} className="font-bold" testId="label-resultado-liquido-pct">
                   RESULTADO LÍQUIDO MENSAL (%)
-                </GridCell>
-                <GridCell sticky="secondary" offset={300} align="end" className="font-bold text-lg text-chart-2" testId="value-resultado-liquido-pct">
+                </DRECell>
+                <DRECell sticky={true} stickyLeft={300} align="right" className="font-bold text-lg text-chart-2" testId="value-resultado-liquido-pct">
                   {formatPercent(dreData.margemLiquida)}
-                </GridCell>
+                </DRECell>
                 {config.analiseVertical && (
-                  <GridCell sticky="tertiary" offset={440} align="end" muted className="font-bold" testId="av-margem-liquida">
+                  <DRECell sticky={true} stickyLeft={440} align="right" muted className="font-bold" testId="av-margem-liquida">
                     {formatPercent(dreData.margemLiquida)}
-                  </GridCell>
+                  </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`margem-liquida-prev-${idx}`}>
-                    <GridCell align="end" className="font-bold text-lg text-chart-2">
+                    <DRECell align="right" className="font-bold text-lg text-chart-2">
                       {formatPercent(prevData.margemLiquida)}
-                    </GridCell>
+                    </DRECell>
                     {config.analiseVertical && (
-                      <GridCell align="end" muted className="font-bold">
+                      <DRECell align="right" muted className="font-bold">
                         {formatPercent(prevData.margemLiquida)}
-                      </GridCell>
+                      </DRECell>
                     )}
                   </Fragment>
                 ))}
-              </GridRow>
-            </GridRoot>
+              </DRERow>
+              </tbody>
+            </DRETable>
           </CardContent>
       </Card>
       )}
