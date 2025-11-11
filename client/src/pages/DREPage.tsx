@@ -95,13 +95,16 @@ interface DRETableProps {
 
 function DRETable({ children, className }: DRETableProps) {
   return (
-    <div className="overflow-x-auto w-full">
-      <table className={cn("w-full border-collapse min-w-max", className)}>
+    <div className="overflow-x-auto w-full relative">
+      <table className={cn("w-full border-collapse", className)} style={{ minWidth: '800px' }}>
         {children}
       </table>
     </div>
   );
 }
+
+// Context para passar variant para as células
+const RowVariantContext = createContext<RowVariant>('detail');
 
 interface DRERowProps {
   variant: RowVariant;
@@ -120,12 +123,14 @@ function DRERow({ variant, children, onClick, interactive }: DRERowProps) {
   };
   
   return (
-    <tr 
-      className={cn(variantClasses[variant], interactive && 'cursor-pointer hover-elevate')}
-      onClick={onClick}
-    >
-      {children}
-    </tr>
+    <RowVariantContext.Provider value={variant}>
+      <tr 
+        className={cn(variantClasses[variant], interactive && 'cursor-pointer hover-elevate')}
+        onClick={onClick}
+      >
+        {children}
+      </tr>
+    </RowVariantContext.Provider>
   );
 }
 
@@ -152,15 +157,27 @@ function DRECell({
   className,
   testId
 }: DRECellProps) {
+  const variant = useContext(RowVariantContext);
+  
   // Map align to explicit Tailwind classes (avoid dynamic template strings)
   const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
+  
+  // Background classes for sticky cells based on row variant
+  const variantBgClasses: Record<RowVariant, string> = {
+    header: 'bg-muted/50',
+    group: 'bg-muted/30',
+    detail: 'bg-background',
+    total: 'bg-muted/30',
+    final: 'bg-primary/10'
+  };
   
   return (
     <td
       className={cn(
         'p-3 border-b whitespace-nowrap',
         alignClass,
-        sticky && 'sticky z-20 bg-inherit',
+        sticky && 'sticky z-20',
+        sticky && variantBgClasses[variant],
         indent && 'pl-12',
         muted && 'text-muted-foreground',
         bold && 'font-semibold',
