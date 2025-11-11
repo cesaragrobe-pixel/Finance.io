@@ -152,11 +152,14 @@ function DRECell({
   className,
   testId
 }: DRECellProps) {
+  // Map align to explicit Tailwind classes (avoid dynamic template strings)
+  const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
+  
   return (
     <td
       className={cn(
         'p-3 border-b whitespace-nowrap',
-        `text-${align}`,
+        alignClass,
         sticky && 'sticky z-20 bg-inherit',
         indent && 'pl-12',
         muted && 'text-muted-foreground',
