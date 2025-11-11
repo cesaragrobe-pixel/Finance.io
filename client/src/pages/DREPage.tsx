@@ -110,7 +110,7 @@ interface DRERowProps {
 
 function DRERow({ variant, children, onClick, interactive }: DRERowProps) {
   const variantClasses: Record<RowVariant, string> = {
-    header: 'bg-muted/50',
+    header: 'bg-primary',
     group: 'bg-muted/30',
     detail: 'bg-background',
     total: 'bg-muted/30',
