@@ -344,6 +344,20 @@ export default function DREPage() {
     return `${value.toFixed(1)}%`
   }
   
+  // Formatar período de "MM/YYYY" para "Nome do Mês / AA"
+  const formatPeriodHeader = (period: string) => {
+    const monthNames = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ]
+    
+    const [month, year] = period.split('/')
+    const monthIndex = parseInt(month) - 1
+    const shortYear = year.slice(-2)
+    
+    return `${monthNames[monthIndex]} / ${shortYear}`
+  }
+  
   // Calcular Análise Vertical (% sobre Receita Bruta) - ETAPA 4
   const calculateAV = (value: number, vendasBrutasBase?: number) => {
     const base = vendasBrutasBase ?? dreData?.vendasBrutas ?? 0
