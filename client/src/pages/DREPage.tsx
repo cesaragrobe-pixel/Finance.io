@@ -367,21 +367,17 @@ export default function DREPage() {
 
   return (
     <div className="p-6 space-y-3">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-foreground" data-testid="title-dre">
-            DRE - Demonstração do Resultado do Exercício
-          </h1>
-          <p className="text-xs text-muted-foreground" data-testid="subtitle-dre">
-            Análise detalhada do resultado financeiro
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+      {/* Header compacto - título e controles na mesma linha */}
+      <div className="flex items-center gap-4 flex-wrap">
+        <h1 className="text-base font-semibold text-foreground" data-testid="title-dre">
+          DRE
+        </h1>
+        
+        <div className="flex items-center gap-3 flex-wrap">
           <Select value={selectedPeriodId} onValueChange={setSelectedPeriodId}>
-            <SelectTrigger className="w-48" data-testid="select-period">
+            <SelectTrigger className="w-40" data-testid="select-period">
               <CalendarIcon className="h-4 w-4 mr-2" />
-              <SelectValue placeholder="Selecione o período" />
+              <SelectValue placeholder="Período" />
             </SelectTrigger>
             <SelectContent>
               {periods.map((period: any) => (
@@ -394,9 +390,9 @@ export default function DREPage() {
           
           <Sheet open={configSheetOpen} onOpenChange={setConfigSheetOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" data-testid="button-config-analyses">
+              <Button variant="outline" size="sm" data-testid="button-config-analyses">
                 <Settings className="h-4 w-4 mr-2" />
-                Configurar Análises
+                Configurar
               </Button>
             </SheetTrigger>
             <SheetContent className="w-[400px] sm:w-[540px]">
@@ -518,7 +514,7 @@ export default function DREPage() {
             </SheetContent>
           </Sheet>
           
-          <Button variant="outline" data-testid="button-export-dre">
+          <Button variant="outline" size="sm" data-testid="button-export-dre">
             <Download className="h-4 w-4 mr-2" />
             Exportar
           </Button>
