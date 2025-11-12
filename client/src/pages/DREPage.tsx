@@ -428,135 +428,6 @@ export default function DREPage() {
     return (value / base) * 100
   }
 
-  // Mover Sheet config para fora do JSX para ser reutilizado
-  const configSheet = (
-    <Sheet open={configSheetOpen} onOpenChange={setConfigSheetOpen}>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="sm" data-testid="button-config-analyses" className="text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/10">
-          <Settings className="h-4 w-4 mr-2" />
-          Configurar
-        </Button>
-      </SheetTrigger>
-      <SheetContent className="w-[400px] sm:w-[540px]">
-        <SheetHeader>
-          <SheetTitle>Configurações de Análise</SheetTitle>
-          <SheetDescription>
-            Configure as análises vertical, horizontal e períodos comparativos
-          </SheetDescription>
-        </SheetHeader>
-        
-        <div className="space-y-6 mt-6">
-          {/* Análise Vertical */}
-          <div className="flex items-center space-x-2">
-            <Checkbox 
-              id="av-checkbox" 
-              data-testid="checkbox-analise-vertical"
-              checked={config.analiseVertical}
-              onCheckedChange={(checked) => 
-                setConfig({ ...config, analiseVertical: checked as boolean })
-              }
-            />
-            <Label htmlFor="av-checkbox" className="text-sm font-medium cursor-pointer">
-              Análise Vertical (A.V.)
-            </Label>
-          </div>
-          
-          {/* Análise Horizontal */}
-          <div className="flex items-center space-x-2">
-            <Checkbox 
-              id="ah-checkbox" 
-              data-testid="checkbox-analise-horizontal"
-              checked={config.analiseHorizontal}
-              onCheckedChange={(checked) => 
-                setConfig({ ...config, analiseHorizontal: checked as boolean })
-              }
-            />
-            <Label htmlFor="ah-checkbox" className="text-sm font-medium cursor-pointer">
-              Análise Horizontal (A.H.)
-            </Label>
-          </div>
-          
-          {/* Análise Comparativa */}
-          <div className="space-y-2">
-            <Label htmlFor="comparative-select" className="text-sm font-medium">
-              Comparar com:
-            </Label>
-            <Select 
-              value={config.comparativoCom} 
-              onValueChange={(value) => 
-                setConfig({ ...config, comparativoCom: value })
-              }
-            >
-              <SelectTrigger id="comparative-select" data-testid="select-comparative">
-                <SelectValue placeholder="Selecione..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ponto-zero" data-testid="comparative-ponto-zero">Ponto Zero</SelectItem>
-                <SelectItem value="media-12" data-testid="comparative-media-12">Média dos últimos 12 meses</SelectItem>
-                <SelectItem value="media-6" data-testid="comparative-media-6">Média dos últimos 6 meses</SelectItem>
-                <SelectItem value="media-3" data-testid="comparative-media-3">Média dos últimos 3 meses</SelectItem>
-                <SelectItem value="mes-anterior" data-testid="comparative-mes-anterior">Mês anterior</SelectItem>
-                <SelectItem value="mesmo-mes-ano-anterior" data-testid="comparative-mesmo-mes-ano">Mesmo mês ano anterior</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          {/* Períodos Anteriores */}
-          <div className="space-y-2">
-            <Label htmlFor="periods-select" className="text-sm font-medium">
-              Mostrar períodos:
-            </Label>
-            <Select 
-              value={config.mostrarPeriodos} 
-              onValueChange={(value) => 
-                setConfig({ ...config, mostrarPeriodos: value })
-              }
-            >
-              <SelectTrigger id="periods-select" data-testid="select-periods">
-                <SelectValue placeholder="Selecione..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none" data-testid="periods-none">Não mostrar</SelectItem>
-                <SelectItem value="3" data-testid="periods-3">3 últimos meses</SelectItem>
-                <SelectItem value="6" data-testid="periods-6">6 últimos meses</SelectItem>
-                <SelectItem value="12" data-testid="periods-12">12 últimos meses</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          {/* Botões de ação */}
-          <div className="space-y-3 pt-4">
-            <Button 
-              className="w-full" 
-              data-testid="button-apply-config"
-              onClick={handleApplyConfig}
-            >
-              Aplicar
-            </Button>
-            <div className="flex gap-3">
-              <Button 
-                variant="outline" 
-                className="flex-1" 
-                data-testid="button-fix-default"
-                onClick={handleFixDefault}
-              >
-                Fixar Padrão
-              </Button>
-              <Button 
-                variant="outline" 
-                className="flex-1" 
-                data-testid="button-restore-default"
-                onClick={handleRestoreDefault}
-              >
-                Restaurar Padrão
-              </Button>
-            </div>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
-  )
-
   return (
     <div className="p-6 space-y-3">
       {/* Loading/Error States */}
@@ -600,7 +471,131 @@ export default function DREPage() {
                   </SelectContent>
                 </Select>
                 
-                {configSheet}
+                <Sheet open={configSheetOpen} onOpenChange={setConfigSheetOpen}>
+                  <SheetTrigger asChild>
+                    <Button variant="outline" size="sm" data-testid="button-config-analyses" className="text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/10">
+                      <Settings className="h-4 w-4 mr-2" />
+                      Configurar
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent className="w-[400px] sm:w-[540px]">
+                    <SheetHeader>
+                      <SheetTitle>Configurações de Análise</SheetTitle>
+                      <SheetDescription>
+                        Configure as análises vertical, horizontal e períodos comparativos
+                      </SheetDescription>
+                    </SheetHeader>
+                    
+                    <div className="space-y-6 mt-6">
+                      {/* Análise Vertical */}
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="av-checkbox" 
+                          data-testid="checkbox-analise-vertical"
+                          checked={config.analiseVertical}
+                          onCheckedChange={(checked) => 
+                            setConfig({ ...config, analiseVertical: checked as boolean })
+                          }
+                        />
+                        <Label htmlFor="av-checkbox" className="text-sm font-medium cursor-pointer">
+                          Análise Vertical (A.V.)
+                        </Label>
+                      </div>
+                      
+                      {/* Análise Horizontal */}
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="ah-checkbox" 
+                          data-testid="checkbox-analise-horizontal"
+                          checked={config.analiseHorizontal}
+                          onCheckedChange={(checked) => 
+                            setConfig({ ...config, analiseHorizontal: checked as boolean })
+                          }
+                        />
+                        <Label htmlFor="ah-checkbox" className="text-sm font-medium cursor-pointer">
+                          Análise Horizontal (A.H.)
+                        </Label>
+                      </div>
+                      
+                      {/* Análise Comparativa */}
+                      <div className="space-y-2">
+                        <Label htmlFor="comparative-select" className="text-sm font-medium">
+                          Comparar com:
+                        </Label>
+                        <Select 
+                          value={config.comparativoCom} 
+                          onValueChange={(value) => 
+                            setConfig({ ...config, comparativoCom: value })
+                          }
+                        >
+                          <SelectTrigger id="comparative-select" data-testid="select-comparative">
+                            <SelectValue placeholder="Selecione..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="ponto-zero" data-testid="comparative-ponto-zero">Ponto Zero</SelectItem>
+                            <SelectItem value="media-12" data-testid="comparative-media-12">Média dos últimos 12 meses</SelectItem>
+                            <SelectItem value="media-6" data-testid="comparative-media-6">Média dos últimos 6 meses</SelectItem>
+                            <SelectItem value="media-3" data-testid="comparative-media-3">Média dos últimos 3 meses</SelectItem>
+                            <SelectItem value="mes-anterior" data-testid="comparative-mes-anterior">Mês anterior</SelectItem>
+                            <SelectItem value="mesmo-mes-ano-anterior" data-testid="comparative-mesmo-mes-ano">Mesmo mês ano anterior</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      {/* Períodos Anteriores */}
+                      <div className="space-y-2">
+                        <Label htmlFor="periods-select" className="text-sm font-medium">
+                          Mostrar períodos:
+                        </Label>
+                        <Select 
+                          value={config.mostrarPeriodos} 
+                          onValueChange={(value) => 
+                            setConfig({ ...config, mostrarPeriodos: value })
+                          }
+                        >
+                          <SelectTrigger id="periods-select" data-testid="select-periods">
+                            <SelectValue placeholder="Selecione..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none" data-testid="periods-none">Não mostrar</SelectItem>
+                            <SelectItem value="3" data-testid="periods-3">3 últimos meses</SelectItem>
+                            <SelectItem value="6" data-testid="periods-6">6 últimos meses</SelectItem>
+                            <SelectItem value="12" data-testid="periods-12">12 últimos meses</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      {/* Botões de ação */}
+                      <div className="space-y-3 pt-4">
+                        <Button 
+                          className="w-full" 
+                          data-testid="button-apply-config"
+                          onClick={handleApplyConfig}
+                        >
+                          Aplicar
+                        </Button>
+                        <div className="flex gap-3">
+                          <Button 
+                            variant="outline" 
+                            className="flex-1" 
+                            data-testid="button-fix-default"
+                            onClick={handleFixDefault}
+                          >
+                            Fixar Padrão
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            className="flex-1" 
+                            data-testid="button-restore-default"
+                            onClick={handleRestoreDefault}
+                          >
+                            Restaurar Padrão
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </SheetContent>
+                </Sheet>
                 
                 <Button variant="outline" size="sm" data-testid="button-export-dre" className="text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/10">
                   <Download className="h-4 w-4 mr-2" />
