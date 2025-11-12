@@ -462,7 +462,7 @@ export default function DREPage() {
                     <CalendarIcon className="h-4 w-4 mr-2" />
                     <SelectValue placeholder="Período" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent modal={false}>
                     {periods.map((period: any) => (
                       <SelectItem key={period.id} value={period.id} data-testid={`period-${period.month}-${period.year}`}>
                         {period.month}/{period.year}
@@ -531,7 +531,7 @@ export default function DREPage() {
                           <SelectTrigger id="comparative-select" data-testid="select-comparative">
                             <SelectValue placeholder="Selecione..." />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent modal={false}>
                             <SelectItem value="ponto-zero" data-testid="comparative-ponto-zero">Ponto Zero</SelectItem>
                             <SelectItem value="media-12" data-testid="comparative-media-12">Média dos últimos 12 meses</SelectItem>
                             <SelectItem value="media-6" data-testid="comparative-media-6">Média dos últimos 6 meses</SelectItem>
@@ -556,7 +556,7 @@ export default function DREPage() {
                           <SelectTrigger id="periods-select" data-testid="select-periods">
                             <SelectValue placeholder="Selecione..." />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent modal={false}>
                             <SelectItem value="none" data-testid="periods-none">Não mostrar</SelectItem>
                             <SelectItem value="3" data-testid="periods-3">3 últimos meses</SelectItem>
                             <SelectItem value="6" data-testid="periods-6">6 últimos meses</SelectItem>
