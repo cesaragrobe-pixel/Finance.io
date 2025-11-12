@@ -16,6 +16,7 @@ import {
   insertManualTableRowSchema,
   insertTemplateSchema,
   insertTemplateFieldSchema,
+  dreComparisonTypeSchema,
   type User,
   type Tenant,
   type Session,
@@ -24,7 +25,8 @@ import {
   type ManualForm,
   type ManualField,
   type Template,
-  type TemplateField
+  type TemplateField,
+  type DREComparisonType
 } from "@shared/schema";
 import { z } from "zod";
 import multer from "multer";
@@ -731,6 +733,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET /api/reports/dre/comparative/:branchId/:periodId - Buscar DRE comparativo
+  app.get("/api/reports/dre/comparative/:branchId/:periodId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      // Validar query param
+      const comparisonSchema = z.object({
+        comparison: dreComparisonTypeSchema
+      });
+
+      const { comparison } = comparisonSchema.parse(req.query);
+
+      // Buscar DRE comparativo
+      const comparativeData = await storage.getDREComparatives(
+        req.params.branchId,
+        req.params.periodId,
+        req.tenant!.id,
+        comparison
+      );
+
+      res.json(comparativeData);
+    } catch (error: any) {
+      console.error('Erro ao buscar DRE comparativo:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Parâmetros inválidos", 
+          details: error.errors 
+        });
+      }
+      res.status(500).json({ error: error.message || "Erro ao buscar DRE comparativo" });
+    }
+  });
+
   // PUT /api/manual-forms/:formId/status - Atualizar status do formulário
   app.put("/api/manual-forms/:formId/status", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
@@ -809,6 +842,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Buscar informações do campo para validar se é MONEY
       const field = await storage.getManualFieldById(validatedData.fieldId, req.tenant!.id);
+      
+      if (!field) {
+        return res.status(404).json({ error: "Campo não encontrado" });
+      }
       
       // REGRA: Salvar apenas campos do tipo MONEY
       if (field.fieldType !== "MONEY") {

@@ -123,6 +123,11 @@ export const FINANCIAL_REPORT_TYPES = ["DRE", "BALANCE_SHEET", "CASH_FLOW", "COS
 export const financialReportTypeSchema = z.enum(FINANCIAL_REPORT_TYPES);
 export type FinancialReportType = z.infer<typeof financialReportTypeSchema>;
 
+// Enum para tipos de comparação de DRE
+export const DRE_COMPARISON_TYPES = ["avg12m", "avg6m", "avg3m", "prev_month", "same_month_last_year"] as const;
+export const dreComparisonTypeSchema = z.enum(DRE_COMPARISON_TYPES);
+export type DREComparisonType = z.infer<typeof dreComparisonTypeSchema>;
+
 // Enum para períodos financeiros
 export const FINANCIAL_PERIODS = ["MONTHLY", "QUARTERLY", "ANNUAL"] as const;
 export const financialPeriodSchema = z.enum(FINANCIAL_PERIODS);

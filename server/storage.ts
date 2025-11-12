@@ -22,6 +22,7 @@ import {
   templateFields,
   USER_ROLES,
   userRoleSchema,
+  dreComparisonTypeSchema,
   type User, 
   type InsertUser,
   type Tenant,
@@ -31,6 +32,7 @@ import {
   type PasswordResetToken,
   type InsertPasswordResetToken,
   type UserRole,
+  type DREComparisonType,
   type FinancialPeriodType,
   type InsertFinancialPeriod,
   type FinancialDocument,
@@ -181,6 +183,7 @@ export interface IStorage {
   
   // Campos
   createManualField(field: InsertManualField): Promise<ManualField>;
+  getManualFieldById(fieldId: string, tenantId: string): Promise<ManualField | undefined>;
   getManualFieldsByForm(formId: string, tenantId: string): Promise<ManualField[]>;
   getManualFieldsByTab(formId: string, tabName: string, tenantId: string): Promise<ManualField[]>;
   updateManualFieldLabel(fieldId: string, tenantId: string, newLabel: string): Promise<ManualField | undefined>;
@@ -217,6 +220,7 @@ export interface IStorage {
   
   // === RELATÓRIOS ===
   getDREData(periodId: string, tenantId: string): Promise<any>;
+  getDREComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -936,23 +940,71 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async getManualFieldsByForm(formId: string, tenantId: string): Promise<ManualField[]> {
-    return await db
-      .select()
+  async getManualFieldById(fieldId: string, tenantId: string): Promise<ManualField | undefined> {
+    // Validar tenant: field → form → period → branch → tenant
+    const result = await db
+      .select({
+        field: manualFields
+      })
       .from(manualFields)
-      .where(eq(manualFields.formId, formId))
+      .innerJoin(manualForms, eq(manualFields.formId, manualForms.id))
+      .innerJoin(manualEntryPeriods, eq(manualForms.periodId, manualEntryPeriods.id))
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualFields.id, fieldId),
+        eq(branches.tenantId, tenantId)
+      ))
+      .limit(1);
+    
+    return result[0]?.field;
+  }
+
+  async getManualFieldsByForm(formId: string, tenantId: string): Promise<ManualField[]> {
+    // Validar tenant: form → period → branch → tenant
+    const result = await db
+      .select({
+        field: manualFields
+      })
+      .from(manualFields)
+      .innerJoin(manualForms, eq(manualFields.formId, manualForms.id))
+      .innerJoin(manualEntryPeriods, eq(manualForms.periodId, manualEntryPeriods.id))
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualFields.formId, formId),
+        eq(branches.tenantId, tenantId)
+      ))
       .orderBy(manualFields.displayOrder);
+    
+    return result.map(r => r.field);
   }
 
   async getManualFieldsByTab(formId: string, tabName: string, tenantId: string): Promise<ManualField[]> {
-    return await db
-      .select()
+    // Validar tenant: form → period → branch → tenant
+    const result = await db
+      .select({
+        field: manualFields
+      })
       .from(manualFields)
-      .where(and(eq(manualFields.formId, formId), eq(manualFields.tabName, tabName)))
+      .innerJoin(manualForms, eq(manualFields.formId, manualForms.id))
+      .innerJoin(manualEntryPeriods, eq(manualForms.periodId, manualEntryPeriods.id))
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualFields.formId, formId),
+        eq(manualFields.tabName, tabName),
+        eq(branches.tenantId, tenantId)
+      ))
       .orderBy(manualFields.displayOrder);
+    
+    return result.map(r => r.field);
   }
 
   async updateManualFieldLabel(fieldId: string, tenantId: string, newLabel: string): Promise<ManualField | undefined> {
+    // Validar tenant antes de atualizar
+    const field = await this.getManualFieldById(fieldId, tenantId);
+    if (!field) {
+      throw new Error("Campo não encontrado ou não pertence ao tenant");
+    }
+    
     const result = await db
       .update(manualFields)
       .set({ label: newLabel, updatedAt: new Date() })
@@ -962,6 +1014,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteManualField(fieldId: string, tenantId: string): Promise<void> {
+    // Validar tenant antes de deletar
+    const field = await this.getManualFieldById(fieldId, tenantId);
+    if (!field) {
+      throw new Error("Campo não encontrado ou não pertence ao tenant");
+    }
+    
     await db
       .delete(manualFields)
       .where(eq(manualFields.id, fieldId));
@@ -1190,63 +1248,20 @@ export class DatabaseStorage implements IStorage {
 
   // === RELATÓRIOS ===
 
-  async getDREData(periodId: string, tenantId: string): Promise<any> {
-    // Helper para converter centavos (string) → reais (number)
-    const parseValue = (value: string | null) => parseInt(value || "0", 10) / 100;
+  // Helper privado: converte centavos (string) → reais (number)
+  private parseValue(value: string | null): number {
+    return parseInt(value || "0", 10) / 100;
+  }
 
-    // 1. Buscar o período e validar tenant
-    const period = await db
-      .select()
-      .from(manualEntryPeriods)
-      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
-      .where(and(
-        eq(manualEntryPeriods.id, periodId),
-        eq(branches.tenantId, tenantId)
-      ))
-      .limit(1);
+  // Helper privado: computa DRE a partir de campos e valores
+  private computeDREFromManualData(
+    allFields: ManualField[], 
+    valueMap: Map<string, string>, 
+    periodString: string
+  ): any {
+    const parseValue = this.parseValue.bind(this);
 
-    if (!period || period.length === 0) {
-      throw new Error("Período não encontrado ou não pertence ao tenant");
-    }
-
-    const periodData = period[0].manual_entry_periods;
-    const periodString = `${String(periodData.month).padStart(2, '0')}/${periodData.year}`;
-
-    // 2. Buscar o formulário associado ao período
-    const form = await db
-      .select()
-      .from(manualForms)
-      .where(eq(manualForms.periodId, periodId))
-      .limit(1);
-
-    if (!form || form.length === 0) {
-      throw new Error("Formulário não encontrado para o período");
-    }
-
-    const formId = form[0].id;
-
-    // 3. Buscar TODOS os campos do formulário
-    const allFields = await db
-      .select()
-      .from(manualFields)
-      .where(eq(manualFields.formId, formId));
-
-    // 4. Buscar TODOS os valores de campos
-    const fieldIds = allFields.map(f => f.id);
-    const allValues = fieldIds.length > 0 
-      ? await db
-          .select()
-          .from(manualFieldValues)
-          .where(inArray(manualFieldValues.fieldId, fieldIds))
-      : [];
-
-    // Criar mapa de valores por fieldId
-    const valueMap = new Map<string, string>();
-    allValues.forEach(v => {
-      valueMap.set(v.fieldId, v.value);
-    });
-
-    // 5. Processar RECEITAS
+    // Processar RECEITAS
     const receitasFields = allFields.filter(f => f.tabName === "RECEITAS");
     
     // Encontrar campos pais de RECEITAS
@@ -1516,6 +1531,346 @@ export class DatabaseStorage implements IStorage {
       resultadoLiquidoMensal,
       margemLiquida
     };
+  }
+
+  async getDREData(periodId: string, tenantId: string): Promise<any> {
+    // 1. Buscar o período e validar tenant
+    const period = await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualEntryPeriods.id, periodId),
+        eq(branches.tenantId, tenantId)
+      ))
+      .limit(1);
+
+    if (!period || period.length === 0) {
+      throw new Error("Período não encontrado ou não pertence ao tenant");
+    }
+
+    const periodData = period[0].manual_entry_periods;
+    const periodString = `${String(periodData.month).padStart(2, '0')}/${periodData.year}`;
+
+    // 2. Buscar o formulário associado ao período
+    const form = await db
+      .select()
+      .from(manualForms)
+      .where(eq(manualForms.periodId, periodId))
+      .limit(1);
+
+    if (!form || form.length === 0) {
+      throw new Error("Formulário não encontrado para o período");
+    }
+
+    const formId = form[0].id;
+
+    // 3. Buscar TODOS os campos do formulário
+    const allFields = await db
+      .select()
+      .from(manualFields)
+      .where(eq(manualFields.formId, formId));
+
+    // 4. Buscar TODOS os valores de campos
+    const fieldIds = allFields.map(f => f.id);
+    const allValues = fieldIds.length > 0 
+      ? await db
+          .select()
+          .from(manualFieldValues)
+          .where(inArray(manualFieldValues.fieldId, fieldIds))
+      : [];
+
+    // 5. Criar mapa de valores por fieldId
+    const valueMap = new Map<string, string>();
+    allValues.forEach(v => {
+      valueMap.set(v.fieldId, v.value);
+    });
+
+    // 6. Computar DRE usando o helper
+    return this.computeDREFromManualData(allFields, valueMap, periodString);
+  }
+
+  // Helper privado: resolve períodos para comparação
+  private async resolveComparisonPeriods(
+    branchId: string,
+    periodId: string,
+    tenantId: string,
+    comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'
+  ): Promise<string[]> {
+    // Buscar o período base
+    const basePeriod = await db
+      .select()
+      .from(manualEntryPeriods)
+      .where(eq(manualEntryPeriods.id, periodId))
+      .limit(1);
+
+    if (!basePeriod || basePeriod.length === 0) {
+      throw new Error("Período base não encontrado");
+    }
+
+    const baseYear = basePeriod[0].year;
+    const baseMonth = basePeriod[0].month;
+
+    // Buscar todos os períodos da mesma filial, ordenados por year/month DESC
+    const allPeriods = await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualEntryPeriods.branchId, branchId),
+        eq(branches.tenantId, tenantId)
+      ))
+      .orderBy(
+        desc(manualEntryPeriods.year),
+        desc(manualEntryPeriods.month)
+      );
+
+    // Filtrar períodos anteriores ao base
+    const previousPeriods = allPeriods
+      .map(p => p.manual_entry_periods)
+      .filter(p => {
+        if (p.year < baseYear) return true;
+        if (p.year === baseYear && p.month < baseMonth) return true;
+        return false;
+      })
+      .sort((a, b) => {
+        if (a.year !== b.year) return b.year - a.year;
+        return b.month - a.month;
+      });
+
+    let selectedPeriods: string[] = [];
+
+    switch (comparisonType) {
+      case 'avg12m':
+        selectedPeriods = previousPeriods.slice(0, 12).map(p => p.id);
+        break;
+      case 'avg6m':
+        selectedPeriods = previousPeriods.slice(0, 6).map(p => p.id);
+        break;
+      case 'avg3m':
+        selectedPeriods = previousPeriods.slice(0, 3).map(p => p.id);
+        break;
+      case 'prev_month':
+        if (previousPeriods.length > 0) {
+          selectedPeriods = [previousPeriods[0].id];
+        }
+        break;
+      case 'same_month_last_year':
+        const targetYear = baseYear - 1;
+        const samePeriod = allPeriods
+          .map(p => p.manual_entry_periods)
+          .find(p => p.year === targetYear && p.month === baseMonth);
+        if (samePeriod) {
+          selectedPeriods = [samePeriod.id];
+        }
+        break;
+    }
+
+    return selectedPeriods;
+  }
+
+  // Helper privado: calcula média de múltiplos DREs
+  private calculateAverageDRE(dres: any[]): any {
+    if (dres.length === 0) {
+      throw new Error("Nenhum DRE fornecido para calcular média");
+    }
+
+    if (dres.length === 1) {
+      return dres[0];
+    }
+
+    const count = dres.length;
+
+    // Calcular média para arrays de categorias/detalhes
+    const avgCategorias = new Map<string, number>();
+    const avgDespesasOperacionais = new Map<string, number>();
+    const avgReceitasNaoOpDetalhes = new Map<string, number>();
+    const avgDespesasNaoOpDetalhes = new Map<string, number>();
+
+    dres.forEach(dre => {
+      // Categorias de vendas
+      dre.categorias?.forEach((cat: any) => {
+        avgCategorias.set(
+          cat.nome,
+          (avgCategorias.get(cat.nome) || 0) + cat.valor
+        );
+      });
+
+      // Despesas operacionais
+      dre.despesasOperacionais?.forEach((desp: any) => {
+        avgDespesasOperacionais.set(
+          desp.nome,
+          (avgDespesasOperacionais.get(desp.nome) || 0) + desp.valor
+        );
+      });
+
+      // Receitas não operacionais detalhes
+      dre.receitasNaoOperacionais?.detalhes?.forEach((rec: any) => {
+        avgReceitasNaoOpDetalhes.set(
+          rec.nome,
+          (avgReceitasNaoOpDetalhes.get(rec.nome) || 0) + rec.valor
+        );
+      });
+
+      // Despesas não operacionais detalhes
+      dre.despesasNaoOperacionais?.detalhes?.forEach((desp: any) => {
+        avgDespesasNaoOpDetalhes.set(
+          desp.nome,
+          (avgDespesasNaoOpDetalhes.get(desp.nome) || 0) + desp.valor
+        );
+      });
+    });
+
+    // Converter maps para arrays com médias
+    const categorias = Array.from(avgCategorias.entries()).map(([nome, total]) => ({
+      nome,
+      valor: total / count
+    }));
+
+    const despesasOperacionais = Array.from(avgDespesasOperacionais.entries()).map(([nome, total]) => ({
+      nome,
+      valor: total / count
+    }));
+
+    const receitasNaoOpDetalhes = Array.from(avgReceitasNaoOpDetalhes.entries()).map(([nome, total]) => ({
+      nome,
+      valor: total / count
+    }));
+
+    const despesasNaoOpDetalhes = Array.from(avgDespesasNaoOpDetalhes.entries()).map(([nome, total]) => ({
+      nome,
+      valor: total / count
+    }));
+
+    // Calcular médias dos valores numéricos simples
+    const avg = (field: string) => {
+      return dres.reduce((sum, dre) => sum + (dre[field] || 0), 0) / count;
+    };
+
+    const avgNested = (field1: string, field2: string) => {
+      return dres.reduce((sum, dre) => sum + (dre[field1]?.[field2] || 0), 0) / count;
+    };
+
+    return {
+      periodo: `Média ${count} períodos`,
+      vendasBrutas: avg('vendasBrutas'),
+      devolucoes: avg('devolucoes'),
+      descontos: avg('descontos'),
+      vendasLiquidas: avg('vendasLiquidas'),
+      categorias,
+      custosVariaveis: {
+        cmv: avgNested('custosVariaveis', 'cmv'),
+        impostos: avgNested('custosVariaveis', 'impostos'),
+        comissoes: avgNested('custosVariaveis', 'comissoes'),
+        total: avgNested('custosVariaveis', 'total')
+      },
+      margemContribuicao: avg('margemContribuicao'),
+      despesasOperacionais,
+      totalDespesasOperacionais: avg('totalDespesasOperacionais'),
+      lucroOperacional: avg('lucroOperacional'),
+      receitasNaoOperacionais: {
+        total: avgNested('receitasNaoOperacionais', 'total'),
+        detalhes: receitasNaoOpDetalhes
+      },
+      despesasNaoOperacionais: {
+        total: avgNested('despesasNaoOperacionais', 'total'),
+        detalhes: despesasNaoOpDetalhes
+      },
+      saldoNaoOperacional: avg('saldoNaoOperacional'),
+      resultadoLiquidoMensal: avg('resultadoLiquidoMensal'),
+      margemLiquida: avg('margemLiquida')
+    };
+  }
+
+  // Método público: obter DRE comparativo
+  async getDREComparatives(
+    branchId: string,
+    periodId: string,
+    tenantId: string,
+    comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'
+  ): Promise<any> {
+    // 1. Resolver períodos para comparação
+    const periodIds = await this.resolveComparisonPeriods(
+      branchId,
+      periodId,
+      tenantId,
+      comparisonType
+    );
+
+    if (periodIds.length === 0) {
+      throw new Error("Nenhum período encontrado para comparação");
+    }
+
+    // 2. Buscar dados de cada período
+    const dres: any[] = [];
+
+    for (const pId of periodIds) {
+      try {
+        // Buscar formulário do período
+        const form = await db
+          .select()
+          .from(manualForms)
+          .where(eq(manualForms.periodId, pId))
+          .limit(1);
+
+        if (!form || form.length === 0) {
+          console.warn(`Formulário não encontrado para período ${pId}, pulando...`);
+          continue;
+        }
+
+        const formId = form[0].id;
+
+        // Buscar campos e valores
+        const allFields = await db
+          .select()
+          .from(manualFields)
+          .where(eq(manualFields.formId, formId));
+
+        const fieldIds = allFields.map(f => f.id);
+        const allValues = fieldIds.length > 0 
+          ? await db
+              .select()
+              .from(manualFieldValues)
+              .where(inArray(manualFieldValues.fieldId, fieldIds))
+          : [];
+
+        // Criar valueMap
+        const valueMap = new Map<string, string>();
+        allValues.forEach(v => {
+          valueMap.set(v.fieldId, v.value);
+        });
+
+        // Buscar info do período para periodString
+        const periodInfo = await db
+          .select()
+          .from(manualEntryPeriods)
+          .where(eq(manualEntryPeriods.id, pId))
+          .limit(1);
+
+        if (periodInfo && periodInfo.length > 0) {
+          const pData = periodInfo[0];
+          const periodString = `${String(pData.month).padStart(2, '0')}/${pData.year}`;
+
+          // Computar DRE
+          const dre = this.computeDREFromManualData(allFields, valueMap, periodString);
+          dres.push(dre);
+        }
+      } catch (error) {
+        console.error(`Erro ao processar período ${pId}:`, error);
+        // Continuar com os outros períodos
+      }
+    }
+
+    if (dres.length === 0) {
+      throw new Error("Nenhum DRE válido encontrado para comparação");
+    }
+
+    // 3. Se for tipo avg*, calcular média; senão retornar único período
+    if (comparisonType.startsWith('avg')) {
+      return this.calculateAverageDRE(dres);
+    } else {
+      return dres[0];
+    }
   }
 }
 
@@ -2252,8 +2607,16 @@ export class MemStorage implements IStorage {
     throw new Error("MemStorage não suporta templates - use DatabaseStorage");
   }
   
+  async getManualFieldById(fieldId: string, tenantId: string): Promise<ManualField | undefined> {
+    throw new Error("MemStorage não suporta entrada manual - use DatabaseStorage");
+  }
+
   async getDREData(periodId: string, tenantId: string): Promise<any> {
     throw new Error("MemStorage não suporta relatórios - use DatabaseStorage");
+  }
+
+  async getDREComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any> {
+    throw new Error("MemStorage não suporta relatórios comparativos - use DatabaseStorage");
   }
 }
 
