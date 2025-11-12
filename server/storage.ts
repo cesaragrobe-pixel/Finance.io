@@ -1752,7 +1752,7 @@ export class DatabaseStorage implements IStorage {
     };
 
     return {
-      periodo: `Média ${count} períodos`,
+      periodo: `Média últimos ${count} meses`,
       vendasBrutas: avg('vendasBrutas'),
       devolucoes: avg('devolucoes'),
       descontos: avg('descontos'),

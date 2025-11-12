@@ -604,7 +604,11 @@ export default function DREPage() {
                 )}
                 {showComparative && comparativeData && (
                   <Fragment>
-                    <DRECell align="right" bold className="text-sm text-primary-foreground bg-accent/20">{comparativeData.periodo}</DRECell>
+                    <DRECell align="right" bold className="text-sm text-primary-foreground bg-accent/20">
+                      <div className="whitespace-pre-line text-center leading-tight">
+                        {comparativeData.periodo.replace('Média últimos', 'Média\núltimos')}
+                      </div>
+                    </DRECell>
                     {config.analiseVertical && (
                       <DRECell align="right" bold className="text-sm text-primary-foreground/70 bg-accent/20">A.V.</DRECell>
                     )}
