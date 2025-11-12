@@ -309,7 +309,8 @@ export default function DREPage() {
     enabled: previousPeriodIds.length > 0,
   })
   
-  const previousPeriodsData = previousPeriodsQueries.data || []
+  // Inverter ordem para mostrar períodos mais recentes primeiro (ordem decrescente)
+  const previousPeriodsData = (previousPeriodsQueries.data || []).slice().reverse()
 
   // Selecionar o período mais recente por padrão (usando useEffect para evitar re-renders)
   useEffect(() => {
