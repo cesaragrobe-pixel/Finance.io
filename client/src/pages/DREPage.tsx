@@ -339,7 +339,12 @@ export default function DREPage() {
   }
   
   // Determinar quantos períodos anteriores buscar
-  const periodCount = config.mostrarPeriodos === '3' ? 3 
+  // Para comparativos pontuais (ponto zero, mês anterior, mesmo mês ano anterior),
+  // não mostrar períodos extras - apenas atual + comparativo
+  const isComparativoPontual = ['ponto-zero', 'mes-anterior', 'mesmo-mes-ano-anterior'].includes(config.comparativoCom)
+  
+  const periodCount = isComparativoPontual ? 0
+    : config.mostrarPeriodos === '3' ? 3 
     : config.mostrarPeriodos === '6' ? 6
     : config.mostrarPeriodos === '12' ? 12
     : 0
@@ -632,7 +637,13 @@ export default function DREPage() {
                       
                       {/* Períodos Anteriores */}
                       <div className="space-y-2">
-                        <Label htmlFor="periods-select" className="text-sm font-medium">
+                        <Label 
+                          htmlFor="periods-select" 
+                          className={cn(
+                            "text-sm font-medium",
+                            config.analiseHorizontal && "text-muted-foreground"
+                          )}
+                        >
                           Mostrar períodos:
                         </Label>
                         <Select 
@@ -640,8 +651,14 @@ export default function DREPage() {
                           onValueChange={(value) => 
                             setConfig({ ...config, mostrarPeriodos: value })
                           }
+                          disabled={config.analiseHorizontal}
                         >
-                          <SelectTrigger id="periods-select" data-testid="select-periods">
+                          <SelectTrigger 
+                            id="periods-select" 
+                            data-testid="select-periods"
+                            disabled={config.analiseHorizontal}
+                            className={cn(config.analiseHorizontal && "opacity-50 cursor-not-allowed")}
+                          >
                             <SelectValue placeholder="Selecione..." />
                           </SelectTrigger>
                           <SelectContent>
@@ -651,6 +668,11 @@ export default function DREPage() {
                             <SelectItem value="12" data-testid="periods-12">12 últimos meses</SelectItem>
                           </SelectContent>
                         </Select>
+                        {config.analiseHorizontal && (
+                          <p className="text-xs text-muted-foreground">
+                            Desabilitado quando A.H. está ativo
+                          </p>
+                        )}
                       </div>
                       
                       {/* Botões de ação */}
