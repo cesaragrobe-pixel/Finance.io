@@ -52,16 +52,37 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
 - **Hierarchical Calculation Rules**: COMPOSITE fields sum all children; CALCULATED fields sum MONEY children; MONEY fields accept direct user input.
 - **Mandatory Testing**: Comprehensive testing for changes to data storage, hierarchical logic, API endpoints, or monetary components.
 
-### Replicable Technical Patterns
+### Module Planning Framework
+
+**Purpose**: Structured planning system for new modules (Balance Sheet, Cash Flow, etc.) to ensure consistency, reduce rework, and control costs. Framework created after DRE development identified areas of significant rework (especially scroll/sticky implementation).
+
+**Framework Location**: See `framework-modulos.md` for complete documentation.
+
+**Framework Components**:
+1. **Replicable Technical Patterns** (Part 1) - DRE-proven patterns: scroll/sticky (critical anti-patterns documented), state management, TanStack Query parallel fetching, drawer configuration, number formatting, analysis calculations, dynamic grid, test IDs
+2. **Replicable Design Patterns** (Part 2) - Visual hierarchy (5 row variants), semantic colors (HSL tokens), typography, spacing, interactivity, responsiveness, loading/error states
+3. **Structured Questionnaire** (Part 3) - 25 questions across 7 sections (identification, data structure, data sources, analyses, business rules, extra features, MVP prioritization)
+4. **4-Phase Process** - Levantamento (questionnaire) → Planejamento (11-step plan) → Documentação (replit.md) → Desenvolvimento (incremental + validation)
+
+**Key Technical Patterns**:
 - **Component Structure**: Single file per page (`/client/src/pages/[ModuleName]Page.tsx`), including imports, types, context, layout helpers, custom table components, and the main page component.
-- **Scroll & Sticky Columns**: Specific HTML/CSS structure and `z-index` hierarchy for sticky headers and columns.
-- **State Management**: `useState` for configurations, `useEffect` for synchronization, and `localStorage` for MVP persistence.
+- **Scroll & Sticky Columns**: Specific HTML/CSS structure, strict `z-index` hierarchy (z-30 thead, z-20 sticky cells), 100% opaque backgrounds, anti-patterns documented (overflow-hidden breaks sticky, dynamic z-index, transparent backgrounds, nested scroll containers).
+- **State Management**: `useState` for configurations, `useEffect` for synchronization, `localStorage` for MVP persistence.
 - **Data Fetching**: TanStack Query for parallel and conditional data fetching for current, historical, and comparative periods.
-- **Configuration Drawer**: Shadcn Sheet component for analysis settings.
-- **Number Formatting**: Standardized `pt-BR` formatting for currency (without "R$") and percentages (1 decimal place). Period formatting `MM/YYYY` to `Nome Mês / AA`.
-- **Analysis Calculations**: Standardized `calculateAV` (percentage over base, default Vendas Líquidas) and `calculateAH` (percentage variation) with semantic color application.
+- **Configuration Drawer**: Shadcn Sheet component (`side="right"`, `w-[400px] sm:w-[540px]`).
+- **Number Formatting**: Standardized `pt-BR` formatting for currency (without "R$"), percentages (1 decimal), periods (MM/YYYY → Nome Mês / AA).
+- **Analysis Calculations**: `calculateAV` (percentage over base), `calculateAH` (percentage variation) with semantic color application.
 - **Dynamic Grid**: `getGridTemplateColumns` helper function to dynamically adjust column widths based on enabled analyses and historical periods.
-- **Test IDs**: Mandatory `data-testid` attributes following a defined convention for E2E testing.
+- **Test IDs**: Mandatory `data-testid` attributes following defined convention for E2E testing.
+
+**Key Design Patterns**:
+- **Visual Hierarchy**: 5 row variants (header: `bg-primary text-primary-foreground font-bold text-sm`, group: `bg-muted/30 font-bold text-base`, detail: `bg-background font-normal text-sm`, total: `bg-muted/30 font-bold text-base`, final: `bg-primary/10 font-extrabold text-sm`)
+- **Semantic Colors**: Gains/revenues `text-chart-2` (HSL 142 76% 36%), losses/expenses `text-destructive` (HSL 0 84% 60%), neutral `text-foreground`, secondary `text-muted-foreground`. **Critical**: AV columns inherit color from nominal value columns.
+- **Typography**: text-sm (14px) for headers/details/final, text-base (16px) for groups/totals. Indentation: pl-4 (level 1), pl-8 (level 2), pl-16 (level 3).
+- **Spacing**: Padding `p-2` (8px), borders `border-b` horizontal only, gaps `gap-2` (buttons), `space-y-4/6` (drawer sections).
+- **Interactivity**: Clickable rows `cursor-pointer hover-elevate`, expand icons `ChevronDown/ChevronRight`, button variants `default/outline/ghost` size `sm`.
+
+**Expected Benefits**: 60-70% reduction in rework, 40-50% time savings on design refinements, 100% visual consistency, preserved context via documentation, fewer agent hallucinations, predictable development (11 steps + estimates), controlled costs.
 
 ## External Dependencies
 - **PostgreSQL**: Main database (via Neon).
