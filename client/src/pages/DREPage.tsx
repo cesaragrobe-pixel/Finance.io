@@ -286,6 +286,16 @@ export default function DREPage() {
     }
   }, [config.comparativoCom])
   
+  // Limpar "Comparar com" quando A.H. for desativada (para evitar queries desnecessárias)
+  useEffect(() => {
+    if (!config.analiseHorizontal && config.comparativoCom) {
+      setConfig(prev => ({
+        ...prev,
+        comparativoCom: ""
+      }))
+    }
+  }, [config.analiseHorizontal])
+  
   // Handler para aplicar configurações
   const handleApplyConfig = () => {
     setConfigSheetOpen(false)
@@ -407,11 +417,11 @@ export default function DREPage() {
       }
       return response.json()
     },
-    enabled: !!branchId && !!selectedPeriodId && !!comparisonType,
+    enabled: config.analiseHorizontal && !!branchId && !!selectedPeriodId && !!comparisonType,
   })
   
-  // Indicador se deve mostrar coluna comparativa
-  const showComparative = !!comparativeData
+  // Indicador se deve mostrar coluna comparativa (só mostra se A.H. ativo E tem dados)
+  const showComparative = config.analiseHorizontal && !!comparativeData
 
   // Selecionar o período mais recente por padrão (usando useEffect para evitar re-renders)
   useEffect(() => {
@@ -612,7 +622,13 @@ export default function DREPage() {
                       
                       {/* Análise Comparativa */}
                       <div className="space-y-2">
-                        <Label htmlFor="comparative-select" className="text-sm font-medium">
+                        <Label 
+                          htmlFor="comparative-select" 
+                          className={cn(
+                            "text-sm font-medium",
+                            !config.analiseHorizontal && "text-muted-foreground"
+                          )}
+                        >
                           Comparar com:
                         </Label>
                         <Select 
@@ -620,8 +636,14 @@ export default function DREPage() {
                           onValueChange={(value) => 
                             setConfig({ ...config, comparativoCom: value })
                           }
+                          disabled={!config.analiseHorizontal}
                         >
-                          <SelectTrigger id="comparative-select" data-testid="select-comparative">
+                          <SelectTrigger 
+                            id="comparative-select" 
+                            data-testid="select-comparative"
+                            disabled={!config.analiseHorizontal}
+                            className={cn(!config.analiseHorizontal && "opacity-50 cursor-not-allowed")}
+                          >
                             <SelectValue placeholder="Selecione..." />
                           </SelectTrigger>
                           <SelectContent>
@@ -633,6 +655,11 @@ export default function DREPage() {
                             <SelectItem value="mesmo-mes-ano-anterior" data-testid="comparative-mesmo-mes-ano">Mesmo mês ano anterior</SelectItem>
                           </SelectContent>
                         </Select>
+                        {!config.analiseHorizontal && (
+                          <p className="text-xs text-muted-foreground">
+                            Ative A.H. para usar comparativos
+                          </p>
+                        )}
                       </div>
                       
                       {/* Períodos Anteriores */}
