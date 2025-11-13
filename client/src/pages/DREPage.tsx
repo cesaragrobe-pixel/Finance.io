@@ -50,40 +50,46 @@ interface DREConfig {
 
 // Context para configurações de layout (evita prop-drilling em 100+ células)
 interface LayoutConfigContextValue { 
-  showAV: boolean; 
+  showAV: boolean;
+  showAH: boolean;
 }
-const LayoutConfigContext = createContext<LayoutConfigContextValue>({ showAV: false });
+const LayoutConfigContext = createContext<LayoutConfigContextValue>({ showAV: false, showAH: false });
 const useLayoutConfig = () => useContext(LayoutConfigContext);
 
 // ============= GRID HELPERS =============
-function getGridTemplateColumns({ showAV, showComparative, previousCount }: { showAV: boolean; showComparative: boolean; previousCount: number }): string {
+function getGridTemplateColumns({ showAV, showAH, showComparative, previousCount }: { showAV: boolean; showAH: boolean; showComparative: boolean; previousCount: number }): string {
   const baseColumns = ['300px', '140px'];
   const avColumn = showAV ? ['90px'] : [];
+  const ahColumn = showAH && showComparative ? ['90px'] : [];
   const comparativeColumns = showComparative ? (showAV ? ['140px', '90px'] : ['140px']) : [];
   const previousColumns = Array(previousCount).flatMap(() => 
     showAV ? ['140px', '90px'] : ['140px']
   );
   
-  return [...baseColumns, ...avColumn, ...comparativeColumns, ...previousColumns]
+  return [...baseColumns, ...avColumn, ...ahColumn, ...comparativeColumns, ...previousColumns]
     .filter((col): col is string => col !== null)
     .join(' ');
 }
 
-function getStickyOffsets({ showAV }: { showAV: boolean }): { descricao: number; periodoAtual: number; av: number } {
+function getStickyOffsets({ showAV, showAH }: { showAV: boolean; showAH: boolean }): { descricao: number; periodoAtual: number; av: number; ah: number } {
   return {
     descricao: 0,
     periodoAtual: 300,
-    av: showAV ? 440 : 0
+    av: showAV ? 440 : 0,
+    ah: (showAV && showAH) ? 530 : (showAV ? 0 : (showAH ? 440 : 0))
   };
 }
 
 // Helper: Calcula quantas células cada linha deve ter
-function getColumnCount({ showAV, showComparative, previousCount }: { showAV: boolean; showComparative: boolean; previousCount: number }): number {
+function getColumnCount({ showAV, showAH, showComparative, previousCount }: { showAV: boolean; showAH: boolean; showComparative: boolean; previousCount: number }): number {
   // Base: Descrição + Período Atual
   let count = 2;
   
   // A.V. do período atual
   if (showAV) count += 1;
+  
+  // A.H. do período atual (apenas quando há comparativo)
+  if (showAH && showComparative) count += 1;
   
   // Coluna comparativa
   if (showComparative) count += (showAV ? 2 : 1);
@@ -166,7 +172,7 @@ function DRECell({
   customWidth
 }: DRECellProps) {
   // Acessa configurações de layout via Context (evita prop-drilling)
-  const { showAV } = useLayoutConfig();
+  const { showAV, showAH } = useLayoutConfig();
   
   // Map align to explicit Tailwind classes (avoid dynamic template strings)
   const alignClass = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
@@ -182,19 +188,25 @@ function DRECell({
   
   // Função dinâmica para calcular larguras sticky baseado no offset e contexto
   const getStickyWidth = (offset: number): string => {
-    const baseWidths: Record<number, string> = {
-      0: '300px',    // Descrição
-      300: '140px',  // Período Atual
-      530: '140px',  // Comparativa quando A.V. on
-      670: '90px'    // A.V. Comparativa
-    };
-    
-    // Posição 440 é dinâmica: A.V. (90px) quando A.V. on, Comparativa (140px) quando A.V. off
+    // Offset 440 é usado por duas colunas diferentes:
+    // - A.V. Comparativo (quando A.V. on): 90px
+    // - Período Atual (quando A.V. off): 140px
+    // Precisamos usar o contexto (showAV) para diferenciar
     if (offset === 440) {
       return showAV ? '90px' : '140px';
     }
     
-    return baseWidths[offset] || 'auto';
+    // Mapeamento fixo para outros offsets
+    const widthMap: Record<number, string> = {
+      0: '300px',    // Descrição
+      300: '140px',  // Comparativo OU Atual (sem comparativo)
+      530: '140px',  // Atual (com comparativo + A.V.)
+      580: '90px',   // A.V. Atual (com comparativo, sem A.V. comp) OU A.H. (sem A.V.)
+      670: '90px',   // A.V. Atual (com comparativo + A.V.) 
+      760: '90px'    // A.H. (com A.V.)
+    };
+    
+    return widthMap[offset] || 'auto';
   };
   
   // Build inline style for sticky cells
@@ -428,6 +440,60 @@ export default function DREPage() {
     return (value / base) * 100
   }
 
+  // Função para calcular Análise Horizontal (A.H.) - Variação % entre atual e comparativo
+  const calculateAH = (currentValue: number, comparativeValue: number): number | null => {
+    // Se comparativo é zero mas atual não é, retorna null para indicar N/A
+    if (comparativeValue === 0) return null
+    return ((currentValue - comparativeValue) / Math.abs(comparativeValue)) * 100
+  }
+
+  // Função para formatar A.H. com indicador visual de cor
+  const formatAH = (variation: number | null): { text: string; color: string } => {
+    // Quando comparativo é zero, retorna N/A
+    if (variation === null) {
+      return { text: 'N/A', color: 'text-muted-foreground' }
+    }
+    
+    const formattedValue = Math.abs(variation).toFixed(1)
+    const sign = variation > 0 ? '+' : variation < 0 ? '-' : ''
+    const text = `${sign}${formattedValue}%`
+    const color = variation > 0 ? 'text-green-600' : variation < 0 ? 'text-red-600' : 'text-muted-foreground'
+    return { text, color }
+  }
+
+  // Helper: Calcular posições sticky dinamicamente
+  const getStickyPosition = (column: 'descricao' | 'comparativo' | 'av-comparativo' | 'atual' | 'av-atual' | 'ah'): number => {
+    const showAV = config.analiseVertical
+    const showAH = config.analiseHorizontal
+    const showComp = showComparative && comparativeData
+    
+    switch (column) {
+      case 'descricao':
+        return 0
+      case 'comparativo':
+        return 300
+      case 'av-comparativo':
+        return 440  // Comparativo + 140
+      case 'atual':
+        // Posição do período atual depende das colunas antes dele
+        if (!showComp) return 300  // Sem comparativo
+        // Com comparativo
+        if (showAV) return 530     // Descricao(300) + Comparativo(140) + A.V.Comp(90)
+        return 440                 // Descricao(300) + Comparativo(140)
+      case 'av-atual':
+        // A.V. do período atual sempre após período atual
+        if (!showComp) return 440  // Descricao(300) + Atual(140)
+        if (showAV) return 670     // ...530 + Atual(140)
+        return 580                 // ...440 + Atual(140)
+      case 'ah':
+        // A.H. sempre após A.V. do período atual (se A.V. estiver on) ou após período atual
+        if (showAV) return 760     // ...670 + A.V.Atual(90)
+        return 580                 // ...440 + Atual(140)
+      default:
+        return 0
+    }
+  }
+
   return (
     <div className="p-6 space-y-3">
       {/* Loading/Error States */}
@@ -606,7 +672,7 @@ export default function DREPage() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="relative max-w-full overflow-x-auto max-h-[calc(100vh-200px)] overflow-y-auto">
-              <LayoutConfigContext.Provider value={{ showAV: config.analiseVertical }}>
+              <LayoutConfigContext.Provider value={{ showAV: config.analiseVertical, showAH: config.analiseHorizontal }}>
                 <DRETable>
                   <thead className="sticky top-0 z-30 bg-primary">
                   <DRERow variant="header">
@@ -615,22 +681,49 @@ export default function DREPage() {
                 </DRECell>
                 {showComparative && comparativeData && (
                   <Fragment>
-                    <DRECell sticky={true} stickyLeft={300} stickyBg="header" align="right" bold className="text-sm text-primary-foreground">
+                    <DRECell sticky={true} stickyLeft={getStickyPosition('comparativo')} stickyBg="header" align="right" bold className="text-sm text-primary-foreground">
                       <div className="whitespace-pre-line text-center leading-tight">
                         {comparativeData.periodo.replace('Média últimos', 'Média\núltimos')}
                       </div>
                     </DRECell>
                     {config.analiseVertical && (
-                      <DRECell sticky={true} stickyLeft={440} stickyBg="header" align="right" bold className="text-sm text-primary-foreground/70">A.V.</DRECell>
+                      <DRECell sticky={true} stickyLeft={getStickyPosition('av-comparativo')} stickyBg="header" align="right" bold className="text-sm text-primary-foreground/70">A.V.</DRECell>
                     )}
                   </Fragment>
                 )}
-                <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="header" align="right" bold className="text-sm text-primary-foreground">
+                <DRECell 
+                  sticky={true} 
+                  stickyLeft={getStickyPosition('atual')} 
+                  stickyBg="header" 
+                  align="right" 
+                  bold 
+                  className="text-sm text-primary-foreground"
+                >
                   {dreData?.periodo && formatPeriodHeader(dreData.periodo)}
                 </DRECell>
                 {config.analiseVertical && (
-                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="header" align="right" bold className="text-sm text-primary-foreground/70">
+                  <DRECell 
+                    sticky={true} 
+                    stickyLeft={getStickyPosition('av-atual')} 
+                    stickyBg="header" 
+                    align="right" 
+                    bold 
+                    className="text-sm text-primary-foreground/70"
+                  >
                     A.V.
+                  </DRECell>
+                )}
+                {config.analiseHorizontal && showComparative && comparativeData && (
+                  <DRECell 
+                    sticky={true} 
+                    stickyLeft={getStickyPosition('ah')} 
+                    stickyBg="header" 
+                    align="right" 
+                    bold 
+                    className="text-sm text-primary-foreground/70"
+                    data-testid="header-ah"
+                  >
+                    A.H.
                   </DRECell>
                 )}
                 {previousPeriodsData.map((prevData, idx) => (
@@ -646,7 +739,7 @@ export default function DREPage() {
                   <tbody>
               {/* VENDAS BRUTAS - COLAPSÁVEL */}
               <DRERow variant="group" interactive onClick={() => toggleSection('vendas')}>
-                <DRECell sticky={true} stickyLeft={0} stickyBg="group" className="p-0" testId="label-vendas-brutas">
+                <DRECell sticky={true} stickyLeft={getStickyPosition('descricao')} stickyBg="group" className="p-0" testId="label-vendas-brutas">
                   <div className="flex items-center gap-2 p-2 font-semibold">
                     <Button 
                       size="icon" 
@@ -661,20 +754,37 @@ export default function DREPage() {
                 </DRECell>
                 {showComparative && comparativeData && (
                   <Fragment>
-                    <DRECell sticky={true} stickyLeft={300} stickyBg="group" align="right" bold>{formatCurrency(comparativeData.vendasBrutas)}</DRECell>
+                    <DRECell sticky={true} stickyLeft={getStickyPosition('comparativo')} stickyBg="group" align="right" bold>{formatCurrency(comparativeData.vendasBrutas)}</DRECell>
                     {config.analiseVertical && (
-                      <DRECell sticky={true} stickyLeft={440} stickyBg="group" align="right" muted bold>{formatPercent(100)}</DRECell>
+                      <DRECell sticky={true} stickyLeft={getStickyPosition('av-comparativo')} stickyBg="group" align="right" muted bold>{formatPercent(100)}</DRECell>
                     )}
                   </Fragment>
                 )}
-                <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="group" align="right" bold testId="value-vendas-brutas">
+                <DRECell sticky={true} stickyLeft={getStickyPosition('atual')} stickyBg="group" align="right" bold testId="value-vendas-brutas">
                   {formatCurrency(dreData.vendasBrutas)}
                 </DRECell>
                 {config.analiseVertical && (
-                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="group" align="right" muted bold testId="av-vendas-brutas">
+                  <DRECell sticky={true} stickyLeft={getStickyPosition('av-atual')} stickyBg="group" align="right" muted bold testId="av-vendas-brutas">
                     {formatPercent(100)}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.vendasBrutas, comparativeData.vendasBrutas)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="group" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-vendas-brutas"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`vendas-brutas-prev-${idx}`}>
                     <DRECell align="right" bold>{formatCurrency(prevData.vendasBrutas)}</DRECell>
@@ -707,6 +817,22 @@ export default function DREPage() {
                       {formatPercent(calculateAV(cat.valor))}
                     </DRECell>
                   )}
+                  {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                    const ah = calculateAH(cat.valor, comparativeData.categorias[idx]?.valor || 0)
+                    const formatted = formatAH(ah)
+                    return (
+                      <DRECell 
+                        sticky={true} 
+                        stickyLeft={getStickyPosition('ah')} 
+                        stickyBg="detail" 
+                        align="right" 
+                        className={formatted.color}
+                        testId={`ah-categoria-${idx + 1}`}
+                      >
+                        {formatted.text}
+                      </DRECell>
+                    )
+                  })()}
                   {previousPeriodsData.map((prevData, prevIdx) => (
                     <Fragment key={`cat-${idx}-prev-${prevIdx}`}>
                       <DRECell align="right">{formatCurrency(prevData.categorias[idx]?.valor || 0)}</DRECell>
@@ -753,6 +879,23 @@ export default function DREPage() {
                     {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.devolucoes + dreData.descontos, comparativeData.devolucoes + comparativeData.descontos)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="group" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-deducoes-vendas"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`deducoes-prev-${idx}`}>
                     <DRECell align="right" bold className="text-destructive">
@@ -793,6 +936,22 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(dreData.devolucoes)))}
                       </DRECell>
                     )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.devolucoes, comparativeData.devolucoes)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          className={formatted.color}
+                          testId="ah-devolucoes"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`devolucoes-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
@@ -830,6 +989,22 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(dreData.descontos)))}
                       </DRECell>
                     )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.descontos, comparativeData.descontos)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          className={formatted.color}
+                          testId="ah-descontos"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`descontos-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
@@ -867,6 +1042,23 @@ export default function DREPage() {
                     {formatPercent(calculateAV(dreData.vendasLiquidas))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.vendasLiquidas, comparativeData.vendasLiquidas)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="total" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-vendas-liquidas"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`vendas-liquidas-prev-${idx}`}>
                     <DRECell align="right" bold>
@@ -916,6 +1108,23 @@ export default function DREPage() {
                     {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.total)))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.custosVariaveis.total, comparativeData.custosVariaveis.total)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="group" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-custos-variaveis"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`custos-variaveis-prev-${idx}`}>
                     <DRECell align="right" bold className="text-destructive">
@@ -956,6 +1165,22 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.cmv)))}
                       </DRECell>
                     )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.custosVariaveis.cmv, comparativeData.custosVariaveis.cmv)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          className={formatted.color}
+                          testId="ah-cmv"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`cmv-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
@@ -993,6 +1218,22 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.impostos)))}
                       </DRECell>
                     )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.custosVariaveis.impostos, comparativeData.custosVariaveis.impostos)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          className={formatted.color}
+                          testId="ah-impostos"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`impostos-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
@@ -1030,6 +1271,22 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(dreData.custosVariaveis.comissoes)))}
                       </DRECell>
                     )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.custosVariaveis.comissoes, comparativeData.custosVariaveis.comissoes)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          className={formatted.color}
+                          testId="ah-comissoes"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`comissoes-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
@@ -1067,6 +1324,23 @@ export default function DREPage() {
                     {formatPercent(calculateAV(dreData.margemContribuicao))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.margemContribuicao, comparativeData.margemContribuicao)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="total" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-margem-contribuicao"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`margem-contribuicao-prev-${idx}`}>
                     <DRECell align="right" bold className="text-chart-2">
@@ -1116,6 +1390,23 @@ export default function DREPage() {
                     {formatPercent(calculateAV(Math.abs(dreData.totalDespesasOperacionais)))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.totalDespesasOperacionais, comparativeData.totalDespesasOperacionais)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="group" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-despesas-operacionais"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`despesas-operacionais-prev-${idx}`}>
                     <DRECell align="right" bold className="text-destructive">
@@ -1155,6 +1446,22 @@ export default function DREPage() {
                       {formatPercent(calculateAV(Math.abs(desp.valor)))}
                     </DRECell>
                   )}
+                  {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                    const ah = calculateAH(desp.valor, comparativeData.despesasOperacionais[idx]?.valor || 0)
+                    const formatted = formatAH(ah)
+                    return (
+                      <DRECell 
+                        sticky={true} 
+                        stickyLeft={getStickyPosition('ah')} 
+                        stickyBg="detail" 
+                        align="right" 
+                        className={formatted.color}
+                        testId={`ah-despesa-${idx}`}
+                      >
+                        {formatted.text}
+                      </DRECell>
+                    )
+                  })()}
                   {previousPeriodsData.map((prevData, prevIdx) => (
                     <Fragment key={`despesa-${idx}-prev-${prevIdx}`}>
                       <DRECell align="right" className="text-destructive">
@@ -1191,6 +1498,23 @@ export default function DREPage() {
                     {formatPercent(calculateAV(dreData.lucroOperacional))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.lucroOperacional, comparativeData.lucroOperacional)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="total" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-lucro-operacional"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`lucro-operacional-prev-${idx}`}>
                     <DRECell align="right" bold className="text-chart-2">
@@ -1236,6 +1560,23 @@ export default function DREPage() {
                     {formatPercent(calculateAV(dreData.saldoNaoOperacional))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.saldoNaoOperacional, comparativeData.saldoNaoOperacional)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="group" 
+                      align="right" 
+                      bold 
+                      className={formatted.color}
+                      testId="ah-saldo-nao-operacional"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`saldo-nao-operacional-prev-${idx}`}>
                     <DRECell align="right" bold>
@@ -1277,6 +1618,23 @@ export default function DREPage() {
                         {formatPercent(calculateAV(dreData.receitasNaoOperacionais.total))}
                       </DRECell>
                     )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.receitasNaoOperacionais.total, comparativeData.receitasNaoOperacionais.total)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          bold 
+                          className={formatted.color}
+                          testId="ah-receitas-nao-op"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`receitas-nao-op-prev-${idx}`}>
                         <DRECell align="right" bold>
@@ -1316,6 +1674,22 @@ export default function DREPage() {
                           {formatPercent(calculateAV(rec.valor))}
                         </DRECell>
                       )}
+                      {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                        const ah = calculateAH(rec.valor, comparativeData.receitasNaoOperacionais.detalhes[idx]?.valor || 0)
+                        const formatted = formatAH(ah)
+                        return (
+                          <DRECell 
+                            sticky={true} 
+                            stickyLeft={getStickyPosition('ah')} 
+                            stickyBg="detail" 
+                            align="right" 
+                            className={`${formatted.color} text-sm`}
+                            testId={`ah-rec-nao-op-${idx}`}
+                          >
+                            {formatted.text}
+                          </DRECell>
+                        )
+                      })()}
                       {previousPeriodsData.map((prevData, prevIdx) => (
                         <Fragment key={`rec-nao-op-${idx}-prev-${prevIdx}`}>
                           <DRECell align="right" className="text-sm">
@@ -1356,6 +1730,23 @@ export default function DREPage() {
                         {formatPercent(calculateAV(Math.abs(dreData.despesasNaoOperacionais.total)))}
                       </DRECell>
                     )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.despesasNaoOperacionais.total, comparativeData.despesasNaoOperacionais.total)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          bold 
+                          className={formatted.color}
+                          testId="ah-despesas-nao-op"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`despesas-nao-op-prev-${idx}`}>
                         <DRECell align="right" bold className="text-destructive">
@@ -1395,6 +1786,22 @@ export default function DREPage() {
                           {formatPercent(calculateAV(Math.abs(desp.valor)))}
                         </DRECell>
                       )}
+                      {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                        const ah = calculateAH(desp.valor, comparativeData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)
+                        const formatted = formatAH(ah)
+                        return (
+                          <DRECell 
+                            sticky={true} 
+                            stickyLeft={getStickyPosition('ah')} 
+                            stickyBg="detail" 
+                            align="right" 
+                            className={`${formatted.color} text-sm`}
+                            testId={`ah-desp-nao-op-${idx}`}
+                          >
+                            {formatted.text}
+                          </DRECell>
+                        )
+                      })()}
                       {previousPeriodsData.map((prevData, prevIdx) => (
                         <Fragment key={`desp-nao-op-${idx}-prev-${prevIdx}`}>
                           <DRECell align="right" className="text-destructive text-sm">
@@ -1437,6 +1844,22 @@ export default function DREPage() {
                     {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.resultadoLiquidoMensal, comparativeData.resultadoLiquidoMensal)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="final" 
+                      align="right" 
+                      className={`${formatted.color} font-bold`}
+                      testId="ah-resultado-liquido-rs"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`resultado-liquido-prev-${idx}`}>
                     <DRECell align="right" className="font-bold text-sm text-chart-2">
@@ -1476,6 +1899,22 @@ export default function DREPage() {
                     {formatPercent(dreData.margemLiquida)}
                   </DRECell>
                 )}
+                {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                  const ah = calculateAH(dreData.margemLiquida, comparativeData.margemLiquida)
+                  const formatted = formatAH(ah)
+                  return (
+                    <DRECell 
+                      sticky={true} 
+                      stickyLeft={getStickyPosition('ah')} 
+                      stickyBg="final" 
+                      align="right" 
+                      className={`${formatted.color} font-bold`}
+                      testId="ah-margem-liquida"
+                    >
+                      {formatted.text}
+                    </DRECell>
+                  )
+                })()}
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`margem-liquida-prev-${idx}`}>
                     <DRECell align="right" className="font-bold text-sm text-chart-2">
