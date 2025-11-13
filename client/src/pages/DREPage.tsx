@@ -727,7 +727,11 @@ export default function DREPage() {
                   <Fragment>
                     <DRECell sticky={true} stickyLeft={getStickyPosition('comparativo')} stickyBg="header" align="right" bold className="text-sm text-primary-foreground">
                       <div className="whitespace-pre-line text-center leading-tight">
-                        {comparativeData.periodo.replace('Média últimos', 'Média\núltimos')}
+                        {/* Se período é MM/YYYY, formata como "Nome do Mês / AA". Senão (médias), quebra linha */}
+                        {/^\d{2}\/\d{4}$/.test(comparativeData.periodo) 
+                          ? formatPeriodHeader(comparativeData.periodo)
+                          : comparativeData.periodo.replace('Média últimos', 'Média\núltimos')
+                        }
                       </div>
                     </DRECell>
                     {config.analiseVertical && (
