@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { CalendarIcon, Download, ChevronDown, ChevronRight, Settings } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -646,7 +647,6 @@ export default function DREPage() {
                             <SelectValue placeholder="Selecione..." />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="ponto-zero" data-testid="comparative-ponto-zero">Ponto Zero</SelectItem>
                             <SelectItem value="media-12" data-testid="comparative-media-12">Média dos últimos 12 meses</SelectItem>
                             <SelectItem value="media-6" data-testid="comparative-media-6">Média dos últimos 6 meses</SelectItem>
                             <SelectItem value="media-3" data-testid="comparative-media-3">Média dos últimos 3 meses</SelectItem>
@@ -733,10 +733,23 @@ export default function DREPage() {
                   </SheetContent>
                 </Sheet>
                 
-                <Button variant="outline" size="sm" data-testid="button-export-dre" className="text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/10">
-                  <Download className="h-4 w-4 mr-2" />
-                  Exportar
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      data-testid="button-export-dre" 
+                      className="text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/10"
+                      disabled
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Exportar
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Funcionalidade em desenvolvimento</p>
+                  </TooltipContent>
+                </Tooltip>
               </div>
             </div>
           </CardHeader>
