@@ -446,9 +446,8 @@ export default function DREPage() {
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
       minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }).format(value)
   }
 
@@ -937,21 +936,21 @@ export default function DREPage() {
                 {showComparative && comparativeData && (
                   <Fragment>
                     <DRECell sticky={true} stickyLeft={300} stickyBg="group" align="right" bold className="text-destructive">
-                      ({formatCurrency(comparativeData.devolucoes + comparativeData.descontos)})
+                      {formatCurrency(-(comparativeData.devolucoes + comparativeData.descontos))}
                     </DRECell>
                     {config.analiseVertical && (
-                      <DRECell sticky={true} stickyLeft={440} stickyBg="group" align="right" muted bold>
-                        {formatPercent(calculateAV(Math.abs(comparativeData.devolucoes + comparativeData.descontos), comparativeData.vendasLiquidas))}
+                      <DRECell sticky={true} stickyLeft={440} stickyBg="group" align="right" bold className="text-destructive">
+                        {formatPercent(calculateAV(comparativeData.devolucoes + comparativeData.descontos, comparativeData.vendasLiquidas))}
                       </DRECell>
                     )}
                   </Fragment>
                 )}
                 <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="group" align="right" bold className="text-destructive" testId="value-deducoes-vendas">
-                  ({formatCurrency(dreData.devolucoes + dreData.descontos)})
+                  {formatCurrency(-(dreData.devolucoes + dreData.descontos))}
                 </DRECell>
                 {config.analiseVertical && (
-                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="group" align="right" muted bold testId="av-deducoes-vendas">
-                    {formatPercent(calculateAV(Math.abs(dreData.devolucoes + dreData.descontos)))}
+                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="group" align="right" bold className="text-destructive" testId="av-deducoes-vendas">
+                    {formatPercent(calculateAV(dreData.devolucoes + dreData.descontos))}
                   </DRECell>
                 )}
                 {config.analiseHorizontal && showComparative && comparativeData && (() => {
@@ -974,11 +973,11 @@ export default function DREPage() {
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`deducoes-prev-${idx}`}>
                     <DRECell align="right" bold className="text-destructive">
-                      ({formatCurrency(prevData.devolucoes + prevData.descontos)})
+                      {formatCurrency(-(prevData.devolucoes + prevData.descontos))}
                     </DRECell>
                     {config.analiseVertical && (
-                      <DRECell align="right" muted bold>
-                        {formatPercent(calculateAV(Math.abs(prevData.devolucoes + prevData.descontos), prevData.vendasLiquidas))}
+                      <DRECell align="right" bold className="text-destructive">
+                        {formatPercent(calculateAV(prevData.devolucoes + prevData.descontos, prevData.vendasLiquidas))}
                       </DRECell>
                     )}
                   </Fragment>
@@ -994,7 +993,7 @@ export default function DREPage() {
                     {showComparative && comparativeData && (
                       <Fragment>
                         <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive">
-                          ({formatCurrency(comparativeData.devolucoes)})
+                          {ormatCurrency(-(comparativeData.devolucoes))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
@@ -1004,7 +1003,7 @@ export default function DREPage() {
                       </Fragment>
                     )}
                     <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive" testId="value-devolucoes">
-                      ({formatCurrency(dreData.devolucoes)})
+                      {ormatCurrency(-(dreData.devolucoes))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId="av-devolucoes">
@@ -1030,7 +1029,7 @@ export default function DREPage() {
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`devolucoes-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
-                          ({formatCurrency(prevData.devolucoes)})
+                          {ormatCurrency(-(prevData.devolucoes))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell align="right" muted>
@@ -1047,7 +1046,7 @@ export default function DREPage() {
                     {showComparative && comparativeData && (
                       <Fragment>
                         <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive">
-                          ({formatCurrency(comparativeData.descontos)})
+                          {ormatCurrency(-(comparativeData.descontos))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
@@ -1057,7 +1056,7 @@ export default function DREPage() {
                       </Fragment>
                     )}
                     <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive" testId="value-descontos">
-                      ({formatCurrency(dreData.descontos)})
+                      {ormatCurrency(-(dreData.descontos))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId="av-descontos">
@@ -1083,7 +1082,7 @@ export default function DREPage() {
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`descontos-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
-                          ({formatCurrency(prevData.descontos)})
+                          {ormatCurrency(-(prevData.descontos))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell align="right" muted>
@@ -1166,7 +1165,7 @@ export default function DREPage() {
                 {showComparative && comparativeData && (
                   <Fragment>
                     <DRECell sticky={true} stickyLeft={300} stickyBg="group" align="right" bold className="text-destructive">
-                      ({formatCurrency(comparativeData.custosVariaveis.total)})
+                      {ormatCurrency(-(comparativeData.custosVariaveis.total))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={440} stickyBg="group" align="right" muted bold>
@@ -1176,7 +1175,7 @@ export default function DREPage() {
                   </Fragment>
                 )}
                 <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="group" align="right" bold className="text-destructive" testId="value-custos-variaveis">
-                  ({formatCurrency(dreData.custosVariaveis.total)})
+                  {ormatCurrency(-(dreData.custosVariaveis.total))}
                 </DRECell>
                 {config.analiseVertical && (
                   <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="group" align="right" muted bold testId="av-custos-variaveis">
@@ -1203,7 +1202,7 @@ export default function DREPage() {
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`custos-variaveis-prev-${idx}`}>
                     <DRECell align="right" bold className="text-destructive">
-                      ({formatCurrency(prevData.custosVariaveis.total)})
+                      {ormatCurrency(-(prevData.custosVariaveis.total))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell align="right" muted bold>
@@ -1223,7 +1222,7 @@ export default function DREPage() {
                     {showComparative && comparativeData && (
                       <Fragment>
                         <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive">
-                          ({formatCurrency(comparativeData.custosVariaveis.cmv)})
+                          {ormatCurrency(-(comparativeData.custosVariaveis.cmv))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
@@ -1233,7 +1232,7 @@ export default function DREPage() {
                       </Fragment>
                     )}
                     <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive" testId="value-cmv">
-                      ({formatCurrency(dreData.custosVariaveis.cmv)})
+                      {ormatCurrency(-(dreData.custosVariaveis.cmv))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId="av-cmv">
@@ -1259,7 +1258,7 @@ export default function DREPage() {
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`cmv-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
-                          ({formatCurrency(prevData.custosVariaveis.cmv)})
+                          {ormatCurrency(-(prevData.custosVariaveis.cmv))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell align="right" muted>
@@ -1276,7 +1275,7 @@ export default function DREPage() {
                     {showComparative && comparativeData && (
                       <Fragment>
                         <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive">
-                          ({formatCurrency(comparativeData.custosVariaveis.impostos)})
+                          {ormatCurrency(-(comparativeData.custosVariaveis.impostos))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
@@ -1286,7 +1285,7 @@ export default function DREPage() {
                       </Fragment>
                     )}
                     <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive" testId="value-impostos">
-                      ({formatCurrency(dreData.custosVariaveis.impostos)})
+                      {ormatCurrency(-(dreData.custosVariaveis.impostos))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId="av-impostos">
@@ -1312,7 +1311,7 @@ export default function DREPage() {
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`impostos-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
-                          ({formatCurrency(prevData.custosVariaveis.impostos)})
+                          {ormatCurrency(-(prevData.custosVariaveis.impostos))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell align="right" muted>
@@ -1329,7 +1328,7 @@ export default function DREPage() {
                     {showComparative && comparativeData && (
                       <Fragment>
                         <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive">
-                          ({formatCurrency(comparativeData.custosVariaveis.comissoes)})
+                          {ormatCurrency(-(comparativeData.custosVariaveis.comissoes))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
@@ -1339,7 +1338,7 @@ export default function DREPage() {
                       </Fragment>
                     )}
                     <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive" testId="value-comissoes">
-                      ({formatCurrency(dreData.custosVariaveis.comissoes)})
+                      {ormatCurrency(-(dreData.custosVariaveis.comissoes))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId="av-comissoes">
@@ -1365,7 +1364,7 @@ export default function DREPage() {
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`comissoes-prev-${idx}`}>
                         <DRECell align="right" className="text-destructive">
-                          ({formatCurrency(prevData.custosVariaveis.comissoes)})
+                          {ormatCurrency(-(prevData.custosVariaveis.comissoes))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell align="right" muted>
@@ -1387,7 +1386,7 @@ export default function DREPage() {
                   <Fragment>
                     <DRECell sticky={true} stickyLeft={300} stickyBg="total" align="right" bold className="text-chart-2">{formatCurrency(comparativeData.margemContribuicao)}</DRECell>
                     {config.analiseVertical && (
-                      <DRECell sticky={true} stickyLeft={440} stickyBg="total" align="right" muted bold>{formatPercent(calculateAV(comparativeData.margemContribuicao, comparativeData.vendasLiquidas))}</DRECell>
+                      <DRECell sticky={true} stickyLeft={440} stickyBg="total" align="right" bold className="text-chart-2">{formatPercent(calculateAV(comparativeData.margemContribuicao, comparativeData.vendasLiquidas))}</DRECell>
                     )}
                   </Fragment>
                 )}
@@ -1395,7 +1394,7 @@ export default function DREPage() {
                   {formatCurrency(dreData.margemContribuicao)}
                 </DRECell>
                 {config.analiseVertical && (
-                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="total" align="right" muted bold testId="av-margem-contribuicao">
+                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="total" align="right" bold className="text-chart-2" testId="av-margem-contribuicao">
                     {formatPercent(calculateAV(dreData.margemContribuicao))}
                   </DRECell>
                 )}
@@ -1448,7 +1447,7 @@ export default function DREPage() {
                 {showComparative && comparativeData && (
                   <Fragment>
                     <DRECell sticky={true} stickyLeft={300} stickyBg="group" align="right" bold className="text-destructive">
-                      ({formatCurrency(comparativeData.totalDespesasOperacionais)})
+                      {ormatCurrency(-(comparativeData.totalDespesasOperacionais))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={440} stickyBg="group" align="right" muted bold>
@@ -1458,7 +1457,7 @@ export default function DREPage() {
                   </Fragment>
                 )}
                 <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="group" align="right" bold className="text-destructive" testId="value-despesas-operacionais">
-                  ({formatCurrency(dreData.totalDespesasOperacionais)})
+                  {ormatCurrency(-(dreData.totalDespesasOperacionais))}
                 </DRECell>
                 {config.analiseVertical && (
                   <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="group" align="right" muted bold testId="av-despesas-operacionais">
@@ -1485,7 +1484,7 @@ export default function DREPage() {
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`despesas-operacionais-prev-${idx}`}>
                     <DRECell align="right" bold className="text-destructive">
-                      ({formatCurrency(prevData.totalDespesasOperacionais)})
+                      {ormatCurrency(-(prevData.totalDespesasOperacionais))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell align="right" muted bold>
@@ -1504,7 +1503,7 @@ export default function DREPage() {
                   {showComparative && comparativeData && (
                     <Fragment>
                       <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive">
-                        ({formatCurrency(comparativeData.despesasOperacionais[idx]?.valor || 0)})
+                        {ormatCurrency(-(comparativeData.despesasOperacionais[idx]?.valor || 0))}
                       </DRECell>
                       {config.analiseVertical && (
                         <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
@@ -1514,7 +1513,7 @@ export default function DREPage() {
                     </Fragment>
                   )}
                   <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive" testId={`value-despesa-${idx}`}>
-                    ({formatCurrency(desp.valor)})
+                    {ormatCurrency(-(desp.valor))}
                   </DRECell>
                   {config.analiseVertical && (
                     <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId={`av-despesa-${idx}`}>
@@ -1540,7 +1539,7 @@ export default function DREPage() {
                   {previousPeriodsData.map((prevData, prevIdx) => (
                     <Fragment key={`despesa-${idx}-prev-${prevIdx}`}>
                       <DRECell align="right" className="text-destructive">
-                        ({formatCurrency(prevData.despesasOperacionais[idx]?.valor || 0)})
+                        {ormatCurrency(-(prevData.despesasOperacionais[idx]?.valor || 0))}
                       </DRECell>
                       {config.analiseVertical && (
                         <DRECell align="right" muted>
@@ -1561,7 +1560,7 @@ export default function DREPage() {
                   <Fragment>
                     <DRECell sticky={true} stickyLeft={300} stickyBg="total" align="right" bold className="text-chart-2">{formatCurrency(comparativeData.lucroOperacional)}</DRECell>
                     {config.analiseVertical && (
-                      <DRECell sticky={true} stickyLeft={440} stickyBg="total" align="right" muted bold>{formatPercent(calculateAV(comparativeData.lucroOperacional, comparativeData.vendasLiquidas))}</DRECell>
+                      <DRECell sticky={true} stickyLeft={440} stickyBg="total" align="right" bold className="text-chart-2">{formatPercent(calculateAV(comparativeData.lucroOperacional, comparativeData.vendasLiquidas))}</DRECell>
                     )}
                   </Fragment>
                 )}
@@ -1788,7 +1787,7 @@ export default function DREPage() {
                     {showComparative && comparativeData && (
                       <Fragment>
                         <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" bold className="text-destructive">
-                          ({formatCurrency(comparativeData.despesasNaoOperacionais.total)})
+                          {ormatCurrency(-(comparativeData.despesasNaoOperacionais.total))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
@@ -1798,7 +1797,7 @@ export default function DREPage() {
                       </Fragment>
                     )}
                     <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" bold className="text-destructive" testId="value-despesas-nao-op">
-                      ({formatCurrency(dreData.despesasNaoOperacionais.total)})
+                      {ormatCurrency(-(dreData.despesasNaoOperacionais.total))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId="av-despesas-nao-op">
@@ -1825,7 +1824,7 @@ export default function DREPage() {
                     {previousPeriodsData.map((prevData, idx) => (
                       <Fragment key={`despesas-nao-op-prev-${idx}`}>
                         <DRECell align="right" bold className="text-destructive">
-                          ({formatCurrency(prevData.despesasNaoOperacionais.total)})
+                          {ormatCurrency(-(prevData.despesasNaoOperacionais.total))}
                         </DRECell>
                         {config.analiseVertical && (
                           <DRECell align="right" muted>
@@ -1844,7 +1843,7 @@ export default function DREPage() {
                       {showComparative && comparativeData && (
                         <Fragment>
                           <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive text-sm">
-                            ({formatCurrency(comparativeData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)})
+                            {ormatCurrency(-(comparativeData.despesasNaoOperacionais.detalhes[idx]?.valor || 0))}
                           </DRECell>
                           {config.analiseVertical && (
                             <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted className="text-sm">
@@ -1854,7 +1853,7 @@ export default function DREPage() {
                         </Fragment>
                       )}
                       <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive text-sm" testId={`value-desp-nao-op-${idx}`}>
-                        ({formatCurrency(desp.valor)})
+                        {ormatCurrency(-(desp.valor))}
                       </DRECell>
                       {config.analiseVertical && (
                         <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted className="text-sm" testId={`av-desp-nao-op-${idx}`}>
@@ -1880,7 +1879,7 @@ export default function DREPage() {
                       {previousPeriodsData.map((prevData, prevIdx) => (
                         <Fragment key={`desp-nao-op-${idx}-prev-${prevIdx}`}>
                           <DRECell align="right" className="text-destructive text-sm">
-                            ({formatCurrency(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0)})
+                            {ormatCurrency(-(prevData.despesasNaoOperacionais.detalhes[idx]?.valor || 0))}
                           </DRECell>
                           {config.analiseVertical && (
                             <DRECell align="right" muted className="text-sm">
@@ -1905,7 +1904,7 @@ export default function DREPage() {
                       {formatCurrency(comparativeData.resultadoLiquidoMensal)}
                     </DRECell>
                     {config.analiseVertical && (
-                      <DRECell sticky={true} stickyLeft={440} stickyBg="final" align="right" muted className="font-bold">
+                      <DRECell sticky={true} stickyLeft={440} stickyBg="final" align="right" className="font-bold text-chart-2">
                         {formatPercent(calculateAV(comparativeData.resultadoLiquidoMensal, comparativeData.vendasLiquidas))}
                       </DRECell>
                     )}
@@ -1915,7 +1914,7 @@ export default function DREPage() {
                   {formatCurrency(dreData.resultadoLiquidoMensal)}
                 </DRECell>
                 {config.analiseVertical && (
-                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="final" align="right" muted className="font-bold" testId="av-resultado-liquido-rs">
+                  <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="final" align="right" className="font-bold text-chart-2" testId="av-resultado-liquido-rs">
                     {formatPercent(calculateAV(dreData.resultadoLiquidoMensal))}
                   </DRECell>
                 )}
@@ -1941,7 +1940,7 @@ export default function DREPage() {
                       {formatCurrency(prevData.resultadoLiquidoMensal)}
                     </DRECell>
                     {config.analiseVertical && (
-                      <DRECell align="right" muted className="font-bold">
+                      <DRECell align="right" className="font-bold text-chart-2">
                         {formatPercent(calculateAV(prevData.resultadoLiquidoMensal, prevData.vendasLiquidas))}
                       </DRECell>
                     )}
