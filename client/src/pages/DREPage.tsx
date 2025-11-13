@@ -264,6 +264,28 @@ export default function DREPage() {
     }
   }, [])
   
+  // Automação: Sincronizar "Mostrar períodos" com "Comparar com" para médias
+  useEffect(() => {
+    const periodosMap: Record<string, string> = {
+      'media-3': '3',
+      'media-6': '6',
+      'media-12': '12'
+    }
+    
+    // Se selecionou uma média, atualiza automaticamente os períodos
+    if (config.comparativoCom in periodosMap) {
+      const novoPeriodo = periodosMap[config.comparativoCom]
+      
+      // Só atualiza se realmente mudou (evita loop infinito)
+      if (config.mostrarPeriodos !== novoPeriodo) {
+        setConfig(prev => ({
+          ...prev,
+          mostrarPeriodos: novoPeriodo
+        }))
+      }
+    }
+  }, [config.comparativoCom])
+  
   // Handler para aplicar configurações
   const handleApplyConfig = () => {
     setConfigSheetOpen(false)
