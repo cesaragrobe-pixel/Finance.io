@@ -241,6 +241,45 @@ export class DatabaseStorage implements IStorage {
     return result.data;
   }
   
+  /**
+   * Gera uma semantic_key única baseada no label do campo
+   * 
+   * A semantic_key é um identificador estável que nunca muda,
+   * mesmo que o usuário renomeie o campo (label).
+   * 
+   * Exemplo: "Caixa Geral" → "caixa_geral_a1b2c3d4"
+   */
+  private generateSemanticKey(label: string): string {
+    // 1. Converter para minúsculas
+    let key = label.toLowerCase();
+    
+    // 2. Remover acentos
+    key = key.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    
+    // 3. Substituir espaços, hífens e outros separadores por underscore
+    key = key.replace(/[\s\-()\/\.]/g, '_');
+    
+    // 4. Remover caracteres especiais (manter apenas letras, números e underscore)
+    key = key.replace(/[^a-z0-9_]/g, '');
+    
+    // 5. Remover underscores múltiplos consecutivos
+    key = key.replace(/_+/g, '_');
+    
+    // 6. Remover underscores no início e fim
+    key = key.replace(/^_+|_+$/g, '');
+    
+    // 7. Se a key está vazia, usar 'field' como base
+    if (!key) {
+      key = 'field';
+    }
+    
+    // 8. Adicionar sufixo UUID curto (8 caracteres) para garantir unicidade
+    const uuid = randomUUID().replace(/-/g, '').substring(0, 8);
+    key = `${key}_${uuid}`;
+    
+    return key;
+  }
+  
   // === USUÁRIOS ===
   async getUser(id: string): Promise<User | undefined> {
     const result = await db
@@ -935,9 +974,15 @@ export class DatabaseStorage implements IStorage {
 
   // Campos
   async createManualField(field: InsertManualField): Promise<ManualField> {
+    // Gerar semantic_key automaticamente se não fornecida
+    const semanticKey = field.semanticKey || this.generateSemanticKey(field.label);
+    
     const result = await db
       .insert(manualFields)
-      .values(field)
+      .values({
+        ...field,
+        semanticKey
+      })
       .returning();
     return result[0];
   }
@@ -1185,9 +1230,15 @@ export class DatabaseStorage implements IStorage {
   }
   
   async createTemplateField(field: InsertTemplateField): Promise<TemplateField> {
+    // Gerar semantic_key automaticamente se não fornecida
+    const semanticKey = field.semanticKey || this.generateSemanticKey(field.label);
+    
     const result = await db
       .insert(templateFields)
-      .values(field)
+      .values({
+        ...field,
+        semanticKey
+      })
       .returning();
     return result[0];
   }
@@ -1198,6 +1249,7 @@ export class DatabaseStorage implements IStorage {
         id: templateFields.id,
         templateId: templateFields.templateId,
         label: templateFields.label,
+        semanticKey: templateFields.semanticKey,
         fieldType: templateFields.fieldType,
         tab: templateFields.tab,
         parentFieldId: templateFields.parentFieldId,
@@ -1266,12 +1318,12 @@ export class DatabaseStorage implements IStorage {
     // Processar RECEITAS
     const receitasFields = allFields.filter(f => f.tabName === "RECEITAS");
     
-    // Encontrar campos pais de RECEITAS
+    // Encontrar campos pais de RECEITAS (usar semantic_key para estabilidade)
     const receitasVendasParent = receitasFields.find(f => 
-      f.label === "Receitas de Vendas" && !f.parentFieldId
+      (f.semanticKey === "receitas_de_vendas" || f.label === "Receitas de Vendas") && !f.parentFieldId
     );
     const receitasNaoOpParent = receitasFields.find(f => 
-      f.label === "Receitas Não Operacionais" && !f.parentFieldId
+      (f.semanticKey === "receitas_nao_operacionais" || f.label === "Receitas Não Operacionais") && !f.parentFieldId
     );
 
     // Categorias de vendas (calcular somando filhos MONEY de cada categoria CALCULATED)

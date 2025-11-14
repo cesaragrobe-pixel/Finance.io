@@ -463,6 +463,7 @@ export const manualFields = pgTable("manual_fields", {
   formId: varchar("form_id").notNull().references(() => manualForms.id, { onDelete: "cascade" }),
   tabName: text("tab_name").notNull(), // CAIXA_BANCOS, CONTAS_RECEBER, etc.
   fieldKey: text("field_key").notNull(), // Identificador único do campo (ex: "field_0", "field_1_1")
+  semanticKey: text("semantic_key"), // Identificador estável que nunca muda (ex: "caixa_geral", "banco_itau")
   label: text("label").notNull(), // Nome/label exibido (renomeável pelo usuário)
   fieldType: text("field_type").notNull(), // MONEY, COMPOSITE, PERCENTAGE, CALCULATED, TEXT, TABLE
   parentFieldId: varchar("parent_field_id").references((): AnyPgColumn => manualFields.id, { onDelete: "cascade" }), // Para hierarquia (subcampos)
@@ -622,6 +623,7 @@ export const templateFields = pgTable("template_fields", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   templateId: varchar("template_id").notNull().references(() => templates.id, { onDelete: "cascade" }),
   label: text("label").notNull(),
+  semanticKey: text("semantic_key"), // Identificador estável que nunca muda (ex: "caixa_geral", "banco_itau")
   fieldType: text("field_type").notNull(), // "SIMPLE", "COMPOSITE", "HIERARCHICAL"
   tab: text("tab"), // Tab name (CAIXA_BANCOS, CONTAS_PAGAR, etc)
   parentFieldId: varchar("parent_field_id").references((): AnyPgColumn => templateFields.id, { onDelete: "cascade" }),
