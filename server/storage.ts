@@ -242,42 +242,63 @@ export class DatabaseStorage implements IStorage {
   }
   
   /**
-   * Gera uma semantic_key única baseada no label do campo
+   * Gera slug limpo a partir de um label
+   * Helper privado para generateSemanticKey
    * 
-   * A semantic_key é um identificador estável que nunca muda,
-   * mesmo que o usuário renomeie o campo (label).
-   * 
-   * Exemplo: "Caixa Geral" → "caixa_geral_a1b2c3d4"
+   * Exemplo: "Caixa Geral" → "caixa_geral"
    */
-  private generateSemanticKey(label: string): string {
-    // 1. Converter para minúsculas
-    let key = label.toLowerCase();
+  private generateCleanSlug(label: string): string {
+    let slug = label.toLowerCase();
     
-    // 2. Remover acentos
-    key = key.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    // Remover acentos
+    slug = slug.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     
-    // 3. Substituir espaços, hífens e outros separadores por underscore
-    key = key.replace(/[\s\-()\/\.]/g, '_');
+    // Substituir separadores por underscore
+    slug = slug.replace(/[\s\-()\/\.]/g, '_');
     
-    // 4. Remover caracteres especiais (manter apenas letras, números e underscore)
-    key = key.replace(/[^a-z0-9_]/g, '');
+    // Remover caracteres especiais
+    slug = slug.replace(/[^a-z0-9_]/g, '');
     
-    // 5. Remover underscores múltiplos consecutivos
-    key = key.replace(/_+/g, '_');
+    // Remover underscores múltiplos
+    slug = slug.replace(/_+/g, '_');
     
-    // 6. Remover underscores no início e fim
-    key = key.replace(/^_+|_+$/g, '');
+    // Remover underscores no início e fim
+    slug = slug.replace(/^_+|_+$/g, '');
     
-    // 7. Se a key está vazia, usar 'field' como base
-    if (!key) {
-      key = 'field';
+    // Fallback se vazio
+    return slug || 'field';
+  }
+
+  /**
+   * Gera semantic_key única dentro de um conjunto de keys existentes
+   * 
+   * SÍNCRONO: Recebe set de keys já existentes no scope (templateId ou formId)
+   * DETERMINÍSTICO: Mesma label + mesmo set → mesmo resultado
+   * ÚNICO: Adiciona sufixo numérico apenas quando necessário
+   * 
+   * Exemplos:
+   * - generateSemanticKey("Caixa Geral", new Set()) → "caixa_geral"
+   * - generateSemanticKey("Caixa Geral", new Set(["caixa_geral"])) → "caixa_geral_1"
+   * 
+   * @param label - Label do campo
+   * @param existingKeys - Set de semantic_keys já existentes no scope
+   * @returns semantic_key única
+   */
+  private generateSemanticKey(label: string, existingKeys: Set<string>): string {
+    const baseSlug = this.generateCleanSlug(label);
+    
+    // Se o slug base não existe, usar ele
+    if (!existingKeys.has(baseSlug)) {
+      return baseSlug;
     }
     
-    // 8. Adicionar sufixo UUID curto (8 caracteres) para garantir unicidade
-    const uuid = randomUUID().replace(/-/g, '').substring(0, 8);
-    key = `${key}_${uuid}`;
+    // Se existe, encontrar o próximo sufixo numérico disponível
+    let suffix = 1;
+    while (existingKeys.has(`${baseSlug}_${suffix}`)) {
+      suffix++;
+    }
     
-    return key;
+    return `${baseSlug}_${suffix}`;
   }
   
   // === USUÁRIOS ===
@@ -974,8 +995,19 @@ export class DatabaseStorage implements IStorage {
 
   // Campos
   async createManualField(field: InsertManualField): Promise<ManualField> {
-    // Gerar semantic_key automaticamente se não fornecida
-    const semanticKey = field.semanticKey || this.generateSemanticKey(field.label);
+    let semanticKey = field.semanticKey;
+    
+    // Se semanticKey não foi fornecida, gerar automaticamente
+    if (!semanticKey) {
+      // Buscar semantic_keys já existentes neste form
+      const existingFields = await db
+        .select({ semanticKey: manualFields.semanticKey })
+        .from(manualFields)
+        .where(eq(manualFields.formId, field.formId));
+      
+      const existingKeys = new Set(existingFields.map(f => f.semanticKey));
+      semanticKey = this.generateSemanticKey(field.label, existingKeys);
+    }
     
     const result = await db
       .insert(manualFields)
@@ -1230,8 +1262,19 @@ export class DatabaseStorage implements IStorage {
   }
   
   async createTemplateField(field: InsertTemplateField): Promise<TemplateField> {
-    // Gerar semantic_key automaticamente se não fornecida
-    const semanticKey = field.semanticKey || this.generateSemanticKey(field.label);
+    let semanticKey = field.semanticKey;
+    
+    // Se semanticKey não foi fornecida, gerar automaticamente
+    if (!semanticKey) {
+      // Buscar semantic_keys já existentes neste template
+      const existingFields = await db
+        .select({ semanticKey: templateFields.semanticKey })
+        .from(templateFields)
+        .where(eq(templateFields.templateId, field.templateId));
+      
+      const existingKeys = new Set(existingFields.map(f => f.semanticKey));
+      semanticKey = this.generateSemanticKey(field.label, existingKeys);
+    }
     
     const result = await db
       .insert(templateFields)

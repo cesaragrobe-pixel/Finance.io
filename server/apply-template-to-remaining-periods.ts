@@ -72,7 +72,7 @@ async function main() {
     // 1. Buscar campos do template
     const templateFields = await db.execute(sql`
       SELECT 
-        id, label, field_type as "fieldType", tab,
+        id, label, semantic_key as "semanticKey", field_type as "fieldType", tab,
         parent_field_id as "parentFieldId", display_order as "displayOrder"
       FROM template_fields
       WHERE template_id = ${TEMPLATE_ID}
@@ -111,13 +111,14 @@ async function main() {
 
         await db.execute(sql`
           INSERT INTO manual_fields (
-            id, form_id, tab_name, field_key, label, field_type,
+            id, form_id, tab_name, field_key, semantic_key, label, field_type,
             parent_field_id, display_order, is_user_created, is_active
           ) VALUES (
             ${newFieldId},
             ${period.form_id},
             ${field.tab},
             ${field.id},
+            ${field.semanticKey},
             ${field.label},
             ${field.fieldType},
             NULL,
@@ -147,13 +148,14 @@ async function main() {
 
         await db.execute(sql`
           INSERT INTO manual_fields (
-            id, form_id, tab_name, field_key, label, field_type,
+            id, form_id, tab_name, field_key, semantic_key, label, field_type,
             parent_field_id, display_order, is_user_created, is_active
           ) VALUES (
             ${newFieldId},
             ${period.form_id},
             ${field.tab},
             ${field.id},
+            ${field.semanticKey},
             ${field.label},
             ${field.fieldType},
             ${newParentId},

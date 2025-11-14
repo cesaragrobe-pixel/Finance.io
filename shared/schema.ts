@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, boolean, decimal, integer, AnyPgColumn } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, decimal, integer, AnyPgColumn, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -463,7 +463,7 @@ export const manualFields = pgTable("manual_fields", {
   formId: varchar("form_id").notNull().references(() => manualForms.id, { onDelete: "cascade" }),
   tabName: text("tab_name").notNull(), // CAIXA_BANCOS, CONTAS_RECEBER, etc.
   fieldKey: text("field_key").notNull(), // Identificador único do campo (ex: "field_0", "field_1_1")
-  semanticKey: text("semantic_key"), // Identificador estável que nunca muda (ex: "caixa_geral", "banco_itau")
+  semanticKey: text("semantic_key").notNull(), // Identificador estável que nunca muda (ex: "caixa_geral", "banco_itau")
   label: text("label").notNull(), // Nome/label exibido (renomeável pelo usuário)
   fieldType: text("field_type").notNull(), // MONEY, COMPOSITE, PERCENTAGE, CALCULATED, TEXT, TABLE
   parentFieldId: varchar("parent_field_id").references((): AnyPgColumn => manualFields.id, { onDelete: "cascade" }), // Para hierarquia (subcampos)
@@ -474,7 +474,9 @@ export const manualFields = pgTable("manual_fields", {
   metadata: text("metadata"), // JSON com configurações adicionais do campo
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  uniqueSemanticKey: unique().on(table.formId, table.semanticKey),
+}));
 
 // Tabela de Valores dos Campos
 export const manualFieldValues = pgTable("manual_field_values", {
@@ -623,14 +625,16 @@ export const templateFields = pgTable("template_fields", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   templateId: varchar("template_id").notNull().references(() => templates.id, { onDelete: "cascade" }),
   label: text("label").notNull(),
-  semanticKey: text("semantic_key"), // Identificador estável que nunca muda (ex: "caixa_geral", "banco_itau")
+  semanticKey: text("semantic_key").notNull(), // Identificador estável que nunca muda (ex: "caixa_geral", "banco_itau")
   fieldType: text("field_type").notNull(), // "SIMPLE", "COMPOSITE", "HIERARCHICAL"
   tab: text("tab"), // Tab name (CAIXA_BANCOS, CONTAS_PAGAR, etc)
   parentFieldId: varchar("parent_field_id").references((): AnyPgColumn => templateFields.id, { onDelete: "cascade" }),
   displayOrder: integer("display_order").notNull().default(0),
   isDeductive: boolean("is_deductive").notNull().default(false), // Campo dedutivo (valor sempre negativo)
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (table) => ({
+  uniqueSemanticKey: unique().on(table.templateId, table.semanticKey),
+}));
 
 // Schemas de inserção
 export const insertTemplateSchema = createInsertSchema(templates).omit({
