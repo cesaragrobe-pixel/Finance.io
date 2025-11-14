@@ -1363,6 +1363,25 @@ export class DatabaseStorage implements IStorage {
     );
   }
 
+  // Helper privado: normaliza string removendo acentos e caracteres especiais
+  private normalizeString(str: string): string {
+    return str
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+      .replace(/[^a-z0-9\s]/g, ""); // Remove caracteres especiais
+  }
+
+  // Helper privado: slugify tab name (uppercase snake case)
+  private slugifyTabName(tabName: string): string {
+    return tabName
+      .toUpperCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+      .replace(/\s+/g, "_")            // Espaços → underscores
+      .replace(/[^A-Z0-9_]/g, "");     // Remove outros caracteres
+  }
+
   // Helper privado: busca campo por semantic_key com fallback para label (com logging)
   // TODO: Implementar logging estruturado com:
   //   - Logger centralizado (não console.warn)
@@ -1374,22 +1393,53 @@ export class DatabaseStorage implements IStorage {
     fields: ManualField[],
     semanticKey: string,
     labelMatchers: string[],
-    context: string
+    context: string,
+    tabFilter?: string
   ): ManualField | undefined {
+    // Aplicar filtro de tab com normalização slugify
+    let searchFields = fields;
+    
+    if (tabFilter) {
+      const normalizedFilter = this.slugifyTabName(tabFilter);
+      searchFields = fields.filter(f => this.slugifyTabName(f.tabName) === normalizedFilter);
+      
+      // Fallback: se filtro retornar vazio, usar todos os campos (com warning)
+      if (searchFields.length === 0) {
+        console.warn(
+          `[TAB_FILTER_EMPTY] ${context} | ` +
+          `tabFilter: "${tabFilter}" | ` +
+          `Normalized: "${normalizedFilter}" | ` +
+          `semanticKey: "${semanticKey}" | ` +
+          `Action: Falling back to unfiltered field list`
+        );
+        searchFields = fields; // Fallback para todos os campos
+      }
+    }
+
     // Tentar buscar por semantic_key primeiro
-    const bySemanticKey = fields.find(f => f.semanticKey === semanticKey);
+    const bySemanticKey = searchFields.find(f => f.semanticKey === semanticKey);
     if (bySemanticKey) {
       return bySemanticKey;
     }
 
-    // Fallback para label (com logging básico)
-    const byLabel = fields.find(f => {
-      const labelLower = f.label.toLowerCase();
-      return labelMatchers.some(matcher => labelLower.includes(matcher));
+    // Fallback para label (com normalização de acentos)
+    const normalizedMatchers = labelMatchers.map(m => this.normalizeString(m));
+    
+    const byLabel = searchFields.find(f => {
+      const normalizedLabel = this.normalizeString(f.label);
+      return normalizedMatchers.some(matcher => normalizedLabel.includes(matcher));
     });
 
     if (byLabel) {
-      console.warn(`[SEMANTIC_KEY_FALLBACK] ${context}: Campo "${byLabel.label}" (id: ${byLabel.id}) encontrado por label. Esperado semantic_key: "${semanticKey}", atual: "${byLabel.semanticKey || 'NULL'}"`);
+      console.warn(
+        `[SEMANTIC_KEY_FALLBACK] ${context} | ` +
+        `Field: "${byLabel.label}" | ` +
+        `FieldId: ${byLabel.id} | ` +
+        `FormId: ${byLabel.formId} | ` +
+        `Tab: ${byLabel.tabName} | ` +
+        `Expected semantic_key: "${semanticKey}" | ` +
+        `Actual semantic_key: "${byLabel.semanticKey || 'NULL'}"`
+      );
     }
 
     return byLabel;
@@ -1505,34 +1555,41 @@ export class DatabaseStorage implements IStorage {
     let impostos = 0;
     let comissoes = 0;
 
-    // Buscar CMV
-    const cmvField = custosVariaveisFields.find(f => 
-      f.label.toLowerCase().includes("cmv") || 
-      f.label.toLowerCase().includes("custo") ||
-      f.label.toLowerCase().includes("mercadorias vendidas")
+    // Buscar CMV (usando semantic_key com fallback)
+    const cmvField = this.findFieldBySemanticKeyWithFallback(
+      allFields,
+      DRE_SEMANTIC_KEYS.custos.cmv,
+      ["cmv", "custo", "mercadorias vendidas"],
+      "computeDRE:CMV",
+      "CUSTOS_VARIAVEIS"
     );
     if (cmvField) {
       cmv = parseValue(valueMap.get(cmvField.id) || "0");
     }
 
     // Buscar Impostos - REGRA: Simples Nacional evita duplicidade tributária
-    const impostosParentField = custosVariaveisFields.find(f => 
-      (f.label.toLowerCase().includes("impostos") ||
-      f.label.toLowerCase().includes("tributos")) &&
-      (f.fieldType === "CALCULATED" || f.fieldType === "COMPOSITE")
+    const impostosParentField = this.findFieldBySemanticKeyWithFallback(
+      allFields,
+      DRE_SEMANTIC_KEYS.impostosSobreVenda.impostosSobreVenda,
+      ["impostos", "tributos"],
+      "computeDRE:ImpostosParent",
+      "CUSTOS_VARIAVEIS"
     );
     
-    if (impostosParentField) {
+    if (impostosParentField && (impostosParentField.fieldType === "CALCULATED" || impostosParentField.fieldType === "COMPOSITE")) {
       // Buscar todos os filhos MONEY de "Impostos"
       const impostosFilhos = custosVariaveisFields.filter(f => 
         f.parentFieldId === impostosParentField.id && 
         f.fieldType === "MONEY"
       );
       
-      // Verificar se tem Simples Nacional entre os filhos
-      const simplesNacionalFilho = impostosFilhos.find(f => 
-        f.label.toLowerCase().includes("simples nacional") ||
-        f.label.toLowerCase().includes("das")
+      // Verificar se tem Simples Nacional entre os filhos (usando semantic_key)
+      const simplesNacionalFilho = this.findFieldBySemanticKeyWithFallback(
+        allFields,
+        DRE_SEMANTIC_KEYS.impostosSobreVenda.simplesNacional,
+        ["simples nacional", "das"],
+        "computeDRE:SimplesNacional",
+        "CUSTOS_VARIAVEIS"
       );
       
       if (simplesNacionalFilho) {
@@ -1559,21 +1616,26 @@ export class DatabaseStorage implements IStorage {
         });
       }
     } else {
-      // Sem campo pai, buscar campo MONEY direto
-      const impostosField = custosVariaveisFields.find(f => 
-        (f.label.toLowerCase().includes("impostos") ||
-        f.label.toLowerCase().includes("tributos")) &&
-        f.fieldType === "MONEY"
+      // Sem campo pai, buscar campo MONEY direto (usando semantic_key)
+      const impostosField = this.findFieldBySemanticKeyWithFallback(
+        allFields,
+        DRE_SEMANTIC_KEYS.impostosSobreVenda.impostosSobreVenda,
+        ["impostos", "tributos"],
+        "computeDRE:ImpostosDireto",
+        "CUSTOS_VARIAVEIS"
       );
       if (impostosField) {
         impostos = parseValue(valueMap.get(impostosField.id) || "0");
       }
     }
 
-    // Buscar Comissões
-    const comissoesField = custosVariaveisFields.find(f => 
-      f.label.toLowerCase().includes("comis") ||
-      f.label.toLowerCase().includes("comissão")
+    // Buscar Comissões (usando semantic_key)
+    const comissoesField = this.findFieldBySemanticKeyWithFallback(
+      allFields,
+      DRE_SEMANTIC_KEYS.custos.comissoesSobreVenda,
+      ["comis", "comissão", "comissoes"],
+      "computeDRE:Comissoes",
+      "CUSTOS_VARIAVEIS"
     );
     if (comissoesField) {
       comissoes = parseValue(valueMap.get(comissoesField.id) || "0");
@@ -1582,7 +1644,7 @@ export class DatabaseStorage implements IStorage {
     const totalCustosVariaveis = cmv + impostos + comissoes;
     const margemContribuicao = vendasLiquidas - totalCustosVariaveis;
 
-    // 7. Buscar campo pai de Despesas Não Operacionais
+    // 7. Buscar campo pai de Despesas Não Operacionais (usando fallback por label apenas - sem semantic_key no mapping)
     const allDespesasFields = allFields.filter(f => f.tabName === "DESPESAS");
     const despesasNaoOpParent = allDespesasFields.find(f =>
       f.label.toLowerCase().includes("não operacion") &&
