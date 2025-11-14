@@ -88,11 +88,11 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
 
 **Purpose**: Centralized tracking of features deferred to Phase 2 to maintain clean UX and avoid broken affordances. All items here will be implemented at project completion before final delivery.
 
-### 🎯 Features Pendentes por Módulo
+### Features Pendentes por Módulo
 
 #### DRE (Demonstração do Resultado do Exercício)
 
-1. **Ponto Zero - Comparativo Customizável** 🔴 ALTA PRIORIDADE
+1. **Ponto Zero - Comparativo Customizável** [ALTA PRIORIDADE]
    - **Status**: Removed from UI (was broken - option visible but non-functional)
    - **Descrição**: Implementar comparativo "Ponto Zero" end-to-end (frontend + backend)
    - **Requer Definição de Negócio**: 
@@ -105,7 +105,7 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
    - **Frontend**: Mapear 'ponto-zero' UI para backend type, exibir resultados na tabela DRE
    - **Motivo Adiamento**: Requer definição clara de negócio antes de implementar
 
-2. **Exportação de Relatórios** 🟡 MÉDIA PRIORIDADE
+2. **Exportação de Relatórios** [MÉDIA PRIORIDADE]
    - **Status**: Button disabled with tooltip "Funcionalidade em desenvolvimento"
    - **Descrição**: Exportar DRE em formato CSV ou PDF
    - **Opções**: 
@@ -116,7 +116,7 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
    - **Frontend**: Handler onClick, loading state, trigger download
    - **Motivo Adiamento**: Feature nice-to-have, core DRE já 100% funcional
 
-3. **UX Polish - Melhorias de Interface** 🟢 BAIXA PRIORIDADE
+3. **UX Polish - Melhorias de Interface** [BAIXA PRIORIDADE]
    - **Status**: Not implemented
    - **Itens**:
      - Skeleton/loading states aprimorados (hoje apenas "Carregando dados...")
@@ -137,7 +137,7 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
 #### KPIs e Indicadores
 (A ser preenchido durante desenvolvimento do módulo)
 
-### 📊 Resumo Quantitativo
+### Resumo Quantitativo
 - **Total de features pendentes**: 3 (DRE) + TBD (outros módulos)
 - **Prioridade Alta**: 1 (Ponto Zero)
 - **Prioridade Média**: 1 (Exportação)
@@ -145,26 +145,26 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
 - **Estimativa total atual**: 4-8 dias de trabalho
 - **Última atualização**: Novembro 2025
 
-### 🔄 Workflow de Uso
+### Workflow de Uso
 
 **Durante Desenvolvimento**:
-1. ✅ Feature não pode ser implementada agora? Remove/desabilita da UI
-2. 📝 Documenta imediatamente nesta seção
-3. 🏷️ Classifica: Prioridade + Complexidade + Estimativa
-4. 💬 Explica motivo do adiamento
+1. Feature não pode ser implementada agora? Remove/desabilita da UI
+2. Documenta imediatamente nesta seção
+3. Classifica: Prioridade + Complexidade + Estimativa
+4. Explica motivo do adiamento
 
 **No Fim do Projeto (Phase 2)**:
-1. 📖 Consultar esta seção "Pending Features"
-2. 🎯 Priorizar por: Alta → Média → Baixa
-3. ✅ Criar task list e implementar tudo
-4. 🧹 Limpar seção quando completo
-5. 🚀 Deploy final com todas features
+1. Consultar esta seção "Pending Features"
+2. Priorizar por: Alta → Média → Baixa
+3. Criar task list e implementar tudo
+4. Limpar seção quando completo
+5. Deploy final com todas features
 
 **Garantias**:
-- ✅ Não esqueço: Agent sempre lê replit.md no início de sessão
-- ✅ Não se perde: Centralizado em um único lugar
-- ✅ Não fica desatualizado: Atualizado sempre que necessário
-- ✅ Visível para usuário: Pode consultar replit.md a qualquer momento
+- Não esqueço: Agent sempre lê replit.md no início de sessão
+- Não se perde: Centralizado em um único lugar
+- Não fica desatualizado: Atualizado sempre que necessário
+- Visível para usuário: Pode consultar replit.md a qualquer momento
 
 ## External Dependencies
 - **PostgreSQL**: Main database (via Neon).
