@@ -221,6 +221,8 @@ export interface IStorage {
   // === RELATÓRIOS ===
   getDREData(periodId: string, tenantId: string): Promise<any>;
   getDREComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any>;
+  getBalanceSheetData(periodId: string, tenantId: string): Promise<any>;
+  getBalanceSheetComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1872,6 +1874,388 @@ export class DatabaseStorage implements IStorage {
       return dres[0];
     }
   }
+
+  // ============= BALANÇO PATRIMONIAL =============
+
+  // Helper privado: Computa Balanço Patrimonial a partir dos dados das 8 abas
+  private computeBalanceSheetFromManualData(
+    allFields: ManualField[],
+    valueMap: Map<string, string>,
+    periodString: string
+  ): any {
+    // Helper para obter valor numérico de um campo usando fieldKey
+    const getFieldValue = (fieldKey: string): number => {
+      const field = allFields.find(f => f.fieldKey === fieldKey);
+      
+      if (!field) return 0;
+      
+      const value = valueMap.get(field.id);
+      if (!value) return 0;
+      
+      // Valores estão em centavos (string)
+      return parseInt(value, 10) / 100;
+    };
+
+    // Helper para somar filhos de um campo usando fieldKey do pai
+    const sumChildren = (parentFieldKey: string): number => {
+      const parent = allFields.find(f => f.fieldKey === parentFieldKey);
+      
+      if (!parent) return 0;
+      
+      const children = allFields.filter(f => f.parentFieldId === parent.id);
+      
+      return children.reduce((sum, child) => {
+        const value = valueMap.get(child.id);
+        if (!value) return sum;
+        return sum + (parseInt(value, 10) / 100);
+      }, 0);
+    };
+
+    // Validação: verificar se campos críticos existem
+    const requiredFieldKeys = [
+      'caixa_geral', 'banco_bradesco', 'banco_itau', 'outros_bancos', 'aplicacoes_financeiras',
+      'clientes_curto_prazo', 
+      'produto_acabado', 'materia_prima', 'produto_em_elaboracao', 'mercadorias_revenda',
+      'imoveis', 'veiculos', 'maquinas_equipamentos', 'moveis_utensilios', 'equipamentos_ti', 'depreciacao_acumulada',
+      'fornecedores_curto_prazo', 'financiamentos_pc', 'fornecedores_longo_prazo'
+    ];
+
+    const missingFields = requiredFieldKeys.filter(key => !allFields.some(f => f.fieldKey === key));
+    if (missingFields.length > 0) {
+      console.warn(`Balanço Patrimonial: Campos ausentes: ${missingFields.join(', ')}`);
+      // Continuar mesmo com campos ausentes (retornarão 0)
+    }
+
+    // ATIVO CIRCULANTE
+    const caixaGeral = getFieldValue('caixa_geral'); // 1.1
+    const bancoBradesco = getFieldValue('banco_bradesco'); // 1.2.1
+    const bancoItau = getFieldValue('banco_itau'); // 1.2.2
+    const outrosBancos = getFieldValue('outros_bancos'); // 1.2.3
+    const bancos = bancoBradesco + bancoItau + outrosBancos; // 1.2 (calculado)
+    const aplicacoesFinanceiras = getFieldValue('aplicacoes_financeiras'); // 1.3
+    const ativoDisponivel = caixaGeral + bancos + aplicacoesFinanceiras; // Calculado
+
+    const clientesCurtoPrazo = getFieldValue('clientes_curto_prazo'); // 2.1
+    const circulante = clientesCurtoPrazo; // Soma (outros itens = 0)
+
+    const produtoAcabado = getFieldValue('produto_acabado'); // 4.1
+    const materiaPrima = getFieldValue('materia_prima'); // 4.2
+    const produtoEmElaboracao = getFieldValue('produto_em_elaboracao'); // 4.3
+    const mercadoriasRevenda = getFieldValue('mercadorias_revenda'); // 4.4
+    const estoques = produtoAcabado + materiaPrima + produtoEmElaboracao + mercadoriasRevenda; // 4 (calculado)
+
+    const ativoCirculante = ativoDisponivel + circulante + estoques;
+
+    // ATIVO NÃO CIRCULANTE
+    const imoveis = getFieldValue('imoveis'); // 5.1
+    const veiculos = getFieldValue('veiculos'); // 5.2
+    const maquinasEquipamentos = getFieldValue('maquinas_equipamentos'); // 5.3
+    const moveisUtensilios = getFieldValue('moveis_utensilios'); // 5.4
+    const equipamentosTI = getFieldValue('equipamentos_ti'); // 5.5
+    const depreciacaoAcumulada = getFieldValue('depreciacao_acumulada'); // 5.6 (dedutivo)
+    const imobilizado = imoveis + veiculos + maquinasEquipamentos + moveisUtensilios + equipamentosTI - depreciacaoAcumulada;
+
+    const ativoNaoCirculante = imobilizado;
+
+    // TOTAL ATIVO
+    const totalAtivo = ativoCirculante + ativoNaoCirculante;
+
+    // PASSIVO CIRCULANTE
+    const fornecedoresSalariosCurto = getFieldValue('fornecedores_curto_prazo'); // 3.1
+    const financiamentosPC = getFieldValue('financiamentos_pc'); // 3.4
+    const passivoCirculante = fornecedoresSalariosCurto + financiamentosPC;
+
+    // PASSIVO NÃO CIRCULANTE
+    const fornecedoresSalariosLongo = getFieldValue('fornecedores_longo_prazo'); // 3.2
+    const passivoNaoCirculante = fornecedoresSalariosLongo;
+
+    // PATRIMÔNIO LÍQUIDO
+    const patrimonioLiquido = totalAtivo - passivoCirculante - passivoNaoCirculante;
+
+    // TOTAL PASSIVO (deve ser igual ao Total Ativo)
+    const totalPassivo = passivoCirculante + passivoNaoCirculante + patrimonioLiquido;
+
+    return {
+      periodo: periodString,
+      ativo: {
+        circulante: {
+          disponivel: {
+            caixa: caixaGeral,
+            bancos: {
+              bradesco: bancoBradesco,
+              itau: bancoItau,
+              outros: outrosBancos,
+              total: bancos
+            },
+            aplicacoes: aplicacoesFinanceiras,
+            total: ativoDisponivel
+          },
+          circulante: {
+            clientesCurto: clientesCurtoPrazo,
+            total: circulante
+          },
+          estoques: {
+            produtoAcabado,
+            materiaPrima,
+            produtoEmElaboracao,
+            mercadoriasRevenda,
+            total: estoques
+          },
+          total: ativoCirculante
+        },
+        naoCirculante: {
+          imobilizado: {
+            imoveis,
+            veiculos,
+            maquinasEquipamentos,
+            moveisUtensilios,
+            equipamentosTI,
+            depreciacaoAcumulada: -depreciacaoAcumulada, // Sempre negativo
+            total: imobilizado
+          },
+          total: ativoNaoCirculante
+        },
+        total: totalAtivo
+      },
+      passivo: {
+        circulante: {
+          fornecedoresSalarios: fornecedoresSalariosCurto,
+          financiamentos: financiamentosPC,
+          total: passivoCirculante
+        },
+        naoCirculante: {
+          fornecedoresSalarios: fornecedoresSalariosLongo,
+          total: passivoNaoCirculante
+        },
+        patrimonioLiquido: patrimonioLiquido,
+        total: totalPassivo
+      }
+    };
+  }
+
+  async getBalanceSheetData(periodId: string, tenantId: string): Promise<any> {
+    // 1. Buscar o período e validar tenant
+    const period = await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualEntryPeriods.id, periodId),
+        eq(branches.tenantId, tenantId)
+      ))
+      .limit(1);
+
+    if (!period || period.length === 0) {
+      throw new Error("Período não encontrado ou não pertence ao tenant");
+    }
+
+    const periodData = period[0].manual_entry_periods;
+    const periodString = `${String(periodData.month).padStart(2, '0')}/${periodData.year}`;
+
+    // 2. Buscar o formulário associado ao período
+    const form = await db
+      .select()
+      .from(manualForms)
+      .where(eq(manualForms.periodId, periodId))
+      .limit(1);
+
+    if (!form || form.length === 0) {
+      throw new Error("Formulário não encontrado para o período");
+    }
+
+    const formId = form[0].id;
+
+    // 3. Buscar TODOS os campos do formulário
+    const allFields = await db
+      .select()
+      .from(manualFields)
+      .where(eq(manualFields.formId, formId));
+
+    // 4. Buscar TODOS os valores de campos
+    const fieldIds = allFields.map(f => f.id);
+    const allValues = fieldIds.length > 0 
+      ? await db
+          .select()
+          .from(manualFieldValues)
+          .where(inArray(manualFieldValues.fieldId, fieldIds))
+      : [];
+
+    // 5. Criar mapa de valores por fieldId
+    const valueMap = new Map<string, string>();
+    allValues.forEach(v => {
+      valueMap.set(v.fieldId, v.value);
+    });
+
+    // 6. Computar Balanço usando o helper
+    return this.computeBalanceSheetFromManualData(allFields, valueMap, periodString);
+  }
+
+  // Helper privado: calcula SOMA de múltiplos Balanços (não média!)
+  private calculateSumBalanceSheet(balances: any[]): any {
+    if (balances.length === 0) {
+      throw new Error("Nenhum balanço fornecido para calcular soma");
+    }
+
+    if (balances.length === 1) {
+      return balances[0];
+    }
+
+    const count = balances.length;
+
+    // Calcular SOMA para todos os valores numéricos
+    const sum = (field: string, ...path: string[]) => {
+      return balances.reduce((total, bal) => {
+        let value = bal;
+        for (const key of [field, ...path]) {
+          value = value?.[key];
+          if (value === undefined || value === null) return total;
+        }
+        return total + (typeof value === 'number' ? value : 0);
+      }, 0);
+    };
+
+    return {
+      periodo: `Soma últimos ${count} meses`,
+      ativo: {
+        circulante: {
+          disponivel: {
+            caixa: sum('ativo', 'circulante', 'disponivel', 'caixa'),
+            bancos: {
+              bradesco: sum('ativo', 'circulante', 'disponivel', 'bancos', 'bradesco'),
+              itau: sum('ativo', 'circulante', 'disponivel', 'bancos', 'itau'),
+              outros: sum('ativo', 'circulante', 'disponivel', 'bancos', 'outros'),
+              total: sum('ativo', 'circulante', 'disponivel', 'bancos', 'total')
+            },
+            aplicacoes: sum('ativo', 'circulante', 'disponivel', 'aplicacoes'),
+            total: sum('ativo', 'circulante', 'disponivel', 'total')
+          },
+          circulante: {
+            clientesCurto: sum('ativo', 'circulante', 'circulante', 'clientesCurto'),
+            total: sum('ativo', 'circulante', 'circulante', 'total')
+          },
+          estoques: {
+            produtoAcabado: sum('ativo', 'circulante', 'estoques', 'produtoAcabado'),
+            materiaPrima: sum('ativo', 'circulante', 'estoques', 'materiaPrima'),
+            produtoEmElaboracao: sum('ativo', 'circulante', 'estoques', 'produtoEmElaboracao'),
+            mercadoriasRevenda: sum('ativo', 'circulante', 'estoques', 'mercadoriasRevenda'),
+            total: sum('ativo', 'circulante', 'estoques', 'total')
+          },
+          total: sum('ativo', 'circulante', 'total')
+        },
+        naoCirculante: {
+          imobilizado: {
+            imoveis: sum('ativo', 'naoCirculante', 'imobilizado', 'imoveis'),
+            veiculos: sum('ativo', 'naoCirculante', 'imobilizado', 'veiculos'),
+            maquinasEquipamentos: sum('ativo', 'naoCirculante', 'imobilizado', 'maquinasEquipamentos'),
+            moveisUtensilios: sum('ativo', 'naoCirculante', 'imobilizado', 'moveisUtensilios'),
+            equipamentosTI: sum('ativo', 'naoCirculante', 'imobilizado', 'equipamentosTI'),
+            depreciacaoAcumulada: sum('ativo', 'naoCirculante', 'imobilizado', 'depreciacaoAcumulada'),
+            total: sum('ativo', 'naoCirculante', 'imobilizado', 'total')
+          },
+          total: sum('ativo', 'naoCirculante', 'total')
+        },
+        total: sum('ativo', 'total')
+      },
+      passivo: {
+        circulante: {
+          fornecedoresSalarios: sum('passivo', 'circulante', 'fornecedoresSalarios'),
+          financiamentos: sum('passivo', 'circulante', 'financiamentos'),
+          total: sum('passivo', 'circulante', 'total')
+        },
+        naoCirculante: {
+          fornecedoresSalarios: sum('passivo', 'naoCirculante', 'fornecedoresSalarios'),
+          total: sum('passivo', 'naoCirculante', 'total')
+        },
+        patrimonioLiquido: sum('passivo', 'patrimonioLiquido'),
+        total: sum('passivo', 'total')
+      }
+    };
+  }
+
+  async getBalanceSheetComparatives(
+    branchId: string,
+    periodId: string,
+    tenantId: string,
+    comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'
+  ): Promise<any> {
+    // 1. Resolver períodos para comparação
+    const periodIds = await this.resolveComparisonPeriods(
+      branchId,
+      periodId,
+      tenantId,
+      comparisonType
+    );
+
+    if (periodIds.length === 0) {
+      throw new Error("Nenhum período encontrado para comparação");
+    }
+
+    // 2. Buscar dados de cada período
+    const balances: any[] = [];
+
+    for (const pId of periodIds) {
+      try {
+        // Buscar formulário do período
+        const form = await db
+          .select()
+          .from(manualForms)
+          .where(eq(manualForms.periodId, pId))
+          .limit(1);
+
+        if (!form || form.length === 0) {
+          console.warn(`Formulário não encontrado para período ${pId}, pulando...`);
+          continue;
+        }
+
+        const formId = form[0].id;
+
+        // Buscar campos e valores
+        const allFields = await db
+          .select()
+          .from(manualFields)
+          .where(eq(manualFields.formId, formId));
+
+        const fieldIds = allFields.map(f => f.id);
+        const allValues = fieldIds.length > 0 
+          ? await db
+              .select()
+              .from(manualFieldValues)
+              .where(inArray(manualFieldValues.fieldId, fieldIds))
+          : [];
+
+        // Criar mapa de valores
+        const valueMap = new Map<string, string>();
+        allValues.forEach(v => {
+          valueMap.set(v.fieldId, v.value);
+        });
+
+        // Buscar info do período para string
+        const periodInfo = await db
+          .select()
+          .from(manualEntryPeriods)
+          .where(eq(manualEntryPeriods.id, pId))
+          .limit(1);
+
+        const periodString = periodInfo && periodInfo.length > 0
+          ? `${String(periodInfo[0].month).padStart(2, '0')}/${periodInfo[0].year}`
+          : 'Unknown';
+
+        // Computar balanço
+        const balance = this.computeBalanceSheetFromManualData(allFields, valueMap, periodString);
+        balances.push(balance);
+      } catch (error) {
+        console.error(`Erro ao processar período ${pId}:`, error);
+        continue;
+      }
+    }
+
+    if (balances.length === 0) {
+      throw new Error("Nenhum balanço válido encontrado para comparação");
+    }
+
+    // 3. Calcular SOMA (não média!) dos balanços
+    return this.calculateSumBalanceSheet(balances);
+  }
 }
 
 // Para compatibilidade com MemStorage durante desenvolvimento
@@ -2616,6 +3000,14 @@ export class MemStorage implements IStorage {
   }
 
   async getDREComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any> {
+    throw new Error("MemStorage não suporta relatórios comparativos - use DatabaseStorage");
+  }
+
+  async getBalanceSheetData(periodId: string, tenantId: string): Promise<any> {
+    throw new Error("MemStorage não suporta relatórios - use DatabaseStorage");
+  }
+
+  async getBalanceSheetComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any> {
     throw new Error("MemStorage não suporta relatórios comparativos - use DatabaseStorage");
   }
 }
