@@ -69,6 +69,7 @@ import {
 import { eq, and, lt, desc, sql, inArray } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
+import { DRE_SEMANTIC_KEYS, BALANCE_SHEET_SEMANTIC_KEYS } from "./report-semantic-mappings";
 
 // Interface de storage expandida para multi-tenancy
 export interface IStorage {
@@ -1348,6 +1349,50 @@ export class DatabaseStorage implements IStorage {
   // Helper privado: converte centavos (string) → reais (number)
   private parseValue(value: string | null): number {
     return parseInt(value || "0", 10) / 100;
+  }
+
+  // Helper privado: busca campo por semantic_key
+  private findFieldBySemanticKey(
+    fields: ManualField[], 
+    semanticKey: string,
+    additionalFilter?: (f: ManualField) => boolean
+  ): ManualField | undefined {
+    return fields.find(f => 
+      f.semanticKey === semanticKey && 
+      (!additionalFilter || additionalFilter(f))
+    );
+  }
+
+  // Helper privado: busca campo por semantic_key com fallback para label (com logging)
+  // TODO: Implementar logging estruturado com:
+  //   - Logger centralizado (não console.warn)
+  //   - Per-request deduplication (Set de context+fieldId)
+  //   - Structured JSON payload (context, expectedSemanticKey, fieldId, label, periodId)
+  //   - Summary count ao final do request
+  //   - Ops dashboard/alerting quando fallback rate > threshold
+  private findFieldBySemanticKeyWithFallback(
+    fields: ManualField[],
+    semanticKey: string,
+    labelMatchers: string[],
+    context: string
+  ): ManualField | undefined {
+    // Tentar buscar por semantic_key primeiro
+    const bySemanticKey = fields.find(f => f.semanticKey === semanticKey);
+    if (bySemanticKey) {
+      return bySemanticKey;
+    }
+
+    // Fallback para label (com logging básico)
+    const byLabel = fields.find(f => {
+      const labelLower = f.label.toLowerCase();
+      return labelMatchers.some(matcher => labelLower.includes(matcher));
+    });
+
+    if (byLabel) {
+      console.warn(`[SEMANTIC_KEY_FALLBACK] ${context}: Campo "${byLabel.label}" (id: ${byLabel.id}) encontrado por label. Esperado semantic_key: "${semanticKey}", atual: "${byLabel.semanticKey || 'NULL'}"`);
+    }
+
+    return byLabel;
   }
 
   // Helper privado: computa DRE a partir de campos e valores
