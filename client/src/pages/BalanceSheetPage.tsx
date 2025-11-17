@@ -336,8 +336,33 @@ export default function BalanceSheetPage() {
     }
   }, [config.analiseHorizontal])
   
-  // TODO: Queries para dados (ETAPA 5)
-  // const { data: balanceSheetData, isLoading } = useQuery<BalanceSheetData>({ ... })
+  // CHECKPOINT: Queries de teste para validar backend
+  const { data: branches } = useQuery<any[]>({
+    queryKey: ['/api/branches'],
+  })
+  
+  const { data: periods } = useQuery<any[]>({
+    queryKey: ['/api/manual-entry-periods', selectedBranchId],
+    enabled: !!selectedBranchId,
+  })
+  
+  const { data: balanceSheetData, isLoading, error } = useQuery<BalanceSheetData>({
+    queryKey: ['/api/reports/balance-sheet', selectedPeriodId],
+    enabled: !!selectedPeriodId,
+  })
+  
+  // Auto-selecionar primeira filial e primeiro período para teste
+  useEffect(() => {
+    if (branches && branches.length > 0 && !selectedBranchId) {
+      setSelectedBranchId(branches[0].id)
+    }
+  }, [branches, selectedBranchId])
+  
+  useEffect(() => {
+    if (periods && periods.length > 0 && !selectedPeriodId) {
+      setSelectedPeriodId(periods[0].id)
+    }
+  }, [periods, selectedPeriodId])
   
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -346,7 +371,7 @@ export default function BalanceSheetPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Landmark className="h-8 w-8 text-primary" />
-              <CardTitle className="text-2xl font-bold">Balanço Patrimonial</CardTitle>
+              <CardTitle className="text-2xl font-bold">Balanço Patrimonial - CHECKPOINT</CardTitle>
             </div>
             <div className="flex items-center gap-2">
               <Button 
@@ -366,15 +391,113 @@ export default function BalanceSheetPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* Seletor de Filial e Período */}
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <Label>Filial</Label>
+              <Select 
+                value={selectedBranchId?.toString()} 
+                onValueChange={(v) => setSelectedBranchId(parseInt(v))}
+              >
+                <SelectTrigger data-testid="select-branch">
+                  <SelectValue placeholder="Selecione a filial" />
+                </SelectTrigger>
+                <SelectContent>
+                  {branches?.map((branch) => (
+                    <SelectItem key={branch.id} value={branch.id.toString()}>
+                      {branch.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex-1">
+              <Label>Período</Label>
+              <Select 
+                value={selectedPeriodId?.toString()} 
+                onValueChange={(v) => setSelectedPeriodId(parseInt(v))}
+              >
+                <SelectTrigger data-testid="select-period">
+                  <SelectValue placeholder="Selecione o período" />
+                </SelectTrigger>
+                <SelectContent>
+                  {periods?.map((period) => (
+                    <SelectItem key={period.id} value={period.id.toString()}>
+                      {period.month}/{period.year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          {/* Status do Checkpoint */}
           <div className="text-muted-foreground">
-            <p className="font-semibold">📋 Implementação em andamento:</p>
+            <p className="font-semibold">🔍 Checkpoint - Validação Backend:</p>
             <ul className="list-disc list-inside mt-2 space-y-1">
               <li className="text-chart-2">✅ ETAPA 1: Schema & Types - CONCLUÍDA</li>
-              <li>⏳ ETAPA 2: Backend - Função de Cálculo</li>
-              <li>⏳ ETAPA 3: Backend - API Route</li>
+              <li className="text-chart-2">✅ ETAPA 2: Backend - Função de Cálculo - CONCLUÍDA</li>
+              <li className="text-chart-2">✅ ETAPA 3: Backend - API Route - CONCLUÍDA</li>
               <li>⏳ ETAPA 4-11: Frontend e Testes</li>
             </ul>
           </div>
+          
+          {/* Resultado da API */}
+          {isLoading && (
+            <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-md">
+              <p className="text-blue-700 dark:text-blue-300">⏳ Carregando dados do Balanço...</p>
+            </div>
+          )}
+          
+          {error && (
+            <div className="bg-destructive/10 p-4 rounded-md">
+              <p className="text-destructive font-semibold">❌ Erro ao carregar Balanço:</p>
+              <pre className="text-sm mt-2">{JSON.stringify(error, null, 2)}</pre>
+            </div>
+          )}
+          
+          {balanceSheetData && (
+            <div className="space-y-4">
+              <div className="bg-chart-2/10 p-4 rounded-md">
+                <p className="text-chart-2 font-semibold">✅ API Funcionando! Dados retornados:</p>
+                <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
+                  <div>
+                    <p className="font-semibold">Período:</p>
+                    <p>{balanceSheetData.periodo}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Total Ativo:</p>
+                    <p className="text-lg font-bold">{formatCurrency(balanceSheetData.ativo.total)}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Total Passivo:</p>
+                    <p className="text-lg font-bold">{formatCurrency(balanceSheetData.totalPassivo)}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Patrimônio Líquido:</p>
+                    <p className="text-lg font-bold">{formatCurrency(balanceSheetData.patrimonioLiquido)}</p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="font-semibold">Validação:</p>
+                    <p className={balanceSheetData.isBalanced ? "text-chart-2" : "text-destructive"}>
+                      {balanceSheetData.isBalanced 
+                        ? "✅ Balanço Equilibrado (Total Ativo = Total Passivo)" 
+                        : `❌ Desbalanceado (diferença: ${formatCurrency(balanceSheetData.difference)})`
+                      }
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <details className="bg-muted/30 p-4 rounded-md">
+                <summary className="cursor-pointer font-semibold">📊 Ver JSON completo da resposta</summary>
+                <pre className="text-xs mt-4 overflow-auto max-h-96 bg-background p-4 rounded">
+                  {JSON.stringify(balanceSheetData, null, 2)}
+                </pre>
+              </details>
+            </div>
+          )}
           
           <div className="bg-muted/30 p-4 rounded-md">
             <h3 className="font-semibold mb-2">Estrutura de Dados Definida:</h3>
