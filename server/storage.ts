@@ -1451,7 +1451,82 @@ export class DatabaseStorage implements IStorage {
     return byLabel;
   }
 
+  // Helper privado: computa DRE a partir de campos e valores  
+  // NOVA VERSÃO: Usa mapeamentos dinâmicos da tabela dre_field_mapping
+  private async computeDREFromManualDataDynamic(
+    allFields: ManualField[],
+    valueMap: Map<string, string>,
+    periodString: string,
+    tenantId: string
+  ): Promise<any> {
+    // Buscar mapeamentos (tenant-specific ou default)
+    let mappings = await this.getDreMappings(tenantId);
+    
+    // Se não houver mapeamento customizado, usar default
+    if (mappings.length === 0) {
+      mappings = await this.getDreMappings(null);
+    }
+
+    // Calcular valores para cada linha do DRE
+    const lineValues: Record<string, number> = {};
+    
+    for (const mapping of mappings) {
+      const value = this.sumSemanticKeys(
+        mapping.semanticKeys,
+        allFields,
+        valueMap
+      );
+      lineValues[mapping.dreLineCode] = value;
+    }
+
+    // Construir estrutura do DRE
+    const vendasBrutas = lineValues['1.1'] || 0;
+    const devolucoes = lineValues['1.2'] || 0;
+    const descontos = lineValues['1.3'] || 0;
+    const vendasLiquidas = vendasBrutas - devolucoes - descontos;
+
+    const cmv = lineValues['2.1'] || 0;
+    const impostos = lineValues['2.2'] || 0;
+    const comissoes = lineValues['2.3'] || 0;
+    const totalCustosVariaveis = cmv + impostos + comissoes;
+
+    const margemContribuicao = vendasLiquidas - totalCustosVariaveis;
+
+    const despesasOperacionais = lineValues['3.1'] || 0;
+    const lucroOperacional = margemContribuicao - despesasOperacionais;
+
+    const receitasNaoOp = lineValues['4.1'] || 0;
+    const despesasNaoOp = lineValues['4.2'] || 0;
+    const saldoNaoOperacional = receitasNaoOp - despesasNaoOp;
+
+    const resultadoLiquidoMensal = lucroOperacional + saldoNaoOperacional;
+    const margemLiquida = vendasLiquidas > 0 ? (resultadoLiquidoMensal / vendasLiquidas) * 100 : 0;
+
+    return {
+      periodo: periodString,
+      vendasBrutas,
+      devolucoes,
+      descontos,
+      vendasLiquidas,
+      custosVariaveis: {
+        cmv,
+        impostos,
+        comissoes,
+        total: totalCustosVariaveis
+      },
+      margemContribuicao,
+      despesasOperacionais,
+      lucroOperacional,
+      receitasNaoOperacionais: receitasNaoOp,
+      despesasNaoOperacionais: despesasNaoOp,
+      saldoNaoOperacional,
+      resultadoLiquidoMensal,
+      margemLiquida
+    };
+  }
+
   // Helper privado: computa DRE a partir de campos e valores
+  // VERSÃO ANTIGA: Usa lógica hardcoded com semantic_key (DEPRECADA - manter por compatibilidade)
   private computeDREFromManualData(
     allFields: ManualField[], 
     valueMap: Map<string, string>, 
@@ -1807,8 +1882,8 @@ export class DatabaseStorage implements IStorage {
       valueMap.set(v.fieldId, v.value);
     });
 
-    // 6. Computar DRE usando o helper
-    return this.computeDREFromManualData(allFields, valueMap, periodString);
+    // 6. Computar DRE usando o helper dinâmico
+    return await this.computeDREFromManualDataDynamic(allFields, valueMap, periodString, tenantId);
   }
 
   // Helper privado: resolve períodos para comparação
@@ -2072,8 +2147,8 @@ export class DatabaseStorage implements IStorage {
           const pData = periodInfo[0];
           const periodString = `${String(pData.month).padStart(2, '0')}/${pData.year}`;
 
-          // Computar DRE
-          const dre = this.computeDREFromManualData(allFields, valueMap, periodString);
+          // Computar DRE usando helper dinâmico
+          const dre = await this.computeDREFromManualDataDynamic(allFields, valueMap, periodString, tenantId);
           dres.push(dre);
         }
       } catch (error) {
@@ -2096,7 +2171,124 @@ export class DatabaseStorage implements IStorage {
 
   // ============= BALANÇO PATRIMONIAL =============
 
+  // Helper: soma valores de múltiplos semantic_keys respeitando polaridade
+  private sumSemanticKeys(
+    semanticKeys: string[],
+    allFields: ManualField[],
+    valueMap: Map<string, string>,
+    applyDeductiveLogic: boolean = true
+  ): number {
+    return semanticKeys.reduce((total, semanticKey) => {
+      // Buscar campo pelo semantic_key
+      const field = allFields.find(f => f.semanticKey === semanticKey);
+      if (!field) return total;
+
+      // Buscar valor
+      const value = valueMap.get(field.id);
+      if (!value) return total;
+
+      // Converter centavos para reais
+      const numericValue = parseInt(value, 10) / 100;
+
+      // Aplicar lógica de dedução se habilitado
+      if (applyDeductiveLogic && field.isDeductive) {
+        // Campos dedutivos são sempre SUBTRAÍDOS (garantir que sejam negativos)
+        return total - Math.abs(numericValue);
+      }
+
+      // Campos normais são somados
+      return total + numericValue;
+    }, 0);
+  }
+
   // Helper privado: Computa Balanço Patrimonial a partir dos dados das 8 abas
+  // NOVA VERSÃO: Usa mapeamentos dinâmicos da tabela balance_sheet_field_mapping
+  private async computeBalanceSheetFromManualDataDynamic(
+    allFields: ManualField[],
+    valueMap: Map<string, string>,
+    periodString: string,
+    tenantId: string
+  ): Promise<any> {
+    // Buscar mapeamentos (tenant-specific ou default)
+    let mappings = await this.getBalanceSheetMappings(tenantId);
+    
+    // Se não houver mapeamento customizado, usar default
+    if (mappings.length === 0) {
+      mappings = await this.getBalanceSheetMappings(null);
+    }
+
+    // Calcular valores para cada linha do balanço
+    const lineValues: Record<string, number> = {};
+    
+    for (const mapping of mappings) {
+      const value = this.sumSemanticKeys(
+        mapping.semanticKeys,
+        allFields,
+        valueMap
+      );
+      lineValues[mapping.balanceLineCode] = value;
+    }
+
+    // Construir estrutura do balanço
+    // Valores calculados dinamicamente
+    const caixaEquivalentes = lineValues['1.1.1'] || 0;
+    const contasReceberCP = lineValues['1.1.2'] || 0;
+    const estoques = lineValues['1.1.3'] || 0;
+    const contasReceberLP = lineValues['1.2.1'] || 0;
+    const imobilizado = lineValues['1.2.2'] || 0;
+    const contasPagarCP = lineValues['2.1.1'] || 0;
+    const contasPagarLP = lineValues['2.2.1'] || 0;
+
+    // Totais
+    const ativoCirculante = caixaEquivalentes + contasReceberCP + estoques;
+    const ativoNaoCirculante = contasReceberLP + imobilizado;
+    const totalAtivo = ativoCirculante + ativoNaoCirculante;
+    
+    const passivoCirculante = contasPagarCP;
+    const passivoNaoCirculante = contasPagarLP;
+    const patrimonioLiquido = totalAtivo - passivoCirculante - passivoNaoCirculante;
+    const totalPassivo = passivoCirculante + passivoNaoCirculante + patrimonioLiquido;
+
+    // Validação
+    const difference = Math.abs(totalAtivo - totalPassivo);
+    const isBalanced = difference < 0.01;
+
+    return {
+      periodo: periodString,
+      ativo: {
+        circulante: {
+          caixaEquivalentes,
+          contasReceber: contasReceberCP,
+          estoques,
+          total: ativoCirculante
+        },
+        naoCirculante: {
+          contasReceberLP,
+          imobilizado,
+          total: ativoNaoCirculante
+        },
+        total: totalAtivo
+      },
+      passivo: {
+        circulante: {
+          contasPagar: contasPagarCP,
+          total: passivoCirculante
+        },
+        naoCirculante: {
+          contasPagar: contasPagarLP,
+          total: passivoNaoCirculante
+        },
+        total: passivoCirculante + passivoNaoCirculante
+      },
+      patrimonioLiquido,
+      totalPassivo,
+      isBalanced,
+      warnings: isBalanced ? [] : ['Balanço desbalanceado! Ativo ≠ Passivo + PL']
+    };
+  }
+
+  // Helper privado: Computa Balanço Patrimonial a partir dos dados das 8 abas
+  // VERSÃO ANTIGA: Usa fieldKey hardcoded (DEPRECADA - manter por compatibilidade temporária)
   private computeBalanceSheetFromManualData(
     allFields: ManualField[],
     valueMap: Map<string, string>,
@@ -2315,8 +2507,8 @@ export class DatabaseStorage implements IStorage {
       valueMap.set(v.fieldId, v.value);
     });
 
-    // 6. Computar Balanço usando o helper
-    return this.computeBalanceSheetFromManualData(allFields, valueMap, periodString);
+    // 6. Computar Balanço usando o helper dinâmico
+    return await this.computeBalanceSheetFromManualDataDynamic(allFields, valueMap, periodString, tenantId);
   }
 
   // Helper privado: calcula SOMA de múltiplos Balanços (não média!)
@@ -2484,8 +2676,8 @@ export class DatabaseStorage implements IStorage {
           ? `${String(periodInfo[0].month).padStart(2, '0')}/${periodInfo[0].year}`
           : 'Unknown';
 
-        // Computar balanço
-        const balance = this.computeBalanceSheetFromManualData(allFields, valueMap, periodString);
+        // Computar balanço usando helper dinâmico
+        const balance = await this.computeBalanceSheetFromManualDataDynamic(allFields, valueMap, periodString, tenantId);
         balances.push(balance);
       } catch (error) {
         console.error(`Erro ao processar período ${pId}:`, error);
