@@ -1510,14 +1510,24 @@ export class DatabaseStorage implements IStorage {
         const valor = parseValue(valueMap.get(field.id) || "0");
         const valorAbs = Math.abs(valor);
         
-        // Detectar se é dedutivo pelo nome ou pela flag ou valor negativo
-        const isDedutivo = field.isDeductive || 
-                          valor < 0 || 
-                          field.label.toLowerCase().includes("devolução") ||
-                          field.label.toLowerCase().includes("desconto");
+        // Detectar se é dedutivo pela flag ou valor negativo
+        const isDedutivo = field.isDeductive || valor < 0;
         
         if (isDedutivo && valorAbs > 0) {
-          if (field.label.toLowerCase().includes("desconto")) {
+          // Classificar usando semantic_key com fallback para label
+          const hasSemanticKey = field.semanticKey && field.semanticKey.trim() !== "";
+          let isDesconto = false;
+          
+          if (hasSemanticKey) {
+            // Preferir semantic_key
+            isDesconto = field.semanticKey.includes("desconto") || 
+                        field.semanticKey === DRE_SEMANTIC_KEYS.receitas.descontosCondicionais;
+          } else {
+            // Fallback para label se semantic_key não existir
+            isDesconto = field.label.toLowerCase().includes("desconto");
+          }
+          
+          if (isDesconto) {
             descontos += valorAbs;
           } else {
             devolucoes += valorAbs;
@@ -1600,11 +1610,9 @@ export class DatabaseStorage implements IStorage {
           impostos = valorSimples;
         } else {
           // Simples zerado, somar os outros impostos (ICMS, PIS, Cofins)
+          // Filtrar usando ID do campo Simples Nacional (com guard para evitar erro se não existir)
           impostosFilhos
-            .filter(f => 
-              !f.label.toLowerCase().includes("simples nacional") &&
-              !f.label.toLowerCase().includes("das")
-            )
+            .filter(f => !simplesNacionalFilho || f.id !== simplesNacionalFilho.id)
             .forEach(filho => {
               impostos += parseValue(valueMap.get(filho.id) || "0");
             });
@@ -1644,11 +1652,14 @@ export class DatabaseStorage implements IStorage {
     const totalCustosVariaveis = cmv + impostos + comissoes;
     const margemContribuicao = vendasLiquidas - totalCustosVariaveis;
 
-    // 7. Buscar campo pai de Despesas Não Operacionais (usando fallback por label apenas - sem semantic_key no mapping)
+    // 7. Buscar campo pai de Despesas Não Operacionais (usando semantic_key com fallback)
     const allDespesasFields = allFields.filter(f => f.tabName === "DESPESAS");
-    const despesasNaoOpParent = allDespesasFields.find(f =>
-      f.label.toLowerCase().includes("não operacion") &&
-      !f.parentFieldId
+    const despesasNaoOpParent = this.findFieldBySemanticKeyWithFallback(
+      allFields,
+      "despesas_nao_operacionais", // Semantic key para despesas não operacionais
+      ["não operacion", "despesas não operacionais"],
+      "computeDRE:DespesasNaoOp",
+      "DESPESAS"
     );
 
     // 8. Processar DESPESAS NÃO OPERACIONAIS
