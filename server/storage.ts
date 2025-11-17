@@ -20,6 +20,8 @@ import {
   manualTableRows,
   templates,
   templateFields,
+  balanceSheetFieldMapping,
+  dreFieldMapping,
   USER_ROLES,
   userRoleSchema,
   dreComparisonTypeSchema,
@@ -224,6 +226,10 @@ export interface IStorage {
   getDREComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any>;
   getBalanceSheetData(periodId: string, tenantId: string): Promise<any>;
   getBalanceSheetComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any>;
+  
+  // === MAPEAMENTOS DE SEMANTIC KEYS ===
+  getBalanceSheetMappings(tenantId: string | null): Promise<any[]>;
+  getDreMappings(tenantId: string | null): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2494,6 +2500,46 @@ export class DatabaseStorage implements IStorage {
     // 3. Calcular SOMA (não média!) dos balanços
     return this.calculateSumBalanceSheet(balances);
   }
+
+  // === MAPEAMENTOS DE SEMANTIC KEYS ===
+
+  /**
+   * Busca mapeamentos do Balanço Patrimonial
+   * Se tenantId for null, busca mapeamento default
+   * Se tenantId for fornecido, busca mapeamento customizado do tenant (ou default se não existir)
+   */
+  async getBalanceSheetMappings(tenantId: string | null): Promise<any[]> {
+    const condition = tenantId === null
+      ? sql`${balanceSheetFieldMapping.tenantId} IS NULL`
+      : eq(balanceSheetFieldMapping.tenantId, tenantId);
+
+    const mappings = await db
+      .select()
+      .from(balanceSheetFieldMapping)
+      .where(condition)
+      .orderBy(balanceSheetFieldMapping.displayOrder);
+
+    return mappings;
+  }
+
+  /**
+   * Busca mapeamentos do DRE
+   * Se tenantId for null, busca mapeamento default
+   * Se tenantId for fornecido, busca mapeamento customizado do tenant (ou default se não existir)
+   */
+  async getDreMappings(tenantId: string | null): Promise<any[]> {
+    const condition = tenantId === null
+      ? sql`${dreFieldMapping.tenantId} IS NULL`
+      : eq(dreFieldMapping.tenantId, tenantId);
+
+    const mappings = await db
+      .select()
+      .from(dreFieldMapping)
+      .where(condition)
+      .orderBy(dreFieldMapping.displayOrder);
+
+    return mappings;
+  }
 }
 
 // Para compatibilidade com MemStorage durante desenvolvimento
@@ -3247,6 +3293,14 @@ export class MemStorage implements IStorage {
 
   async getBalanceSheetComparatives(branchId: string, periodId: string, tenantId: string, comparisonType: 'avg12m' | 'avg6m' | 'avg3m' | 'prev_month' | 'same_month_last_year'): Promise<any> {
     throw new Error("MemStorage não suporta relatórios comparativos - use DatabaseStorage");
+  }
+
+  async getBalanceSheetMappings(tenantId: string | null): Promise<any[]> {
+    throw new Error("MemStorage não suporta mapeamentos - use DatabaseStorage");
+  }
+
+  async getDreMappings(tenantId: string | null): Promise<any[]> {
+    throw new Error("MemStorage não suporta mapeamentos - use DatabaseStorage");
   }
 }
 
