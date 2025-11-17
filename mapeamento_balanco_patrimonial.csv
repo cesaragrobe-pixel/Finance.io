@@ -1,0 +1,53 @@
+Código,Linha do Balanço Patrimonial,Tipo,Campos do Banco (semantic_key),Status para Validação,Observações
+1,ATIVO,FINAL,Calculado (soma de todos os ativos),,
+1.1,Ativo Circulante,TOTAL,Calculado (soma dos itens abaixo),,
+1.1.1,Disponível,GROUP,Calculado (soma de caixa + bancos + aplicações),,
+1.1.1.1,Caixa Geral,DETAIL,"caixa_principal, caixa_cofre, caixa_1, caixa_2, caixa_loja_1, caixa_loja_2",❓ VALIDAR,"Somando TODOS os campos de caixa - está correto?"
+1.1.1.2,Bancos,GROUP,Calculado (soma dos bancos abaixo),,
+1.1.1.2.1,Banco Bradesco,DETAIL,"cc_bradesco, banco_bradesco",❓ VALIDAR,Incluindo conta corrente E composite do Bradesco
+1.1.1.2.2,Banco Itaú,DETAIL,cc_itau,❓ VALIDAR,Só achei cc_itau - falta algum?
+1.1.1.2.3,Outros Bancos,DETAIL,"banco_do_brasil, cc_santander, banco_1, banco_2, baanco_3",❓ VALIDAR,Agrupando todos os outros bancos
+1.1.1.3,Aplicações Financeiras,DETAIL,"aplicacao_santander, aplicacao_bradesco, aplicacao_itau",❓ VALIDAR,Somando todas as aplicações
+1.1.2,Contas a Receber,DETAIL,cr_cp_clientes,❓ VALIDAR,"Usando só clientes curto prazo - está correto? E os outros (inadimplentes, empréstimos, venda imobilizado)?"
+1.1.3,Estoques,GROUP,Calculado (soma dos estoques abaixo),,
+1.1.3.1,Produto Acabado,DETAIL,"bolo_simples, bolo_decorado, bolos_e_tortas, brigadeiros_gourmet, docinhos_finos, confeitaria_fina, macarons, paes_e_salgados, pao_frances, pao_de_forma, salgados_fritos, pizzas, tortas, quiches_e_empadas, sanduiches",❌ NÃO TENHO CERTEZA,Produtos finais da padaria - inclui TUDO de receitas ou só alguns?
+1.1.3.2,Matéria-Prima,DETAIL,"farinha_de_trigo, farinha_integral, farinhas_e_graos, acucar_cristal, acucar_refinado, acucares_e_gorduras, leite_integral, ovos, manteiga, margarina, laticinios_e_ovos, fermento_biologico, ingredientes_especiais",❌ NÃO TENHO CERTEZA,Ingredientes - está completo?
+1.1.3.3,Produtos em Elaboração,DETAIL,❌ NÃO ENCONTREI,❌ CAMPO FALTANDO,Produtos em processo - não achei no banco
+1.1.3.4,Mercadorias,DETAIL,"bebidas, cafe_expresso, refrigerantes, sucos_naturais, outros_produtos",❓ VALIDAR,Produtos para revenda - está correto?
+1.2,Ativo Não Circulante,TOTAL,Calculado (soma dos itens abaixo),,
+1.2.1,Exigível a Longo Prazo,DETAIL,❌ SEMPRE ZERO (MVP),⚠️ REGRA DE NEGÓCIO,Conforme definido no planejamento
+1.2.2,Imobilizado,GROUP,Calculado (soma do imobilizado abaixo),,
+1.2.2.1,Imóveis,DETAIL,❌ NÃO ENCONTREI,❌ CAMPO FALTANDO,Não achei campo específico de imóveis
+1.2.2.2,Veículos,DETAIL,"utilitario, van_de_entregas, moto_delivery, veiculos",❓ VALIDAR,Incluindo todos os veículos
+1.2.2.3,Máquinas e Equipamentos,DETAIL,"batedeira_industrial, forno_industrial, masseira, equipamentos_de_producao, freezers_e_refrigeradores",❓ VALIDAR,Equipamentos da padaria
+1.2.2.4,Móveis e Utensílios,DETAIL,"balcoes_de_atendimento, estantes_e_prateleiras, moveis_e_utensilios",❓ VALIDAR,Móveis da loja
+1.2.2.5,Computadores e Equipamentos de TI,DETAIL,❌ NÃO ENCONTREI,❌ CAMPO FALTANDO,Não achei campo de equipamentos de TI
+1.2.2.6,Depreciação Acumulada (dedutivo),DETAIL,❌ NÃO ENCONTREI,❌ CAMPO FALTANDO,Campo obrigatório - não achei no banco
+2,PASSIVO,FINAL,Calculado (Passivo Circulante + Não Circulante),,
+2.1,Passivo Circulante,TOTAL,Calculado (soma dos itens abaixo),,
+2.1.1,Fornecedores,DETAIL,cp_cp_fornecedores,❓ VALIDAR,Usando fornecedores curto prazo
+2.1.2,Impostos a Pagar,DETAIL,❌ SEMPRE ZERO (MVP),⚠️ REGRA DE NEGÓCIO,Conforme definido no planejamento
+2.1.3,Salários a Pagar,DETAIL,cp_cp_impostos_folha_de_pgt,❓ VALIDAR,"Usei impostos/folha - mas pode não ser a mesma coisa que ""salários a pagar"""
+2.1.4,Empréstimos e Financiamentos (CP),DETAIL,cp_cp_emprest_financ,❓ VALIDAR,Empréstimos curto prazo
+2.1.5,Outras Obrigações (CP),DETAIL,cp_cp_atrasadas,❓ VALIDAR,Contas atrasadas - está correto?
+2.2,Passivo Não Circulante,TOTAL,Calculado (soma dos itens abaixo),,
+2.2.1,Fornecedores (LP),DETAIL,cp_lp_fornecedores,❓ VALIDAR,Fornecedores longo prazo
+2.2.2,Empréstimos e Financiamentos (LP),DETAIL,cp_lp_emprest_financ,❓ VALIDAR,Empréstimos longo prazo
+2.2.3,Impostos (LP),DETAIL,cp_lp_impostos,❓ VALIDAR,Impostos longo prazo
+3,PATRIMÔNIO LÍQUIDO,FINAL,Calculado (Total Ativo - Total Passivo),,
+3.1,Capital Social,DETAIL,❌ NÃO ENCONTREI,❌ CAMPO FALTANDO,Campo importante - não achei
+3.2,Reservas,DETAIL,❌ NÃO ENCONTREI,❌ CAMPO FALTANDO,Não achei no banco
+3.3,Lucros/Prejuízos Acumulados,DETAIL,❌ NÃO ENCONTREI,❌ CAMPO FALTANDO,Precisa calcular ou ter campo específico?
+
+LEGENDA DOS STATUS:
+✅ OK - Mapeamento correto
+❓ VALIDAR - Precisa que você confirme se está certo
+❌ CAMPO FALTANDO - Campo não existe no banco
+⚠️ REGRA DE NEGÓCIO - Definido no planejamento (sempre zero, calculado, etc)
+❌ NÃO TENHO CERTEZA - Meu mapeamento pode estar errado
+
+PRÓXIMOS PASSOS:
+1. Abra este arquivo no Excel
+2. Revise cada linha marcada com ❓ ou ❌
+3. Me diga quais correções preciso fazer
+4. Campos faltantes: decidir se cria novos ou usa cálculo alternativo
