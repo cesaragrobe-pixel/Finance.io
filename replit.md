@@ -53,18 +53,36 @@ FinanceIA is a multi-tenant SaaS platform providing AI-powered financial analysi
 - **Mandatory Testing**: Comprehensive testing for changes to data storage, hierarchical logic, API endpoints, or monetary components.
 
 ### Semantic Keys System - Field Identification Architecture
-**Purpose**: Ensure report calculations remain stable when users rename fields by using immutable `semantic_key` identifiers.
+**Purpose**: Ensure report calculations remain stable when users rename fields by using immutable identifiers.
 
 #### Core Principles
-1. **Stable Identifiers**: Every financial field has a `semantic_key` (immutable) separate from `label` (user-editable).
-2. **Database Storage**: ONLY MONEY fields stored; CALCULATED/COMPOSITE values computed on-the-fly using semantic_keys.
-3. **Report Integrity**: Reports use semantic_keys for field lookup, never labels.
-4. **Backward Compatibility**: Fallback to label-based search for legacy fields without semantic_keys.
+1. **Stable Identifiers**: Financial fields use immutable identifiers (`semantic_key` or `fieldKey`) separate from user-editable `label`.
+2. **Database Storage**: ONLY MONEY fields stored; CALCULATED/COMPOSITE values computed on-the-fly.
+3. **Report Integrity**: Reports use stable identifiers for field lookup, never mutable labels.
+4. **Backward Compatibility**: Fallback mechanisms for legacy fields without stable identifiers.
 
-#### Implementation Details
-- **Schema**: `semanticKey: varchar("semantic_key", { length: 255 }).unique()`.
-- **Canonical Mappings**: `DRE_SEMANTIC_KEYS` and `BALANCE_SHEET_SEMANTIC_KEYS` in `server/report-semantic-mappings.ts` for safe lookups using `findFieldBySemanticKeyWithFallback()`.
-- **DRE Computation**: All label-based searches in `server/storage.ts` have been replaced with `semantic_key` lookups, with fallback for legacy fields.
+#### Implementation by Report Type
+
+**DRE (Demonstrativo de Resultados do Exercício)**:
+- **Approach**: Uses `semantic_key` with label fallback
+- **Reason**: DRE previously used `.label` for lookups (mutable), causing calculation errors when users renamed fields
+- **Schema**: `semanticKey: varchar("semantic_key", { length: 255 }).unique()`
+- **Canonical Mappings**: `DRE_SEMANTIC_KEYS` in `server/report-semantic-mappings.ts`
+- **Helper**: `findFieldBySemanticKeyWithFallback()` for safe lookups with fallback
+- **Locations**: 3 critical lookups replaced (impostos filter, despesas não operacionais, deduction classification)
+- **Status**: ✅ Implemented, tested, and approved
+
+**Balanço Patrimonial (Balance Sheet)**:
+- **Approach**: Uses `fieldKey` (immutable database field)
+- **Reason**: `fieldKey` is already stable and does not change when users rename fields (confirmed in codebase)
+- **Helper**: Direct lookup via `allFields.find(f => f.fieldKey === fieldKey)`
+- **Decision**: No semantic_keys needed; existing implementation is stable
+- **Status**: ✅ Verified stable, no changes required
+
+**Rationale for Hybrid Approach**:
+- DRE had a real problem (label-based lookup → breaking on rename) → Fixed with semantic_keys
+- Balanço never had this problem (fieldKey-based lookup → already stable) → No changes needed
+- Different strategies justified by different historical implementations
 
 #### Acceptable Label Usage
 Labels are ONLY used for display, fallback for legacy fields, or legacy support.
