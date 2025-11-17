@@ -395,40 +395,56 @@ export default function BalanceSheetPage() {
           <div className="flex gap-4">
             <div className="flex-1">
               <Label>Filial</Label>
-              <Select 
-                value={selectedBranchId?.toString()} 
-                onValueChange={(v) => setSelectedBranchId(parseInt(v))}
-              >
-                <SelectTrigger data-testid="select-branch">
-                  <SelectValue placeholder="Selecione a filial" />
-                </SelectTrigger>
-                <SelectContent>
-                  {branches?.map((branch) => (
-                    <SelectItem key={branch.id} value={branch.id.toString()}>
-                      {branch.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {!branches || branches.length === 0 ? (
+                <div className="flex h-9 items-center rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground">
+                  Nenhuma filial cadastrada
+                </div>
+              ) : (
+                <Select 
+                  value={selectedBranchId?.toString()} 
+                  onValueChange={(v) => setSelectedBranchId(parseInt(v))}
+                >
+                  <SelectTrigger data-testid="select-branch">
+                    <SelectValue placeholder="Selecione a filial" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {branches.map((branch) => (
+                      <SelectItem key={branch.id} value={branch.id.toString()}>
+                        {branch.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
             
             <div className="flex-1">
               <Label>Período</Label>
-              <Select 
-                value={selectedPeriodId?.toString()} 
-                onValueChange={(v) => setSelectedPeriodId(parseInt(v))}
-              >
-                <SelectTrigger data-testid="select-period">
-                  <SelectValue placeholder="Selecione o período" />
-                </SelectTrigger>
-                <SelectContent>
-                  {periods?.map((period) => (
-                    <SelectItem key={period.id} value={period.id.toString()}>
-                      {period.month}/{period.year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {!selectedBranchId ? (
+                <div className="flex h-9 items-center rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground">
+                  Selecione uma filial primeiro
+                </div>
+              ) : !periods || periods.length === 0 ? (
+                <div className="flex h-9 items-center rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground">
+                  Nenhum período cadastrado
+                </div>
+              ) : (
+                <Select 
+                  value={selectedPeriodId?.toString()} 
+                  onValueChange={(v) => setSelectedPeriodId(parseInt(v))}
+                >
+                  <SelectTrigger data-testid="select-period">
+                    <SelectValue placeholder="Selecione o período" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {periods.map((period) => (
+                      <SelectItem key={period.id} value={period.id.toString()}>
+                        {period.month}/{period.year}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           </div>
           
