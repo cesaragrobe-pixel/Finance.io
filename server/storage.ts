@@ -2188,6 +2188,10 @@ export class DatabaseStorage implements IStorage {
     // TOTAL PASSIVO (deve ser igual ao Total Ativo)
     const totalPassivo = passivoCirculante + passivoNaoCirculante + patrimonioLiquido;
 
+    // Validação: Total Ativo === Total Passivo
+    const difference = Math.abs(totalAtivo - totalPassivo);
+    const isBalanced = difference < 0.01; // Tolerância de 1 centavo
+
     return {
       periodo: periodString,
       ativo: {
@@ -2203,25 +2207,23 @@ export class DatabaseStorage implements IStorage {
             aplicacoes: aplicacoesFinanceiras,
             total: ativoDisponivel
           },
-          circulante: {
-            clientesCurto: clientesCurtoPrazo,
-            total: circulante
-          },
+          contasReceber: clientesCurtoPrazo, // Renomeado para consistência
           estoques: {
             produtoAcabado,
             materiaPrima,
-            produtoEmElaboracao,
-            mercadoriasRevenda,
+            produtoElaboracao: produtoEmElaboracao, // Renomeado
+            mercadorias: mercadoriasRevenda, // Renomeado
             total: estoques
           },
           total: ativoCirculante
         },
         naoCirculante: {
+          exigivelLongoPrazo: 0, // Sempre 0 no MVP (campo não existe no formulário)
           imobilizado: {
             imoveis,
             veiculos,
-            maquinasEquipamentos,
-            moveisUtensilios,
+            maquinas: maquinasEquipamentos, // Renomeado
+            moveis: moveisUtensilios, // Renomeado
             equipamentosTI,
             depreciacaoAcumulada: -depreciacaoAcumulada, // Sempre negativo
             total: imobilizado
@@ -2232,17 +2234,25 @@ export class DatabaseStorage implements IStorage {
       },
       passivo: {
         circulante: {
-          fornecedoresSalarios: fornecedoresSalariosCurto,
+          fornecedores: fornecedoresSalariosCurto,
+          impostos: 0, // Campo não existe no formulário
           financiamentos: financiamentosPC,
+          outros: 0, // Campo não existe no formulário
           total: passivoCirculante
         },
         naoCirculante: {
-          fornecedoresSalarios: fornecedoresSalariosLongo,
+          fornecedores: fornecedoresSalariosLongo,
+          impostos: 0, // Campo não existe no formulário
+          financiamentos: 0, // Campo não existe no formulário
+          outros: 0, // Campo não existe no formulário
           total: passivoNaoCirculante
         },
-        patrimonioLiquido: patrimonioLiquido,
-        total: totalPassivo
-      }
+        total: passivoCirculante + passivoNaoCirculante
+      },
+      patrimonioLiquido: patrimonioLiquido,
+      totalPassivo: totalPassivo,
+      isBalanced: isBalanced,
+      difference: difference
     };
   }
 
@@ -2327,6 +2337,15 @@ export class DatabaseStorage implements IStorage {
       }, 0);
     };
 
+    // Calcular totais para validação
+    const totalAtivo = sum('ativo', 'total');
+    const totalPassivo = sum('totalPassivo');
+    const patrimonioLiquido = sum('patrimonioLiquido');
+    
+    // Validação: Total Ativo === Total Passivo
+    const difference = Math.abs(totalAtivo - totalPassivo);
+    const isBalanced = difference < 0.01;
+
     return {
       periodo: `Soma últimos ${count} meses`,
       ativo: {
@@ -2342,46 +2361,52 @@ export class DatabaseStorage implements IStorage {
             aplicacoes: sum('ativo', 'circulante', 'disponivel', 'aplicacoes'),
             total: sum('ativo', 'circulante', 'disponivel', 'total')
           },
-          circulante: {
-            clientesCurto: sum('ativo', 'circulante', 'circulante', 'clientesCurto'),
-            total: sum('ativo', 'circulante', 'circulante', 'total')
-          },
+          contasReceber: sum('ativo', 'circulante', 'contasReceber'),
           estoques: {
             produtoAcabado: sum('ativo', 'circulante', 'estoques', 'produtoAcabado'),
             materiaPrima: sum('ativo', 'circulante', 'estoques', 'materiaPrima'),
-            produtoEmElaboracao: sum('ativo', 'circulante', 'estoques', 'produtoEmElaboracao'),
-            mercadoriasRevenda: sum('ativo', 'circulante', 'estoques', 'mercadoriasRevenda'),
+            produtoElaboracao: sum('ativo', 'circulante', 'estoques', 'produtoElaboracao'),
+            mercadorias: sum('ativo', 'circulante', 'estoques', 'mercadorias'),
             total: sum('ativo', 'circulante', 'estoques', 'total')
           },
           total: sum('ativo', 'circulante', 'total')
         },
         naoCirculante: {
+          exigivelLongoPrazo: 0, // Sempre 0 no MVP
           imobilizado: {
             imoveis: sum('ativo', 'naoCirculante', 'imobilizado', 'imoveis'),
             veiculos: sum('ativo', 'naoCirculante', 'imobilizado', 'veiculos'),
-            maquinasEquipamentos: sum('ativo', 'naoCirculante', 'imobilizado', 'maquinasEquipamentos'),
-            moveisUtensilios: sum('ativo', 'naoCirculante', 'imobilizado', 'moveisUtensilios'),
+            maquinas: sum('ativo', 'naoCirculante', 'imobilizado', 'maquinas'),
+            moveis: sum('ativo', 'naoCirculante', 'imobilizado', 'moveis'),
             equipamentosTI: sum('ativo', 'naoCirculante', 'imobilizado', 'equipamentosTI'),
             depreciacaoAcumulada: sum('ativo', 'naoCirculante', 'imobilizado', 'depreciacaoAcumulada'),
             total: sum('ativo', 'naoCirculante', 'imobilizado', 'total')
           },
           total: sum('ativo', 'naoCirculante', 'total')
         },
-        total: sum('ativo', 'total')
+        total: totalAtivo
       },
       passivo: {
         circulante: {
-          fornecedoresSalarios: sum('passivo', 'circulante', 'fornecedoresSalarios'),
+          fornecedores: sum('passivo', 'circulante', 'fornecedores'),
+          impostos: 0, // Campo não existe
           financiamentos: sum('passivo', 'circulante', 'financiamentos'),
+          outros: 0, // Campo não existe
           total: sum('passivo', 'circulante', 'total')
         },
         naoCirculante: {
-          fornecedoresSalarios: sum('passivo', 'naoCirculante', 'fornecedoresSalarios'),
+          fornecedores: sum('passivo', 'naoCirculante', 'fornecedores'),
+          impostos: 0, // Campo não existe
+          financiamentos: 0, // Campo não existe
+          outros: 0, // Campo não existe
           total: sum('passivo', 'naoCirculante', 'total')
         },
-        patrimonioLiquido: sum('passivo', 'patrimonioLiquido'),
         total: sum('passivo', 'total')
-      }
+      },
+      patrimonioLiquido: patrimonioLiquido,
+      totalPassivo: totalPassivo,
+      isBalanced: isBalanced,
+      difference: difference
     };
   }
 

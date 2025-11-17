@@ -1,395 +1,394 @@
-import { useState } from "react"
-import { CalendarIcon, Download, Building, CreditCard, Landmark } from "lucide-react"
+import { useState, useEffect, Fragment, createContext, useContext } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { FinancialChart } from "@/components/FinancialChart"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { CalendarIcon, Download, ChevronDown, ChevronRight, Settings, Landmark } from "lucide-react"
+import { cn } from "@/lib/utils"
 
-// Mock data para Balanço Patrimonial
-const balanceData = {
-  ativos: {
+// ============= TYPES & INTERFACES =============
+
+// Linha individual do Balanço
+interface BalanceSheetLine {
+  fieldKey: string
+  label: string
+  value: number
+  type: 'group' | 'detail' | 'total' | 'final'
+  level: number  // 0, 1, 2, 3 para indentação
+  children?: BalanceSheetLine[]
+  isExpanded?: boolean
+  hasNoSource?: boolean  // Flag para "Formulário não informa"
+}
+
+// Estrutura completa do Balanço Patrimonial
+interface BalanceSheetData {
+  periodo: string
+  
+  // ATIVO
+  ativo: {
     circulante: {
-      caixa: 425000,
-      contasReceber: 180000,
-      estoques: 95000,
-      outrosAtivos: 25000,
-      total: 725000
-    },
+      disponivel: {
+        caixa: number
+        bancos: {
+          bradesco: number
+          itau: number
+          outros: number
+          total: number
+        }
+        aplicacoes: number
+        total: number
+      }
+      contasReceber: number
+      estoques: {
+        produtoAcabado: number
+        materiaPrima: number
+        produtoElaboracao: number
+        mercadorias: number
+        total: number
+      }
+      total: number
+    }
     naoCirculante: {
-      imobilizado: 580000,
-      intangivel: 120000,
-      investimentos: 75000,
-      outrosAtivos: 45000,
-      total: 820000
-    },
-    totalAtivos: 1545000
-  },
-  passivos: {
+      exigivelLongoPrazo: number  // Sempre 0 no MVP
+      imobilizado: {
+        imoveis: number
+        veiculos: number
+        maquinas: number
+        moveis: number
+        equipamentosTI: number
+        depreciacaoAcumulada: number  // Sempre negativo
+        total: number
+      }
+      total: number
+    }
+    total: number
+  }
+  
+  // PASSIVO
+  passivo: {
     circulante: {
-      fornecedores: 125000,
-      emprestimos: 85000,
-      impostos: 45000,
-      salarios: 35000,
-      outrosPassivos: 20000,
-      total: 310000
-    },
+      fornecedores: number
+      impostos: number  // 0 no MVP
+      financiamentos: number
+      outros: number  // 0 no MVP
+      total: number
+    }
     naoCirculante: {
-      financiamentos: 280000,
-      provisoes: 65000,
-      outrosPassivos: 40000,
-      total: 385000
-    },
-    totalPassivos: 695000
-  },
-  patrimonioLiquido: {
-    capitalSocial: 500000,
-    reservas: 150000,
-    lucrosAcumulados: 200000,
-    total: 850000
+      fornecedores: number
+      impostos: number  // 0 no MVP
+      financiamentos: number  // 0 no MVP
+      outros: number  // 0 no MVP
+      total: number
+    }
+    total: number
+  }
+  
+  // PATRIMÔNIO LÍQUIDO
+  patrimonioLiquido: number  // Calculado: Ativo Total - Passivo Total
+  
+  // TOTAIS
+  totalPassivo: number  // Passivo + PL (DEVE igualar Ativo Total)
+  
+  // Validação
+  isBalanced: boolean  // Total Ativo === Total Passivo?
+  difference: number  // Diferença (se houver)
+}
+
+// Configurações de análise
+interface BalanceSheetConfig {
+  analiseVertical: boolean
+  analiseHorizontal: boolean
+  comparativoCom: string  // "", "soma-3", "soma-6", "soma-12", "mes-anterior", "mesmo-mes-ano-passado"
+  mostrarPeriodos: string  // "", "3", "6", "12"
+}
+
+// Context para configurações de layout (evita prop-drilling)
+interface LayoutConfigContextValue {
+  showAV: boolean
+  showAH: boolean
+}
+const LayoutConfigContext = createContext<LayoutConfigContextValue>({ showAV: false, showAH: false })
+const useLayoutConfig = () => useContext(LayoutConfigContext)
+
+// ============= GRID HELPERS =============
+
+function getGridTemplateColumns({ 
+  showAV, 
+  showAH, 
+  showComparative, 
+  previousCount 
+}: { 
+  showAV: boolean
+  showAH: boolean
+  showComparative: boolean
+  previousCount: number
+}): string {
+  const baseColumns = ['300px', '140px']  // Descrição + Período Atual
+  const avColumn = showAV ? ['90px'] : []
+  const ahColumn = showAH && showComparative ? ['90px'] : []
+  const comparativeColumns = showComparative ? (showAV ? ['140px', '90px'] : ['140px']) : []
+  const previousColumns = Array(previousCount).flatMap(() => 
+    showAV ? ['140px', '90px'] : ['140px']
+  )
+  
+  return [...baseColumns, ...avColumn, ...ahColumn, ...comparativeColumns, ...previousColumns]
+    .filter((col): col is string => col !== null)
+    .join(' ')
+}
+
+function getStickyOffsets({ 
+  showAV, 
+  showAH 
+}: { 
+  showAV: boolean
+  showAH: boolean
+}): { descricao: number; periodoAtual: number; av: number; ah: number } {
+  return {
+    descricao: 0,
+    periodoAtual: 300,
+    av: showAV ? 440 : 0,
+    ah: (showAV && showAH) ? 530 : (showAV ? 0 : (showAH ? 440 : 0))
   }
 }
 
-const evolutionData = [
-  { name: 'Q1 2023', ativos: 1200000, passivos: 580000, pl: 620000 },
-  { name: 'Q2 2023', ativos: 1285000, passivos: 615000, pl: 670000 },
-  { name: 'Q3 2023', ativos: 1380000, passivos: 640000, pl: 740000 },
-  { name: 'Q4 2023', ativos: 1420000, passivos: 665000, pl: 755000 },
-  { name: 'Q1 2024', ativos: 1480000, passivos: 680000, pl: 800000 },
-  { name: 'Q2 2024', ativos: 1545000, passivos: 695000, pl: 850000 },
-]
+function getColumnCount({ 
+  showAV, 
+  showAH, 
+  showComparative, 
+  previousCount 
+}: { 
+  showAV: boolean
+  showAH: boolean
+  showComparative: boolean
+  previousCount: number
+}): number {
+  let count = 2  // Descrição + Período Atual
+  if (showAV) count += 1
+  if (showAH && showComparative) count += 1
+  if (showComparative) count += (showAV ? 2 : 1)
+  count += previousCount * (showAV ? 2 : 1)
+  return count
+}
+
+// ============= TABLE COMPONENTS =============
+
+type RowVariant = 'header' | 'group' | 'detail' | 'total' | 'final'
+
+interface BalanceSheetTableProps {
+  children: React.ReactNode
+  className?: string
+}
+
+function BalanceSheetTable({ children, className }: BalanceSheetTableProps) {
+  return (
+    <table className={cn("border-collapse w-full", className)} style={{ minWidth: 'max-content' }}>
+      {children}
+    </table>
+  )
+}
+
+interface BalanceSheetRowProps {
+  variant: RowVariant
+  children: React.ReactNode
+  onClick?: () => void
+  className?: string
+}
+
+function BalanceSheetRow({ variant, children, onClick, className }: BalanceSheetRowProps) {
+  const variantStyles = {
+    header: 'bg-primary text-primary-foreground font-bold text-sm',
+    group: 'bg-muted/30 font-bold text-base cursor-pointer hover-elevate',
+    detail: 'bg-background font-normal text-sm',
+    total: 'bg-muted/30 font-bold text-base border-t-2',
+    final: 'bg-primary/10 font-extrabold text-sm border-t-2 border-b-2'
+  }
+  
+  return (
+    <tr 
+      className={cn(variantStyles[variant], className)} 
+      onClick={onClick}
+      data-testid={`row-${variant}`}
+    >
+      {children}
+    </tr>
+  )
+}
+
+interface BalanceSheetCellProps {
+  children: React.ReactNode
+  sticky?: 'descricao' | 'periodoAtual' | 'av' | 'ah'
+  className?: string
+  align?: 'left' | 'right'
+  variant?: RowVariant
+}
+
+function BalanceSheetCell({ children, sticky, className, align = 'right', variant = 'detail' }: BalanceSheetCellProps) {
+  const { showAV, showAH } = useLayoutConfig()
+  const offsets = getStickyOffsets({ showAV, showAH })
+  
+  const stickyStyles = sticky ? {
+    position: 'sticky' as const,
+    left: `${offsets[sticky]}px`,
+    zIndex: variant === 'header' ? 30 : 20
+  } : {}
+  
+  const stickyBgClasses: Record<RowVariant, string> = {
+    header: 'bg-primary text-primary-foreground',
+    group: 'bg-muted',
+    detail: 'bg-background',
+    total: 'bg-muted',
+    final: 'bg-accent'
+  }
+  
+  const bgClass = sticky ? stickyBgClasses[variant] : ''
+  
+  return (
+    <td 
+      className={cn(
+        "p-2 border-b",
+        align === 'right' ? 'text-right' : 'text-left',
+        bgClass,
+        className
+      )}
+      style={stickyStyles}
+    >
+      {children}
+    </td>
+  )
+}
+
+// ============= FORMATAÇÃO =============
+
+function formatCurrency(value: number): string {
+  return new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(value)
+}
+
+function formatPercent(value: number): string {
+  return `${value.toFixed(1)}%`
+}
+
+function formatPeriodHeader(period: string): string {
+  const months = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+  ]
+  const [month, year] = period.split('/')
+  return `${months[parseInt(month) - 1]} / ${year.slice(-2)}`
+}
+
+// ============= ANÁLISES =============
+
+function calculateAV(value: number, base: number): number {
+  return base === 0 ? 0 : (Math.abs(value) / base) * 100
+}
+
+function calculateAH(current: number, comparative: number): number {
+  return comparative === 0 ? 0 : ((current - comparative) / Math.abs(comparative)) * 100
+}
+
+// ============= MAIN COMPONENT =============
 
 export default function BalanceSheetPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState("2024-q2")
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-      minimumFractionDigits: 0,
-    }).format(value)
-  }
-
-  const getPercentage = (value: number, total: number) => {
-    return ((value / total) * 100).toFixed(1)
-  }
-
-  // Indicadores financeiros
-  const liquidezCorrente = balanceData.ativos.circulante.total / balanceData.passivos.circulante.total
-  const liquidezSeca = (balanceData.ativos.circulante.total - balanceData.ativos.circulante.estoques) / balanceData.passivos.circulante.total
-  const endividamentoGeral = (balanceData.passivos.totalPassivos / balanceData.ativos.totalAtivos) * 100
-  const patrimonioSobreAtivos = (balanceData.patrimonioLiquido.total / balanceData.ativos.totalAtivos) * 100
-
+  // Estado local
+  const [selectedPeriodId, setSelectedPeriodId] = useState<number | null>(null)
+  const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null)
+  const [configSheetOpen, setConfigSheetOpen] = useState(false)
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set([
+    'ativo-circulante',
+    'ativo-nao-circulante',
+    'passivo-circulante',
+    'passivo-nao-circulante'
+  ]))
+  
+  // Configurações de análise
+  const [config, setConfig] = useState<BalanceSheetConfig>(() => {
+    const saved = localStorage.getItem('balance-sheet-config-default')
+    return saved ? JSON.parse(saved) : {
+      analiseVertical: true,
+      analiseHorizontal: false,
+      comparativoCom: "",
+      mostrarPeriodos: ""
+    }
+  })
+  
+  // Sincronização automática de configs
+  useEffect(() => {
+    const map: Record<string, string> = { 
+      'soma-3': '3', 
+      'soma-6': '6', 
+      'soma-12': '12' 
+    }
+    if (config.comparativoCom in map) {
+      setConfig(prev => ({ ...prev, mostrarPeriodos: map[config.comparativoCom] }))
+    }
+  }, [config.comparativoCom])
+  
+  useEffect(() => {
+    if (!config.analiseHorizontal) {
+      setConfig(prev => ({ ...prev, comparativoCom: "" }))
+    }
+  }, [config.analiseHorizontal])
+  
+  // TODO: Queries para dados (ETAPA 5)
+  // const { data: balanceSheetData, isLoading } = useQuery<BalanceSheetData>({ ... })
+  
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Balanço Patrimonial</h1>
-          <p className="text-muted-foreground">Análise da situação patrimonial e financeira da empresa</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-            <SelectTrigger className="w-48" data-testid="select-period">
-              <CalendarIcon className="h-4 w-4 mr-2" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="2024-q2">2º Trimestre 2024</SelectItem>
-              <SelectItem value="2024-q1">1º Trimestre 2024</SelectItem>
-              <SelectItem value="2023-q4">4º Trimestre 2023</SelectItem>
-              <SelectItem value="2023-q3">3º Trimestre 2023</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant="outline" data-testid="button-export-balance">
-            <Download className="h-4 w-4 mr-2" />
-            Exportar
-          </Button>
-        </div>
-      </div>
-
-      {/* Indicadores Principais */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Liquidez Corrente</p>
-                <h3 className="text-2xl font-bold mt-2">{liquidezCorrente.toFixed(2)}</h3>
-                <Badge variant={liquidezCorrente >= 1.5 ? "default" : "destructive"} className="mt-1">
-                  {liquidezCorrente >= 1.5 ? "Adequada" : "Atenção"}
-                </Badge>
-              </div>
-              <CreditCard className="h-8 w-8 text-chart-1" />
+    <div className="container mx-auto p-6 space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Landmark className="h-8 w-8 text-primary" />
+              <CardTitle className="text-2xl font-bold">Balanço Patrimonial</CardTitle>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Liquidez Seca</p>
-                <h3 className="text-2xl font-bold mt-2">{liquidezSeca.toFixed(2)}</h3>
-                <Badge variant={liquidezSeca >= 1.0 ? "default" : "secondary"} className="mt-1">
-                  {liquidezSeca >= 1.0 ? "Boa" : "Regular"}
-                </Badge>
-              </div>
-              <Landmark className="h-8 w-8 text-chart-2" />
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setConfigSheetOpen(true)}
+                data-testid="button-config"
+              >
+                <Settings className="h-4 w-4 mr-2" />
+                Configurar
+              </Button>
+              <Button variant="outline" size="sm" data-testid="button-export">
+                <Download className="h-4 w-4 mr-2" />
+                Exportar
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Endividamento</p>
-                <h3 className="text-2xl font-bold mt-2">{endividamentoGeral.toFixed(1)}%</h3>
-                <Badge variant={endividamentoGeral <= 50 ? "default" : "destructive"} className="mt-1">
-                  {endividamentoGeral <= 50 ? "Controlado" : "Alto"}
-                </Badge>
-              </div>
-              <Building className="h-8 w-8 text-chart-3" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Patrimônio/Ativos</p>
-                <h3 className="text-2xl font-bold mt-2">{patrimonioSobreAtivos.toFixed(1)}%</h3>
-                <Badge variant="default" className="mt-1">
-                  Solvência
-                </Badge>
-              </div>
-              <CreditCard className="h-8 w-8 text-chart-4" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Tabs para diferentes visualizações */}
-      <Tabs defaultValue="detailed" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="detailed">Balanço Detalhado</TabsTrigger>
-          <TabsTrigger value="charts">Gráficos</TabsTrigger>
-          <TabsTrigger value="evolution">Evolução</TabsTrigger>
-        </TabsList>
-
-        {/* Balanço Detalhado */}
-        <TabsContent value="detailed" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* ATIVOS */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl text-chart-1">ATIVOS</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Ativo Circulante */}
-                <div>
-                  <h3 className="font-semibold mb-3 text-lg">Ativo Circulante</h3>
-                  <div className="space-y-2 pl-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm">Caixa e Equivalentes</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.circulante.caixa)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Contas a Receber</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.circulante.contasReceber)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Estoques</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.circulante.estoques)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Outros Ativos</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.circulante.outrosAtivos)}</span>
-                    </div>
-                    <hr className="my-2" />
-                    <div className="flex justify-between font-semibold">
-                      <span>Total Circulante</span>
-                      <span>{formatCurrency(balanceData.ativos.circulante.total)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Ativo Não Circulante */}
-                <div>
-                  <h3 className="font-semibold mb-3 text-lg">Ativo Não Circulante</h3>
-                  <div className="space-y-2 pl-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm">Imobilizado</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.naoCirculante.imobilizado)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Intangível</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.naoCirculante.intangivel)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Investimentos</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.naoCirculante.investimentos)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Outros Ativos</span>
-                      <span className="font-medium">{formatCurrency(balanceData.ativos.naoCirculante.outrosAtivos)}</span>
-                    </div>
-                    <hr className="my-2" />
-                    <div className="flex justify-between font-semibold">
-                      <span>Total Não Circulante</span>
-                      <span>{formatCurrency(balanceData.ativos.naoCirculante.total)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <hr className="border-2" />
-                <div className="flex justify-between font-bold text-xl text-chart-1">
-                  <span>TOTAL DOS ATIVOS</span>
-                  <span>{formatCurrency(balanceData.ativos.totalAtivos)}</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* PASSIVOS + PATRIMÔNIO LÍQUIDO */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl text-chart-4">PASSIVOS + PATRIMÔNIO LÍQUIDO</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Passivo Circulante */}
-                <div>
-                  <h3 className="font-semibold mb-3 text-lg">Passivo Circulante</h3>
-                  <div className="space-y-2 pl-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm">Fornecedores</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.circulante.fornecedores)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Empréstimos</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.circulante.emprestimos)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Impostos a Pagar</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.circulante.impostos)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Salários a Pagar</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.circulante.salarios)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Outros Passivos</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.circulante.outrosPassivos)}</span>
-                    </div>
-                    <hr className="my-2" />
-                    <div className="flex justify-between font-semibold">
-                      <span>Total Circulante</span>
-                      <span>{formatCurrency(balanceData.passivos.circulante.total)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Passivo Não Circulante */}
-                <div>
-                  <h3 className="font-semibold mb-3 text-lg">Passivo Não Circulante</h3>
-                  <div className="space-y-2 pl-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm">Financiamentos</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.naoCirculante.financiamentos)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Provisões</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.naoCirculante.provisoes)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Outros Passivos</span>
-                      <span className="font-medium">{formatCurrency(balanceData.passivos.naoCirculante.outrosPassivos)}</span>
-                    </div>
-                    <hr className="my-2" />
-                    <div className="flex justify-between font-semibold">
-                      <span>Total Não Circulante</span>
-                      <span>{formatCurrency(balanceData.passivos.naoCirculante.total)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Patrimônio Líquido */}
-                <div>
-                  <h3 className="font-semibold mb-3 text-lg text-chart-2">Patrimônio Líquido</h3>
-                  <div className="space-y-2 pl-4">
-                    <div className="flex justify-between">
-                      <span className="text-sm">Capital Social</span>
-                      <span className="font-medium">{formatCurrency(balanceData.patrimonioLiquido.capitalSocial)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Reservas</span>
-                      <span className="font-medium">{formatCurrency(balanceData.patrimonioLiquido.reservas)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm">Lucros Acumulados</span>
-                      <span className="font-medium">{formatCurrency(balanceData.patrimonioLiquido.lucrosAcumulados)}</span>
-                    </div>
-                    <hr className="my-2" />
-                    <div className="flex justify-between font-semibold text-chart-2">
-                      <span>Total Patrimônio Líquido</span>
-                      <span>{formatCurrency(balanceData.patrimonioLiquido.total)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <hr className="border-2" />
-                <div className="flex justify-between font-bold text-xl text-chart-4">
-                  <span>TOTAL PASSIVO + PL</span>
-                  <span>{formatCurrency(balanceData.passivos.totalPassivos + balanceData.patrimonioLiquido.total)}</span>
-                </div>
-              </CardContent>
-            </Card>
           </div>
-        </TabsContent>
-
-        {/* Gráficos */}
-        <TabsContent value="charts" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <FinancialChart
-              title="Composição dos Ativos"
-              data={[
-                { name: 'Ativo Circulante', value: balanceData.ativos.circulante.total },
-                { name: 'Ativo Não Circulante', value: balanceData.ativos.naoCirculante.total }
-              ]}
-              type="pie"
-              height={300}
-            />
-            
-            <FinancialChart
-              title="Estrutura de Capital"
-              data={[
-                { name: 'Passivo Circulante', value: balanceData.passivos.circulante.total },
-                { name: 'Passivo Não Circulante', value: balanceData.passivos.naoCirculante.total },
-                { name: 'Patrimônio Líquido', value: balanceData.patrimonioLiquido.total }
-              ]}
-              type="pie"
-              height={300}
-            />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="text-muted-foreground">
+            <p className="font-semibold">📋 Implementação em andamento:</p>
+            <ul className="list-disc list-inside mt-2 space-y-1">
+              <li className="text-chart-2">✅ ETAPA 1: Schema & Types - CONCLUÍDA</li>
+              <li>⏳ ETAPA 2: Backend - Função de Cálculo</li>
+              <li>⏳ ETAPA 3: Backend - API Route</li>
+              <li>⏳ ETAPA 4-11: Frontend e Testes</li>
+            </ul>
           </div>
-        </TabsContent>
-
-        {/* Evolução */}
-        <TabsContent value="evolution" className="space-y-6">
-          <FinancialChart
-            title="Evolução Patrimonial (Últimos 6 Trimestres)"
-            data={evolutionData.map(item => ({
-              name: item.name,
-              'Ativos': item.ativos,
-              'Passivos': item.passivos,
-              'Patrimônio Líquido': item.pl
-            }))}
-            type="line"
-            height={400}
-          />
-        </TabsContent>
-      </Tabs>
+          
+          <div className="bg-muted/30 p-4 rounded-md">
+            <h3 className="font-semibold mb-2">Estrutura de Dados Definida:</h3>
+            <div className="text-sm space-y-1">
+              <p>• <strong>38 linhas hierárquicas</strong> mapeadas (Ativo, Passivo, PL)</p>
+              <p>• <strong>Análise Vertical</strong>: Ativo → % Total Ativo, Passivo → % Total Passivo+PL</p>
+              <p>• <strong>Análise Horizontal</strong>: Variação % entre períodos</p>
+              <p>• <strong>Comparativos</strong>: SOMA (não média) 3/6/12 meses</p>
+              <p>• <strong>Validação</strong>: Total Ativo === Total Passivo</p>
+              <p>• <strong>Linha especial</strong>: Lucro/Prejuízo do Período (PL atual - PL anterior)</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
