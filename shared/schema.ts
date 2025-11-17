@@ -323,6 +323,45 @@ export const costCenterExpenses = pgTable("cost_center_expenses", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// ==== TABELAS DE MAPEAMENTO DE SEMANTIC KEYS ====
+
+// Enum para tipos de agregação
+export const AGGREGATION_TYPES = ["SUM", "SUBTRACT", "FORMULA"] as const;
+export const aggregationTypeSchema = z.enum(AGGREGATION_TYPES);
+export type AggregationType = z.infer<typeof aggregationTypeSchema>;
+
+// Tabela de Mapeamento de Campos do Balanço Patrimonial
+// Mapeia linhas do Balanço para semantic keys genéricos
+export const balanceSheetFieldMapping = pgTable("balance_sheet_field_mapping", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").references(() => tenants.id, { onDelete: "cascade" }), // null = default para todos
+  balanceLineCode: text("balance_line_code").notNull(), // Ex: "1.1.1.1" = Caixa
+  balanceLineLabel: text("balance_line_label").notNull(), // Ex: "Caixa e Equivalentes"
+  semanticKeys: text("semantic_keys").array().notNull(), // Ex: ["caixa_1", "caixa_2", "banco_conta_1"]
+  aggregationType: text("aggregation_type").notNull().default("SUM"), // SUM, SUBTRACT, FORMULA
+  formula: text("formula"), // Para cálculos complexos (opcional)
+  isActive: boolean("is_active").notNull().default(true),
+  displayOrder: integer("display_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela de Mapeamento de Campos do DRE
+// Mapeia linhas do DRE para semantic keys genéricos
+export const dreFieldMapping = pgTable("dre_field_mapping", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").references(() => tenants.id, { onDelete: "cascade" }), // null = default para todos
+  dreLineCode: text("dre_line_code").notNull(), // Ex: "1.1" = Receita Bruta
+  dreLineLabel: text("dre_line_label").notNull(), // Ex: "Receita Bruta de Vendas"
+  semanticKeys: text("semantic_keys").array().notNull(), // Ex: ["receita_produto_1", "receita_produto_2"]
+  aggregationType: text("aggregation_type").notNull().default("SUM"), // SUM, SUBTRACT, FORMULA
+  formula: text("formula"), // Para cálculos complexos (opcional)
+  isActive: boolean("is_active").notNull().default(true),
+  displayOrder: integer("display_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // ==== SCHEMAS DE VALIDAÇÃO ====
 
 // Schema para período financeiro
@@ -384,6 +423,26 @@ export const insertCostCenterExpenseSchema = createInsertSchema(costCenterExpens
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+// Schema para Mapeamento de Campos do Balanço
+export const insertBalanceSheetFieldMappingSchema = createInsertSchema(balanceSheetFieldMapping).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  aggregationType: aggregationTypeSchema,
+  semanticKeys: z.array(z.string()).min(1, "Pelo menos um semantic key é obrigatório"),
+});
+
+// Schema para Mapeamento de Campos do DRE
+export const insertDreFieldMappingSchema = createInsertSchema(dreFieldMapping).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  aggregationType: aggregationTypeSchema,
+  semanticKeys: z.array(z.string()).min(1, "Pelo menos um semantic key é obrigatório"),
 });
 
 // ==== NOVO SISTEMA DE ENTRADA MANUAL: ABAS DINÂMICAS ====
@@ -687,3 +746,11 @@ export type CostCenter = typeof costCenters.$inferSelect;
 // Tipos para Despesas por Centro de Custo
 export type InsertCostCenterExpense = z.infer<typeof insertCostCenterExpenseSchema>;
 export type CostCenterExpense = typeof costCenterExpenses.$inferSelect;
+
+// Tipos para Mapeamento de Campos do Balanço
+export type InsertBalanceSheetFieldMapping = z.infer<typeof insertBalanceSheetFieldMappingSchema>;
+export type BalanceSheetFieldMapping = typeof balanceSheetFieldMapping.$inferSelect;
+
+// Tipos para Mapeamento de Campos do DRE
+export type InsertDreFieldMapping = z.infer<typeof insertDreFieldMappingSchema>;
+export type DreFieldMapping = typeof dreFieldMapping.$inferSelect;
