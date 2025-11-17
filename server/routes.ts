@@ -764,6 +764,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET /api/reports/balance-sheet/:periodId - Buscar dados do Balanço Patrimonial para um período
+  app.get("/api/reports/balance-sheet/:periodId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const balanceSheetData = await storage.getBalanceSheetData(req.params.periodId, req.tenant!.id);
+      res.json(balanceSheetData);
+    } catch (error: any) {
+      console.error('Erro ao buscar dados do Balanço Patrimonial:', error);
+      res.status(500).json({ error: error.message || "Erro ao buscar dados do Balanço Patrimonial" });
+    }
+  });
+
   // PUT /api/manual-forms/:formId/status - Atualizar status do formulário
   app.put("/api/manual-forms/:formId/status", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
