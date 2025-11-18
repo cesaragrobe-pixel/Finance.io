@@ -1,7 +1,7 @@
 # FinanceIA - SaaS de Análise Financeira com IA
 
 ## Overview
-FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis for Brazilian businesses. Its purpose is to provide a robust, intuitive, and AI-enhanced tool for financial management, featuring an 8-tab direct-entry interface, multi-branch support, hierarchical field calculations, and a flexible Template System. The platform generates essential financial reports such as DRE, Balance Sheet, Cash Flow, Cost Centers, and KPIs, operating on a freemium model.
+FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis for Brazilian businesses. Its purpose is to provide a robust, intuitive, and AI-enhanced tool for financial management, featuring a 10-tab direct-entry interface, multi-branch support, hierarchical field calculations, and a flexible Template System. The platform generates essential financial reports such as DRE, Balance Sheet, Cash Flow, Cost Centers, and KPIs, operating on a freemium model.
 
 ## User Preferences
 **Communication**: Portuguese, simple everyday language, non-technical.
@@ -26,7 +26,7 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
 ### Core Features
 - **Multi-tenancy**: Isolated tenant data management.
 - **Template System**: Creation, editing, and application of reusable financial field structures.
-- **8-Tab Manual Entry Interface**: Dedicated tabs for various financial categories.
+- **10-Tab Manual Entry Interface**: Dedicated tabs for various financial categories (VENDAS, CUSTOS_SERVICOS, DESPESAS_OPERACIONAIS, DESPESAS_TRIBUTARIAS, DESPESAS_PESSOAL, DESPESAS_FINANCEIRAS, ATIVO_PASSIVO, CAPITAL_DIVIDENDOS, RECEBIMENTOS, PAGAMENTOS).
 - **Hierarchical Fields**: Up to 3 levels of parent-child fields with automatic aggregation and calculations.
 - **Multi-branch Support**: Management of multiple business units per tenant.
 - **Historical Periods**: Navigation and analysis of data across different time periods.
@@ -92,10 +92,37 @@ Ver documentação completa detalhada em arquivo separado: `framework-modulos.md
 - **Módulo 1: DRE (Demonstrativo de Resultados do Exercício)**: ✅ Implemented, tested, and approved. Features Vertical/Horizontal analysis, comparatives, expand/collapse, semantic colors.
 - **Módulo 2: Balanço Patrimonial**: 🚧 In planning. Ver detalhes completos em `framework-modulos.md` (questionário completo, 38 linhas mapeadas, plano de 11 etapas).
 
+### Cash Flow Infrastructure (November 2025)
+**Status**: ✅ Backend infrastructure complete, frontend report pending.
+
+**Implemented Components**:
+1. **Manual Entry Tabs** (RECEBIMENTOS & PAGAMENTOS):
+   - RECEBIMENTOS (10 fields): Cliente accounts, financial income, asset sales, financing, capital entries
+   - PAGAMENTOS (16 fields): Supplier payments, operating expenses, taxes, personnel, financing costs, investments
+   - Generic semantic keys (recebimento_cliente_1, pagamento_fornecedor_1, etc.)
+   - Full hierarchical field support with COMPOSITE/CALCULATED/MONEY types
+
+2. **Database Schema**:
+   - Table `cash_flow_field_mapping` created following DRE/Balance Sheet pattern
+   - Supports tenant-specific mappings with fallback to default mappings
+   - Maps semantic keys to report line items with aggregation metadata
+
+3. **Backend Methods**:
+   - `computeCashFlowFromManualData()`: Calculates cash flow from manual entry data
+   - `getCashFlowData()`: Retrieves computed cash flow data for a period
+   - `getCashFlowMappings()`: Retrieves tenant-specific or default mappings
+
+4. **API Endpoints**:
+   - `GET /api/reports/cash-flow/:periodId`: Serves computed cash flow report data
+
+**Next Steps**:
+- Populate `cash_flow_field_mapping` table with complete mappings
+- Create frontend CashFlowReport component (following DRE/Balance Sheet patterns)
+- Implement Cash Flow report UI with proper formatting and calculations
+
 ### Módulos Futuros (Templates)
 - **Módulo 3: Centros de Custo**: 📋 Awaiting survey.
-- **Módulo 4: Fluxo de Caixa**: 📋 Awaiting survey.
-- **Módulo 5: Indicadores/KPIs**: 📋 Awaiting survey.
+- **Módulo 4: Indicadores/KPIs**: 📋 Awaiting survey.
 
 ## External Dependencies
 - **PostgreSQL**: Main database (via Neon).
