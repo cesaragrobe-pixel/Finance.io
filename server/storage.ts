@@ -1474,7 +1474,8 @@ export class DatabaseStorage implements IStorage {
       const value = this.sumSemanticKeys(
         mapping.semanticKeys,
         allFields,
-        valueMap
+        valueMap,
+        mapping.aggregationType
       );
       lineValues[mapping.dreLineCode] = value;
     }
@@ -2176,7 +2177,7 @@ export class DatabaseStorage implements IStorage {
     semanticKeys: string[],
     allFields: ManualField[],
     valueMap: Map<string, string>,
-    applyDeductiveLogic: boolean = true
+    aggregationType: string = 'SUM'
   ): number {
     return semanticKeys.reduce((total, semanticKey) => {
       // Buscar campo pelo semantic_key
@@ -2190,13 +2191,13 @@ export class DatabaseStorage implements IStorage {
       // Converter centavos para reais
       const numericValue = parseInt(value, 10) / 100;
 
-      // Aplicar lógica de dedução se habilitado
-      if (applyDeductiveLogic && field.isDeductive) {
-        // Campos dedutivos são sempre SUBTRAÍDOS (garantir que sejam negativos)
+      // Aplicar polaridade baseada no aggregationType do mapeamento (case-insensitive)
+      if (aggregationType.toUpperCase() === 'SUBTRACT') {
+        // Campos com SUBTRACT são sempre SUBTRAÍDOS (garantir que sejam negativos)
         return total - Math.abs(numericValue);
       }
 
-      // Campos normais são somados
+      // Campos com SUM são somados normalmente
       return total + numericValue;
     }, 0);
   }
@@ -2224,7 +2225,8 @@ export class DatabaseStorage implements IStorage {
       const value = this.sumSemanticKeys(
         mapping.semanticKeys,
         allFields,
-        valueMap
+        valueMap,
+        mapping.aggregationType
       );
       lineValues[mapping.balanceLineCode] = value;
     }
