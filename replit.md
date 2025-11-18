@@ -55,7 +55,19 @@ FinanceIA is a multi-tenant SaaS platform offering AI-powered financial analysis
 ### Semantic Keys System - Field Identification Architecture
 **Purpose**: Ensure report calculations remain stable when users rename fields by using immutable identifiers.
 **Core Principles**: Stable Identifiers (`semantic_key` or `fieldKey`), database storage only for MONEY fields, report integrity using stable identifiers, and fallback for legacy fields.
-**Implementation**: DRE uses `semantic_key` with label fallback (`DRE_SEMANTIC_KEYS` in `server/report-semantic-mappings.ts`). Balance Sheet uses `fieldKey` for stable lookups.
+
+**🔄 REFATORAÇÃO EM ANDAMENTO (Fase 2 - Pausada):**
+- **Objetivo:** Migrar de semantic keys específicos (ex: `bolo_simples`) para genéricos (ex: `produto_1`) para suportar multi-tenancy verdadeiro
+- **Status:** Tasks 1-4 completas (código refatorado), Task 5 pausada (aguardando completar mapeamentos)
+- **Progresso:** 16/171 campos mapeados (9%) - 155 campos pendentes
+- **Arquitetura Nova:** 
+  - Tabelas `balance_sheet_field_mapping` e `dre_field_mapping` criadas
+  - Métodos dinâmicos implementados: `computeBalanceSheetFromManualDataDynamic()` e `computeDREFromManualDataDynamic()`
+  - Helper `sumSemanticKeys()` com suporte a polaridade (`isDeductive`)
+- **Próxima Fase:** Completar 155 mapeamentos → Executar migração SQL → Validar relatórios
+- **Documentação:** Ver `docs/fase2-pendencias-mapeamento.md` para detalhes completos
+
+**Implementation (Legacy):** DRE uses `semantic_key` with label fallback (`DRE_SEMANTIC_KEYS` in `server/report-semantic-mappings.ts`). Balance Sheet uses `fieldKey` for stable lookups.
 
 ### Módulos de Relatórios - Framework de Planejamento
 
