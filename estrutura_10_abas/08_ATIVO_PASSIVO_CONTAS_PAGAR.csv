@@ -1,0 +1,10 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+contas_a_pagar_curto_prazo_ate_365_dias,Contas a Pagar Curto Prazo (Até 365 dias),CALCULATED,,9
+cp_lp_fornecedores,CP Lp Fornecedores,MONEY,contas_a_pagar_longo_prazo_mais_de_365_dias,10
+cp_lp_emprest_financ,CP Lp Emprést. / Financ.,MONEY,contas_a_pagar_longo_prazo_mais_de_365_dias,24
+cp_cp_atrasadas,CP Cp Atrasadas,MONEY,contas_a_pagar_curto_prazo_ate_365_dias,25
+cp_cp_fornecedores,CP Cp Fornecedores,MONEY,contas_a_pagar_curto_prazo_ate_365_dias,26
+cp_lp_impostos,CP Lp Impostos,MONEY,contas_a_pagar_longo_prazo_mais_de_365_dias,40
+cp_cp_emprest_financ,CP Cp Emprést. / Financ.,MONEY,contas_a_pagar_curto_prazo_ate_365_dias,54
+cp_cp_impostos_folha_de_pgt,CP Cp Impostos / Folha de Pgt,MONEY,contas_a_pagar_curto_prazo_ate_365_dias,66
+contas_a_pagar_longo_prazo_mais_de_365_dias,Contas a Pagar Longo Prazo (Mais de 365 dias),CALCULATED,,67

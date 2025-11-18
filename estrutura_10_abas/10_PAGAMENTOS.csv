@@ -1,0 +1,17 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+pagamento_fornecedor_1,Pagamento a Fornecedor 1,MONEY,,10
+pagamento_fornecedor_2,Pagamento a Fornecedor 2,MONEY,,20
+pagamento_fornecedor_3,Pagamento a Fornecedor 3,MONEY,,30
+pagamento_salario_1,Pagamento de Salários,MONEY,,40
+pagamento_encargo_1,Pagamento de Encargos,MONEY,,50
+pagamento_imposto_1,Pagamento de Imposto 1,MONEY,,60
+pagamento_imposto_2,Pagamento de Imposto 2,MONEY,,70
+pagamento_aluguel_1,Pagamento Aluguel,MONEY,,80
+pagamento_energia_1,Pagamento Energia,MONEY,,90
+pagamento_agua_1,Pagamento Água,MONEY,,100
+pagamento_emprestimo_1,Pagamento Empréstimo 1,MONEY,,110
+pagamento_emprestimo_2,Pagamento Empréstimo 2,MONEY,,120
+pagamento_outro_1,Outra Saída 1,MONEY,,130
+pagamento_outro_2,Outra Saída 2,MONEY,,140
+pagamento_outro_3,Outra Saída 3,MONEY,,150
+total_pagamentos,Total Pagamentos,CALCULATED,,1000

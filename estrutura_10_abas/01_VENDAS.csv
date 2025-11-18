@@ -1,0 +1,15 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+receitas_de_vendas,Receitas de Vendas,COMPOSITE,,0
+devolucoes_de_vendas,Devoluções de Vendas,MONEY,receitas_de_vendas,0
+pao_frances,Pão Francês,MONEY,paes_e_salgados,0
+paes_e_salgados,Pães e Salgados,CALCULATED,devolucoes_de_vendas,7
+bolo_simples,Bolo Simples,MONEY,bolos_e_tortas,19
+bolos_e_tortas,Bolos e Tortas,CALCULATED,devolucoes_de_vendas,35
+bolo_decorado,Bolo Decorado,MONEY,bolos_e_tortas,36
+pao_de_forma,Pão de Forma,MONEY,paes_e_salgados,37
+confeitaria_fina,Confeitaria Fina,CALCULATED,devolucoes_de_vendas,48
+salgados_fritos,Salgados Fritos,MONEY,paes_e_salgados,55
+tortas,Tortas,MONEY,bolos_e_tortas,59
+bebidas,Bebidas,CALCULATED,devolucoes_de_vendas,65
+outros_produtos,Outros Produtos,CALCULATED,devolucoes_de_vendas,77
+receitas_nao_operacionais,Receitas Não Operacionais,COMPOSITE,,1000

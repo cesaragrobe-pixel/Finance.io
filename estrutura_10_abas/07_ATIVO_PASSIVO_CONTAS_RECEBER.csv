@@ -1,0 +1,10 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+contas_a_receber_curto_prazo_ate_365_dias,Contas a Receber Curto Prazo (Até 365 dias),CALCULATED,,4
+cr_lp_clientes,CR Lp Clientes,MONEY,contas_a_receber_longo_prazo_de_365_dias,12
+cr_cp_inadimplentes,CR Cp Inadimplentes,MONEY,contas_a_receber_curto_prazo_ate_365_dias,17
+cr_cp_clientes,CR Cp Clientes,MONEY,contas_a_receber_curto_prazo_ate_365_dias,18
+cr_lp_venda_de_imobilizado,CR Lp Venda de Imobilizado,MONEY,contas_a_receber_longo_prazo_de_365_dias,23
+cr_cp_venda_de_imobilizado,CR Cp Venda de Imobilizado,MONEY,contas_a_receber_curto_prazo_ate_365_dias,25
+cr_lp_emprestimos_concedidos,CR Lp Empréstimos Concedidos,MONEY,contas_a_receber_longo_prazo_de_365_dias,44
+cr_cp_emprestimos_concedidos,CR Cp Empréstimos Concedidos,MONEY,contas_a_receber_curto_prazo_ate_365_dias,57
+contas_a_receber_longo_prazo_de_365_dias,Contas a Receber Longo Prazo (+de 365 dias),CALCULATED,,62

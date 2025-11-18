@@ -1,0 +1,11 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+recebimento_cliente_1,Recebimento de Cliente 1,MONEY,,10
+recebimento_cliente_2,Recebimento de Cliente 2,MONEY,,20
+recebimento_cliente_3,Recebimento de Cliente 3,MONEY,,30
+recebimento_vista_1,Vendas à Vista,MONEY,,40
+recebimento_emprestimo_1,Empréstimo Recebido 1,MONEY,,50
+recebimento_emprestimo_2,Empréstimo Recebido 2,MONEY,,60
+recebimento_outro_1,Outra Entrada 1,MONEY,,70
+recebimento_outro_2,Outra Entrada 2,MONEY,,80
+recebimento_outro_3,Outra Entrada 3,MONEY,,90
+total_recebimentos,Total Recebimentos,CALCULATED,,1000

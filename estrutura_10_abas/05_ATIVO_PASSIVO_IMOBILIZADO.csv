@@ -1,0 +1,13 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+balcoes_de_atendimento,Balcões de Atendimento,MONEY,moveis_e_utensilios,11
+van_de_entregas,Van de Entregas,MONEY,veiculos,15
+forno_industrial,Forno Industrial,MONEY,equipamentos_de_producao,16
+equipamentos_de_producao,Equipamentos de Produção,CALCULATED,,20
+veiculos,Veículos,CALCULATED,,30
+batedeira_industrial,Batedeira Industrial,MONEY,equipamentos_de_producao,31
+moto_delivery,Moto Delivery,MONEY,veiculos,32
+estantes_e_prateleiras,Estantes e Prateleiras,MONEY,moveis_e_utensilios,33
+masseira,Masseira,MONEY,equipamentos_de_producao,41
+utilitario,Utilitário,MONEY,veiculos,42
+freezers_e_refrigeradores,Freezers e Refrigeradores,MONEY,moveis_e_utensilios,43
+moveis_e_utensilios,Móveis e Utensílios,CALCULATED,,58

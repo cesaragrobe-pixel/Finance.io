@@ -1,0 +1,10 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+caixa_principal,Caixa Principal,MONEY,,6
+aplicacao_santander,Aplicação Santander,MONEY,,6
+aplicacao_itau,Aplicação Itaú,MONEY,,7
+aplicacao_bradesco,Aplicação Bradesco,MONEY,,8
+caixa_loja_1,Caixa Loja 1,MONEY,,22
+caixa_loja_2,Caixa Loja 2,MONEY,,49
+cc_santander,CC Santander,MONEY,,63
+cc_itau,CC Itaú,MONEY,,69
+cc_bradesco,CC Bradesco,MONEY,,70

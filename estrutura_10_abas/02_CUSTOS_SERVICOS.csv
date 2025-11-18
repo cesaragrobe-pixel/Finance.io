@@ -1,0 +1,8 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+cmv,CMV,MONEY,,14
+comissoes_sobre_venda,Comissões sobre Venda,MONEY,,38
+impostos_sobre_venda,Impostos sobre Venda,CALCULATED,,47
+simples_nacional,Simples Nacional,MONEY,impostos_sobre_venda,13
+icms,ICMS,MONEY,impostos_sobre_venda,39
+pis,PIS,MONEY,impostos_sobre_venda,45
+cofins,Cofins,MONEY,impostos_sobre_venda,61

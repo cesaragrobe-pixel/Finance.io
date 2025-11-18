@@ -1,0 +1,11 @@
+semantic_key,label,field_type,parent_semantic_key,display_order
+aluguel,Aluguel,MONEY,,8
+energia_eletrica,Energia Elétrica,MONEY,,34
+agua_e_esgoto,Água e Esgoto,MONEY,,46
+telefone_e_internet,Telefone e Internet,MONEY,,60
+salarios_e_encargos,Salários e Encargos,MONEY,,68
+marketing_e_publicidade,Marketing e Publicidade,MONEY,,71
+manutencao_e_reparos,Manutenção e Reparos,MONEY,,72
+combustivel,Combustível,MONEY,,73
+material_de_escritorio,Material de Escritório,MONEY,,75
+despesas_administrativas,Despesas Administrativas,MONEY,,76
