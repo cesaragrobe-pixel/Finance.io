@@ -22,6 +22,7 @@ import {
   templateFields,
   balanceSheetFieldMapping,
   dreFieldMapping,
+  cashFlowFieldMapping,
   USER_ROLES,
   userRoleSchema,
   dreComparisonTypeSchema,
@@ -2733,6 +2734,163 @@ export class DatabaseStorage implements IStorage {
       .orderBy(dreFieldMapping.displayOrder);
 
     return mappings;
+  }
+
+  /**
+   * Busca mapeamentos do Fluxo de Caixa
+   * Se tenantId for null, busca mapeamento default
+   * Se tenantId for fornecido, busca mapeamento customizado do tenant (ou default se não existir)
+   */
+  async getCashFlowMappings(tenantId: string | null): Promise<any[]> {
+    const condition = tenantId === null
+      ? sql`${cashFlowFieldMapping.tenantId} IS NULL`
+      : eq(cashFlowFieldMapping.tenantId, tenantId);
+
+    const mappings = await db
+      .select()
+      .from(cashFlowFieldMapping)
+      .where(condition)
+      .orderBy(cashFlowFieldMapping.displayOrder);
+
+    return mappings;
+  }
+
+  /**
+   * Computa Fluxo de Caixa a partir dos dados manuais usando mapeamentos dinâmicos
+   */
+  private async computeCashFlowFromManualData(
+    allFields: ManualField[],
+    valueMap: Map<string, string>,
+    periodString: string,
+    tenantId: string
+  ): Promise<any> {
+    // Buscar mapeamentos (tenant-specific ou default)
+    let mappings = await this.getCashFlowMappings(tenantId);
+    
+    // Se não houver mapeamento customizado, usar default
+    if (mappings.length === 0) {
+      mappings = await this.getCashFlowMappings(null);
+    }
+
+    // Calcular valores para cada linha do fluxo de caixa
+    const lineValues: Record<string, number> = {};
+    
+    for (const mapping of mappings) {
+      const value = this.sumSemanticKeys(
+        mapping.semanticKeys,
+        allFields,
+        valueMap,
+        mapping.aggregationType
+      );
+      lineValues[mapping.cashFlowLineCode] = value;
+    }
+
+    // Obter saldo inicial de caixa (da aba CAIXA_BANCOS)
+    const saldoInicial = lineValues['0.0'] || 0;
+
+    // Entradas de Caixa (RECEBIMENTOS)
+    const recebimentosClientes = lineValues['1.1'] || 0;
+    const recebimentosVista = lineValues['1.2'] || 0;
+    const emprestimosRecebidos = lineValues['1.3'] || 0;
+    const outrasEntradas = lineValues['1.4'] || 0;
+    const totalEntradas = recebimentosClientes + recebimentosVista + emprestimosRecebidos + outrasEntradas;
+
+    // Saídas de Caixa (PAGAMENTOS)
+    const pagamentosFornecedores = lineValues['2.1'] || 0;
+    const pagamentosSalarios = lineValues['2.2'] || 0;
+    const pagamentosImpostos = lineValues['2.3'] || 0;
+    const pagamentosDespesas = lineValues['2.4'] || 0;
+    const pagamentosEmprestimos = lineValues['2.5'] || 0;
+    const outrasSaidas = lineValues['2.6'] || 0;
+    const totalSaidas = pagamentosFornecedores + pagamentosSalarios + pagamentosImpostos + 
+                        pagamentosDespesas + pagamentosEmprestimos + outrasSaidas;
+
+    // Saldo Final
+    const variacaoCaixa = totalEntradas - totalSaidas;
+    const saldoFinal = saldoInicial + variacaoCaixa;
+
+    return {
+      periodo: periodString,
+      saldoInicial,
+      entradas: {
+        recebimentosClientes,
+        recebimentosVista,
+        emprestimosRecebidos,
+        outrasEntradas,
+        total: totalEntradas
+      },
+      saidas: {
+        pagamentosFornecedores,
+        pagamentosSalarios,
+        pagamentosImpostos,
+        pagamentosDespesas,
+        pagamentosEmprestimos,
+        outrasSaidas,
+        total: totalSaidas
+      },
+      variacaoCaixa,
+      saldoFinal
+    };
+  }
+
+  /**
+   * Busca dados do Fluxo de Caixa para um período específico
+   */
+  async getCashFlowData(periodId: string, tenantId: string): Promise<any> {
+    // 1. Buscar o período e validar tenant
+    const period = await db
+      .select()
+      .from(manualEntryPeriods)
+      .innerJoin(branches, eq(manualEntryPeriods.branchId, branches.id))
+      .where(and(
+        eq(manualEntryPeriods.id, periodId),
+        eq(branches.tenantId, tenantId)
+      ))
+      .limit(1);
+
+    if (!period || period.length === 0) {
+      throw new Error("Período não encontrado ou não pertence ao tenant");
+    }
+
+    const periodData = period[0].manual_entry_periods;
+    const periodString = `${String(periodData.month).padStart(2, '0')}/${periodData.year}`;
+
+    // 2. Buscar o formulário associado ao período
+    const form = await db
+      .select()
+      .from(manualForms)
+      .where(eq(manualForms.periodId, periodId))
+      .limit(1);
+
+    if (!form || form.length === 0) {
+      throw new Error("Formulário não encontrado para o período");
+    }
+
+    const formId = form[0].id;
+
+    // 3. Buscar TODOS os campos do formulário
+    const allFields = await db
+      .select()
+      .from(manualFields)
+      .where(eq(manualFields.formId, formId));
+
+    // 4. Buscar TODOS os valores de campos
+    const fieldIds = allFields.map(f => f.id);
+    const allValues = fieldIds.length > 0 
+      ? await db
+          .select()
+          .from(manualFieldValues)
+          .where(inArray(manualFieldValues.fieldId, fieldIds))
+      : [];
+
+    // 5. Criar mapa de valores por fieldId
+    const valueMap = new Map<string, string>();
+    allValues.forEach(v => {
+      valueMap.set(v.fieldId, v.value);
+    });
+
+    // 6. Computar Fluxo de Caixa usando o helper dinâmico
+    return await this.computeCashFlowFromManualData(allFields, valueMap, periodString, tenantId);
   }
 }
 

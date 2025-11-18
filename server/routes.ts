@@ -775,6 +775,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET /api/reports/cash-flow/:periodId - Buscar dados do Fluxo de Caixa para um período
+  app.get("/api/reports/cash-flow/:periodId", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const cashFlowData = await storage.getCashFlowData(req.params.periodId, req.tenant!.id);
+      res.json(cashFlowData);
+    } catch (error: any) {
+      console.error('Erro ao buscar dados do Fluxo de Caixa:', error);
+      res.status(500).json({ error: error.message || "Erro ao buscar dados do Fluxo de Caixa" });
+    }
+  });
+
   // PUT /api/manual-forms/:formId/status - Atualizar status do formulário
   app.put("/api/manual-forms/:formId/status", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {

@@ -362,6 +362,22 @@ export const dreFieldMapping = pgTable("dre_field_mapping", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Tabela de Mapeamento de Campos do Fluxo de Caixa
+// Mapeia linhas do Fluxo de Caixa para semantic keys genéricos
+export const cashFlowFieldMapping = pgTable("cash_flow_field_mapping", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").references(() => tenants.id, { onDelete: "cascade" }), // null = default para todos
+  cashFlowLineCode: text("cash_flow_line_code").notNull(), // Ex: "1.1" = Recebimentos de Clientes
+  cashFlowLineLabel: text("cash_flow_line_label").notNull(), // Ex: "Recebimentos de Clientes"
+  semanticKeys: text("semantic_keys").array().notNull(), // Ex: ["recebimento_cliente_1", "recebimento_cliente_2"]
+  aggregationType: text("aggregation_type").notNull().default("SUM"), // SUM, SUBTRACT, FORMULA
+  formula: text("formula"), // Para cálculos complexos (opcional)
+  isActive: boolean("is_active").notNull().default(true),
+  displayOrder: integer("display_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // ==== SCHEMAS DE VALIDAÇÃO ====
 
 // Schema para período financeiro
@@ -445,6 +461,16 @@ export const insertDreFieldMappingSchema = createInsertSchema(dreFieldMapping).o
   semanticKeys: z.array(z.string()).min(1, "Pelo menos um semantic key é obrigatório"),
 });
 
+// Schema para Mapeamento de Campos do Fluxo de Caixa
+export const insertCashFlowFieldMappingSchema = createInsertSchema(cashFlowFieldMapping).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  aggregationType: aggregationTypeSchema,
+  semanticKeys: z.array(z.string()).min(1, "Pelo menos um semantic key é obrigatório"),
+});
+
 // ==== NOVO SISTEMA DE ENTRADA MANUAL: ABAS DINÂMICAS ====
 
 // Enums para moedas
@@ -452,11 +478,13 @@ export const CURRENCIES = ["BRL", "USD", "EUR", "GBP", "JPY", "CNY"] as const;
 export const currencySchema = z.enum(CURRENCIES);
 export type Currency = z.infer<typeof currencySchema>;
 
-// Enums para nomes das 8 abas
+// Enums para nomes das 10 abas
 export const TAB_NAMES = [
   "CAIXA_BANCOS",
   "CONTAS_RECEBER",
   "CONTAS_PAGAR",
+  "RECEBIMENTOS",
+  "PAGAMENTOS",
   "ESTOQUES",
   "IMOBILIZADO",
   "DESPESAS",

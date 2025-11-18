@@ -82,6 +82,8 @@ const TAB_CONFIGS = [
   { key: "CAIXA_BANCOS", label: "Caixa e Bancos" },
   { key: "CONTAS_RECEBER", label: "Contas a Receber" },
   { key: "CONTAS_PAGAR", label: "Contas a Pagar" },
+  { key: "RECEBIMENTOS", label: "Recebimentos" },
+  { key: "PAGAMENTOS", label: "Pagamentos" },
   { key: "ESTOQUES", label: "Estoques" },
   { key: "IMOBILIZADO", label: "Imobilizado" },
   { key: "DESPESAS", label: "Despesas" },
@@ -716,7 +718,7 @@ export default function ManualEntryPage() {
     );
   }
   
-  // STEP 2: 8 Dynamic Tabs
+  // STEP 2: 10 Dynamic Tabs
   // If we don't have the required data yet, show loading or nothing
   if (!selectedBranch || !selectedPeriod || !currentForm) {
     return null;
