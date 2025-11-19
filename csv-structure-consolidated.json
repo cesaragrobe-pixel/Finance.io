@@ -1,0 +1,898 @@
+[
+  {
+    "semanticKey": "receitas_de_vendas",
+    "label": "Receitas de Vendas",
+    "fieldType": "COMPOSITE",
+    "parentSemanticKey": "",
+    "displayOrder": 0,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "devolucoes_de_vendas",
+    "label": "Devoluções de Vendas",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "receitas_de_vendas",
+    "displayOrder": 0,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "pao_frances",
+    "label": "Pão Francês",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "paes_e_salgados",
+    "displayOrder": 0,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "paes_e_salgados",
+    "label": "Pães e Salgados",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "devolucoes_de_vendas",
+    "displayOrder": 7,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "bolo_simples",
+    "label": "Bolo Simples",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "bolos_e_tortas",
+    "displayOrder": 19,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "bolos_e_tortas",
+    "label": "Bolos e Tortas",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "devolucoes_de_vendas",
+    "displayOrder": 35,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "bolo_decorado",
+    "label": "Bolo Decorado",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "bolos_e_tortas",
+    "displayOrder": 36,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "pao_de_forma",
+    "label": "Pão de Forma",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "paes_e_salgados",
+    "displayOrder": 37,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "confeitaria_fina",
+    "label": "Confeitaria Fina",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "devolucoes_de_vendas",
+    "displayOrder": 48,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "salgados_fritos",
+    "label": "Salgados Fritos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "paes_e_salgados",
+    "displayOrder": 55,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "tortas",
+    "label": "Tortas",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "bolos_e_tortas",
+    "displayOrder": 59,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "bebidas",
+    "label": "Bebidas",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "devolucoes_de_vendas",
+    "displayOrder": 65,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "outros_produtos",
+    "label": "Outros Produtos",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "devolucoes_de_vendas",
+    "displayOrder": 77,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "receitas_nao_operacionais",
+    "label": "Receitas Não Operacionais",
+    "fieldType": "COMPOSITE",
+    "parentSemanticKey": "",
+    "displayOrder": 1000,
+    "tab": "RECEITAS"
+  },
+  {
+    "semanticKey": "cmv",
+    "label": "CMV",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 14,
+    "tab": "CUSTOS_VARIAVEIS"
+  },
+  {
+    "semanticKey": "comissoes_sobre_venda",
+    "label": "Comissões sobre Venda",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 38,
+    "tab": "CUSTOS_VARIAVEIS"
+  },
+  {
+    "semanticKey": "impostos_sobre_venda",
+    "label": "Impostos sobre Venda",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 47,
+    "tab": "CUSTOS_VARIAVEIS"
+  },
+  {
+    "semanticKey": "simples_nacional",
+    "label": "Simples Nacional",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "impostos_sobre_venda",
+    "displayOrder": 13,
+    "tab": "CUSTOS_VARIAVEIS"
+  },
+  {
+    "semanticKey": "icms",
+    "label": "ICMS",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "impostos_sobre_venda",
+    "displayOrder": 39,
+    "tab": "CUSTOS_VARIAVEIS"
+  },
+  {
+    "semanticKey": "pis",
+    "label": "PIS",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "impostos_sobre_venda",
+    "displayOrder": 45,
+    "tab": "CUSTOS_VARIAVEIS"
+  },
+  {
+    "semanticKey": "cofins",
+    "label": "Cofins",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "impostos_sobre_venda",
+    "displayOrder": 61,
+    "tab": "CUSTOS_VARIAVEIS"
+  },
+  {
+    "semanticKey": "aluguel",
+    "label": "Aluguel",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 8,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "energia_eletrica",
+    "label": "Energia Elétrica",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 34,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "agua_e_esgoto",
+    "label": "Água e Esgoto",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 46,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "telefone_e_internet",
+    "label": "Telefone e Internet",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 60,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "salarios_e_encargos",
+    "label": "Salários e Encargos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 68,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "marketing_e_publicidade",
+    "label": "Marketing e Publicidade",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 71,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "manutencao_e_reparos",
+    "label": "Manutenção e Reparos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 72,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "combustivel",
+    "label": "Combustível",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 73,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "material_de_escritorio",
+    "label": "Material de Escritório",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 75,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "despesas_administrativas",
+    "label": "Despesas Administrativas",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 76,
+    "tab": "DESPESAS"
+  },
+  {
+    "semanticKey": "embalagens",
+    "label": "Embalagens",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "outros_insumos",
+    "displayOrder": 1,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "leite_integral",
+    "label": "Leite Integral",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "laticinios_e_ovos",
+    "displayOrder": 2,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "farinha_de_trigo",
+    "label": "Farinha de Trigo",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "farinhas_e_graos",
+    "displayOrder": 3,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "acucar_refinado",
+    "label": "Açúcar Refinado",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "acucares_e_gorduras",
+    "displayOrder": 5,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "farinhas_e_graos",
+    "label": "Farinhas e Grãos",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 17,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "ovos",
+    "label": "Ovos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "laticinios_e_ovos",
+    "displayOrder": 21,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "farinha_integral",
+    "label": "Farinha Integral",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "farinhas_e_graos",
+    "displayOrder": 27,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "acucar_cristal",
+    "label": "Açúcar Cristal",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "acucares_e_gorduras",
+    "displayOrder": 28,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "ingredientes_especiais",
+    "label": "Ingredientes Especiais",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "outros_insumos",
+    "displayOrder": 29,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "laticinios_e_ovos",
+    "label": "Laticínios e Ovos",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 50,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "manteiga",
+    "label": "Manteiga",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "laticinios_e_ovos",
+    "displayOrder": 51,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "fermento_biologico",
+    "label": "Fermento Biológico",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "farinhas_e_graos",
+    "displayOrder": 52,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "margarina",
+    "label": "Margarina",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "acucares_e_gorduras",
+    "displayOrder": 53,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "material_de_limpeza",
+    "label": "Material de Limpeza",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "outros_insumos",
+    "displayOrder": 56,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "acucares_e_gorduras",
+    "label": "Açúcares e Gorduras",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 64,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "outros_insumos",
+    "label": "Outros Insumos",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 74,
+    "tab": "ESTOQUES"
+  },
+  {
+    "semanticKey": "balcoes_de_atendimento",
+    "label": "Balcões de Atendimento",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "moveis_e_utensilios",
+    "displayOrder": 11,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "van_de_entregas",
+    "label": "Van de Entregas",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "veiculos",
+    "displayOrder": 15,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "forno_industrial",
+    "label": "Forno Industrial",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "equipamentos_de_producao",
+    "displayOrder": 16,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "equipamentos_de_producao",
+    "label": "Equipamentos de Produção",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 20,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "veiculos",
+    "label": "Veículos",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 30,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "batedeira_industrial",
+    "label": "Batedeira Industrial",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "equipamentos_de_producao",
+    "displayOrder": 31,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "moto_delivery",
+    "label": "Moto Delivery",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "veiculos",
+    "displayOrder": 32,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "estantes_e_prateleiras",
+    "label": "Estantes e Prateleiras",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "moveis_e_utensilios",
+    "displayOrder": 33,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "masseira",
+    "label": "Masseira",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "equipamentos_de_producao",
+    "displayOrder": 41,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "utilitario",
+    "label": "Utilitário",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "veiculos",
+    "displayOrder": 42,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "freezers_e_refrigeradores",
+    "label": "Freezers e Refrigeradores",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "moveis_e_utensilios",
+    "displayOrder": 43,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "moveis_e_utensilios",
+    "label": "Móveis e Utensílios",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 58,
+    "tab": "IMOBILIZADO"
+  },
+  {
+    "semanticKey": "caixa_principal",
+    "label": "Caixa Principal",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 6,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "aplicacao_santander",
+    "label": "Aplicação Santander",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 6,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "aplicacao_itau",
+    "label": "Aplicação Itaú",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 7,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "aplicacao_bradesco",
+    "label": "Aplicação Bradesco",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 8,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "caixa_loja_1",
+    "label": "Caixa Loja 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 22,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "caixa_loja_2",
+    "label": "Caixa Loja 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 49,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "cc_santander",
+    "label": "CC Santander",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 63,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "cc_itau",
+    "label": "CC Itaú",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 69,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "cc_bradesco",
+    "label": "CC Bradesco",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 70,
+    "tab": "CAIXA_BANCOS"
+  },
+  {
+    "semanticKey": "contas_a_receber_curto_prazo_ate_365_dias",
+    "label": "Contas a Receber Curto Prazo (Até 365 dias)",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 4,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "cr_lp_clientes",
+    "label": "CR Lp Clientes",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_receber_longo_prazo_de_365_dias",
+    "displayOrder": 12,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "cr_cp_inadimplentes",
+    "label": "CR Cp Inadimplentes",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_receber_curto_prazo_ate_365_dias",
+    "displayOrder": 17,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "cr_cp_clientes",
+    "label": "CR Cp Clientes",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_receber_curto_prazo_ate_365_dias",
+    "displayOrder": 18,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "cr_lp_venda_de_imobilizado",
+    "label": "CR Lp Venda de Imobilizado",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_receber_longo_prazo_de_365_dias",
+    "displayOrder": 23,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "cr_cp_venda_de_imobilizado",
+    "label": "CR Cp Venda de Imobilizado",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_receber_curto_prazo_ate_365_dias",
+    "displayOrder": 25,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "cr_lp_emprestimos_concedidos",
+    "label": "CR Lp Empréstimos Concedidos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_receber_longo_prazo_de_365_dias",
+    "displayOrder": 44,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "cr_cp_emprestimos_concedidos",
+    "label": "CR Cp Empréstimos Concedidos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_receber_curto_prazo_ate_365_dias",
+    "displayOrder": 57,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "contas_a_receber_longo_prazo_de_365_dias",
+    "label": "Contas a Receber Longo Prazo (+de 365 dias)",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 62,
+    "tab": "CONTAS_RECEBER"
+  },
+  {
+    "semanticKey": "contas_a_pagar_curto_prazo_ate_365_dias",
+    "label": "Contas a Pagar Curto Prazo (Até 365 dias)",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 9,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "cp_lp_fornecedores",
+    "label": "CP Lp Fornecedores",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_pagar_longo_prazo_mais_de_365_dias",
+    "displayOrder": 10,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "cp_lp_emprest_financ",
+    "label": "CP Lp Emprést. / Financ.",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_pagar_longo_prazo_mais_de_365_dias",
+    "displayOrder": 24,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "cp_cp_atrasadas",
+    "label": "CP Cp Atrasadas",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_pagar_curto_prazo_ate_365_dias",
+    "displayOrder": 25,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "cp_cp_fornecedores",
+    "label": "CP Cp Fornecedores",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_pagar_curto_prazo_ate_365_dias",
+    "displayOrder": 26,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "cp_lp_impostos",
+    "label": "CP Lp Impostos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_pagar_longo_prazo_mais_de_365_dias",
+    "displayOrder": 40,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "cp_cp_emprest_financ",
+    "label": "CP Cp Emprést. / Financ.",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_pagar_curto_prazo_ate_365_dias",
+    "displayOrder": 54,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "cp_cp_impostos_folha_de_pgt",
+    "label": "CP Cp Impostos / Folha de Pgt",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "contas_a_pagar_curto_prazo_ate_365_dias",
+    "displayOrder": 66,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "contas_a_pagar_longo_prazo_mais_de_365_dias",
+    "label": "Contas a Pagar Longo Prazo (Mais de 365 dias)",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 67,
+    "tab": "CONTAS_PAGAR"
+  },
+  {
+    "semanticKey": "recebimento_cliente_1",
+    "label": "Recebimento de Cliente 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 10,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_cliente_2",
+    "label": "Recebimento de Cliente 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 20,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_cliente_3",
+    "label": "Recebimento de Cliente 3",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 30,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_vista_1",
+    "label": "Vendas à Vista",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 40,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_emprestimo_1",
+    "label": "Empréstimo Recebido 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 50,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_emprestimo_2",
+    "label": "Empréstimo Recebido 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 60,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_outro_1",
+    "label": "Outra Entrada 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 70,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_outro_2",
+    "label": "Outra Entrada 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 80,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "recebimento_outro_3",
+    "label": "Outra Entrada 3",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 90,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "total_recebimentos",
+    "label": "Total Recebimentos",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 1000,
+    "tab": "RECEBIMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_fornecedor_1",
+    "label": "Pagamento a Fornecedor 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 10,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_fornecedor_2",
+    "label": "Pagamento a Fornecedor 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 20,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_fornecedor_3",
+    "label": "Pagamento a Fornecedor 3",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 30,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_salario_1",
+    "label": "Pagamento de Salários",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 40,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_encargo_1",
+    "label": "Pagamento de Encargos",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 50,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_imposto_1",
+    "label": "Pagamento de Imposto 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 60,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_imposto_2",
+    "label": "Pagamento de Imposto 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 70,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_aluguel_1",
+    "label": "Pagamento Aluguel",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 80,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_energia_1",
+    "label": "Pagamento Energia",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 90,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_agua_1",
+    "label": "Pagamento Água",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 100,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_emprestimo_1",
+    "label": "Pagamento Empréstimo 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 110,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_emprestimo_2",
+    "label": "Pagamento Empréstimo 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 120,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_outro_1",
+    "label": "Outra Saída 1",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 130,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_outro_2",
+    "label": "Outra Saída 2",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 140,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "pagamento_outro_3",
+    "label": "Outra Saída 3",
+    "fieldType": "MONEY",
+    "parentSemanticKey": "",
+    "displayOrder": 150,
+    "tab": "PAGAMENTOS"
+  },
+  {
+    "semanticKey": "total_pagamentos",
+    "label": "Total Pagamentos",
+    "fieldType": "CALCULATED",
+    "parentSemanticKey": "",
+    "displayOrder": 1000,
+    "tab": "PAGAMENTOS"
+  }
+]
