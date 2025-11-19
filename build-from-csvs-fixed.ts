@@ -1,0 +1,178 @@
+import * as fs from 'fs';
+import * as path from 'path';
+
+console.log('🔨 CONSTRUINDO MAPEAMENTO AUTORITATIVO\n');
+
+const CSV_TO_TAB: Record<string, string> = {
+  '01_VENDAS.csv': 'RECEITAS',
+  '02_CUSTOS_SERVICOS.csv': 'CUSTOS_VARIAVEIS',
+  '03_DESPESAS_OPERACIONAIS.csv': 'DESPESAS',
+  '04_ATIVO_PASSIVO_ESTOQUES.csv': 'ESTOQUES',
+  '05_ATIVO_PASSIVO_IMOBILIZADO.csv': 'IMOBILIZADO',
+  '06_ATIVO_PASSIVO_CAIXA_BANCOS.csv': 'CAIXA_BANCOS',
+  '07_ATIVO_PASSIVO_CONTAS_RECEBER.csv': 'CONTAS_RECEBER',
+  '08_ATIVO_PASSIVO_CONTAS_PAGAR.csv': 'CONTAS_PAGAR',
+  '09_RECEBIMENTOS.csv': 'RECEBIMENTOS',
+  '10_PAGAMENTOS.csv': 'PAGAMENTOS'
+};
+
+// Ler backup para mapeamento oldKey → newKey
+const backupContent = fs.readFileSync('server/semantic-keys-mapping.ts.backup', 'utf-8');
+const arrayMatch = backupContent.match(/export const SEMANTIC_KEYS_MIGRATION.*?=\s*\[([\s\S]*)\];/);
+
+const oldKeyToNewKey: Record<string, any> = {};
+
+if (arrayMatch) {
+  const arrayContent = arrayMatch[1];
+  const objectRegex = /\{([^}]+)\}/g;
+  let match;
+  
+  while ((match = objectRegex.exec(arrayContent)) !== null) {
+    const objContent = match[1];
+    const obj: any = {};
+    
+    const propRegex = /(\w+):\s*'([^']*)'/g;
+    let propMatch;
+    while ((propMatch = propRegex.exec(objContent)) !== null) {
+      obj[propMatch[1]] = propMatch[2];
+    }
+    
+    if (obj.oldKey) {
+      oldKeyToNewKey[obj.oldKey] = obj;
+    }
+  }
+}
+
+console.log(`✅ Backup: ${Object.keys(oldKeyToNewKey).length} mapeamentos oldKey→newKey`);
+
+// Ler CSVs (usando VÍRGULA como separador)
+interface FieldMapping {
+  oldKey: string;
+  newKey: string;
+  label: string;
+  fieldType: 'MONEY' | 'CALCULATED' | 'COMPOSITE';
+  tab: string;
+  parentOldKey?: string;
+  parentNewKey?: string;
+  displayOrder: number;
+}
+
+const allFields: FieldMapping[] = [];
+let globalOrder = 0;
+
+for (const [csvFile, tabName] of Object.entries(CSV_TO_TAB)) {
+  const csvPath = path.join('estrutura_10_abas', csvFile);
+  const content = fs.readFileSync(csvPath, 'utf-8');
+  const lines = content.trim().split('\n');
+  
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    
+    // Usar VÍRGULA como separador
+    const parts = line.split(',');
+    const oldKey = parts[0]?.trim();
+    const label = parts[1]?.trim();
+    const fieldType = parts[2]?.trim() as 'MONEY' | 'CALCULATED' | 'COMPOSITE';
+    const parentOldKey = parts[3]?.trim() || undefined;
+    
+    if (!oldKey || !fieldType) continue;
+    
+    // Buscar newKey no backup
+    const backupField = oldKeyToNewKey[oldKey];
+    const newKey = backupField?.newKey || oldKey;
+    const parentNewKey = parentOldKey && oldKeyToNewKey[parentOldKey]?.newKey;
+    
+    allFields.push({
+      oldKey,
+      newKey,
+      label: label || oldKey,
+      fieldType,
+      tab: tabName,
+      parentOldKey,
+      parentNewKey,
+      displayOrder: globalOrder++
+    });
+  }
+}
+
+console.log(`✅ CSVs: ${allFields.length} campos\n`);
+
+// Estatísticas
+console.log('📊 ESTATÍSTICAS:');
+console.log(`   Total: ${allFields.length}`);
+console.log(`   MONEY: ${allFields.filter(f => f.fieldType === 'MONEY').length}`);
+console.log(`   CALCULATED: ${allFields.filter(f => f.fieldType === 'CALCULATED').length}`);
+console.log(`   COMPOSITE: ${allFields.filter(f => f.fieldType === 'COMPOSITE').length}\n`);
+
+// Gerar arquivo
+const outputLines: string[] = [];
+
+outputLines.push(`/**`);
+outputLines.push(` * SEMANTIC KEYS MAPPING - AUTORITATIVO`);
+outputLines.push(` * `);
+outputLines.push(` * Fonte: CSVs (estrutura) + Backup (semantic keys genéricas)`);
+outputLines.push(` * Total: ${allFields.length} campos`);
+outputLines.push(` */`);
+outputLines.push(``);
+outputLines.push(`export interface SemanticKeyMapping {`);
+outputLines.push(`  oldKey: string;`);
+outputLines.push(`  newKey: string;`);
+outputLines.push(`  label: string;`);
+outputLines.push(`  fieldType: 'MONEY' | 'CALCULATED' | 'COMPOSITE';`);
+outputLines.push(`  tab: string;`);
+outputLines.push(`  parentOldKey?: string;`);
+outputLines.push(`  parentNewKey?: string;`);
+outputLines.push(`  displayOrder: number;`);
+outputLines.push(`}`);
+outputLines.push(``);
+outputLines.push(`export const SEMANTIC_KEYS_MIGRATION: SemanticKeyMapping[] = [`);
+
+// Group by tab
+const byTab: Record<string, FieldMapping[]> = {};
+for (const field of allFields) {
+  if (!byTab[field.tab]) byTab[field.tab] = [];
+  byTab[field.tab].push(field);
+}
+
+for (const tab of Object.keys(byTab).sort()) {
+  const fields = byTab[tab];
+  
+  outputLines.push(`  // ${tab} (${fields.length} campos)`);
+  
+  for (const field of fields) {
+    outputLines.push(`  {`);
+    outputLines.push(`    oldKey: '${field.oldKey}',`);
+    outputLines.push(`    newKey: '${field.newKey}',`);
+    outputLines.push(`    label: '${field.label}',`);
+    outputLines.push(`    fieldType: '${field.fieldType}',`);
+    outputLines.push(`    tab: '${field.tab}',`);
+    if (field.parentOldKey) {
+      outputLines.push(`    parentOldKey: '${field.parentOldKey}',`);
+    }
+    if (field.parentNewKey) {
+      outputLines.push(`    parentNewKey: '${field.parentNewKey}',`);
+    }
+    outputLines.push(`    displayOrder: ${field.displayOrder}`);
+    outputLines.push(`  },`);
+  }
+}
+
+outputLines.push(`];`);
+
+fs.writeFileSync('server/semantic-keys-mapping.ts', outputLines.join('\n'));
+
+console.log('✅ ARQUIVO CRIADO: server/semantic-keys-mapping.ts\n');
+
+// Distribuição por aba
+const tabCounts: Record<string, number> = {};
+for (const field of allFields) {
+  tabCounts[field.tab] = (tabCounts[field.tab] || 0) + 1;
+}
+
+console.log('📋 DISTRIBUIÇÃO POR ABA:');
+for (const [tab, count] of Object.entries(tabCounts).sort()) {
+  console.log(`   ${tab}: ${count}`);
+}
+
+console.log('\n✅ SUCESSO: Semantic keys GENÉRICAS + Tab names CORRETOS!');

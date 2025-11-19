@@ -1,7 +1,8 @@
 /**
- * SEMANTIC KEYS MIGRATION - FASE 2
+ * SEMANTIC KEYS MAPPING - AUTORITATIVO
  * 
- * Chaves genéricas (produto_1, produto_2, etc.) + Abas corretas
+ * Fonte: CSVs (estrutura) + Backup (semantic keys genéricas)
+ * Total: 112 campos
  */
 
 export interface SemanticKeyMapping {
@@ -16,852 +17,747 @@ export interface SemanticKeyMapping {
 }
 
 export const SEMANTIC_KEYS_MIGRATION: SemanticKeyMapping[] = [
-  // ATIVO_PASSIVO (40 campos)
-  {
-    oldKey: 'fermento_biologico',
-    newKey: 'estoque_3',
-    label: 'Estoque 3',
-    fieldType: 'MONEY',
-    tab: 'ESTOQUES',
-    parentOldKey: 'farinhas_e_graos',
-    parentNewKey: 'categoria_estoque_1',
-    displayOrder: 40
-  },
-  {
-    oldKey: 'laticinios_e_ovos',
-    newKey: 'categoria_estoque_2',
-    label: 'Categoria de Estoque 2',
-    fieldType: 'CALCULATED',
-    tab: 'ESTOQUES',
-    displayOrder: 50
-  },
-  {
-    oldKey: 'leite_integral',
-    newKey: 'estoque_4',
-    label: 'Estoque 4',
-    fieldType: 'MONEY',
-    tab: 'ESTOQUES',
-    parentOldKey: 'laticinios_e_ovos',
-    parentNewKey: 'categoria_estoque_2',
-    displayOrder: 60
-  },
-  {
-    oldKey: 'ovos',
-    newKey: 'estoque_5',
-    label: 'Estoque 5',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'laticinios_e_ovos',
-    parentNewKey: 'categoria_estoque_2',
-    displayOrder: 70
-  },
-  {
-    oldKey: 'manteiga',
-    newKey: 'estoque_6',
-    label: 'Estoque 6',
-    fieldType: 'MONEY',
-    tab: 'ESTOQUES',
-    parentOldKey: 'laticinios_e_ovos',
-    parentNewKey: 'categoria_estoque_2',
-    displayOrder: 80
-  },
-  {
-    oldKey: 'acucares_e_gorduras',
-    newKey: 'categoria_estoque_3',
-    label: 'Categoria de Estoque 3',
-    fieldType: 'CALCULATED',
-    tab: 'ESTOQUES',
-    displayOrder: 90
-  },
-  {
-    oldKey: 'acucar_refinado',
-    newKey: 'estoque_7',
-    label: 'Estoque 7',
-    fieldType: 'MONEY',
-    tab: 'ESTOQUES',
-    parentOldKey: 'acucares_e_gorduras',
-    parentNewKey: 'categoria_estoque_3',
-    displayOrder: 100
-  },
-  {
-    oldKey: 'acucar_cristal',
-    newKey: 'estoque_8',
-    label: 'Estoque 8',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'acucares_e_gorduras',
-    parentNewKey: 'categoria_estoque_3',
-    displayOrder: 110
-  },
-  {
-    oldKey: 'margarina',
-    newKey: 'estoque_9',
-    label: 'Estoque 9',
-    fieldType: 'MONEY',
-    tab: 'ESTOQUES',
-    parentOldKey: 'acucares_e_gorduras',
-    parentNewKey: 'categoria_estoque_3',
-    displayOrder: 120
-  },
-  {
-    oldKey: 'embalagens',
-    newKey: 'estoque_10',
-    label: 'Estoque 10',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'outros_insumos',
-    parentNewKey: 'categoria_estoque_4',
-    displayOrder: 140
-  },
-  {
-    oldKey: 'ingredientes_especiais',
-    newKey: 'estoque_11',
-    label: 'Estoque 11',
-    fieldType: 'MONEY',
-    tab: 'ESTOQUES',
-    parentOldKey: 'outros_insumos',
-    parentNewKey: 'categoria_estoque_4',
-    displayOrder: 150
-  },
-  {
-    oldKey: 'material_de_limpeza',
-    newKey: 'estoque_12',
-    label: 'Estoque 12',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'outros_insumos',
-    parentNewKey: 'categoria_estoque_4',
-    displayOrder: 160
-  },
-  {
-    oldKey: 'forno_industrial',
-    newKey: 'imobilizado_1',
-    label: 'Imobilizado 1',
-    fieldType: 'MONEY',
-    tab: 'IMOBILIZADO',
-    parentOldKey: 'equipamentos_de_producao',
-    parentNewKey: 'categoria_imobilizado_1',
-    displayOrder: 180
-  },
-  {
-    oldKey: 'batedeira_industrial',
-    newKey: 'imobilizado_2',
-    label: 'Imobilizado 2',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'equipamentos_de_producao',
-    parentNewKey: 'categoria_imobilizado_1',
-    displayOrder: 190
-  },
-  {
-    oldKey: 'masseira',
-    newKey: 'imobilizado_3',
-    label: 'Imobilizado 3',
-    fieldType: 'MONEY',
-    tab: 'IMOBILIZADO',
-    parentOldKey: 'equipamentos_de_producao',
-    parentNewKey: 'categoria_imobilizado_1',
-    displayOrder: 200
-  },
-  {
-    oldKey: 'van_de_entregas',
-    newKey: 'imobilizado_4',
-    label: 'Imobilizado 4',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'veiculos',
-    parentNewKey: 'categoria_imobilizado_2',
-    displayOrder: 220
-  },
-  {
-    oldKey: 'moto_delivery',
-    newKey: 'imobilizado_5',
-    label: 'Imobilizado 5',
-    fieldType: 'MONEY',
-    tab: 'IMOBILIZADO',
-    parentOldKey: 'veiculos',
-    parentNewKey: 'categoria_imobilizado_2',
-    displayOrder: 230
-  },
-  {
-    oldKey: 'utilitario',
-    newKey: 'imobilizado_6',
-    label: 'Imobilizado 6',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'veiculos',
-    parentNewKey: 'categoria_imobilizado_2',
-    displayOrder: 240
-  },
-  {
-    oldKey: 'moveis_e_utensilios',
-    newKey: 'categoria_imobilizado_3',
-    label: 'Categoria de Imobilizado 3',
-    fieldType: 'CALCULATED',
-    tab: 'IMOBILIZADO',
-    displayOrder: 250
-  },
-  {
-    oldKey: 'balcoes_de_atendimento',
-    newKey: 'imobilizado_7',
-    label: 'Imobilizado 7',
-    fieldType: 'MONEY',
-    tab: 'IMOBILIZADO',
-    parentOldKey: 'moveis_e_utensilios',
-    parentNewKey: 'categoria_imobilizado_3',
-    displayOrder: 260
-  },
-  {
-    oldKey: 'estantes_e_prateleiras',
-    newKey: 'imobilizado_8',
-    label: 'Imobilizado 8',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'moveis_e_utensilios',
-    parentNewKey: 'categoria_imobilizado_3',
-    displayOrder: 270
-  },
-  {
-    oldKey: 'freezers_e_refrigeradores',
-    newKey: 'imobilizado_9',
-    label: 'Imobilizado 9',
-    fieldType: 'MONEY',
-    tab: 'IMOBILIZADO',
-    parentOldKey: 'moveis_e_utensilios',
-    parentNewKey: 'categoria_imobilizado_3',
-    displayOrder: 280
-  },
-  {
-    oldKey: 'cc_santander',
-    newKey: 'banco_1',
-    label: 'Banco 1',
-    fieldType: 'MONEY',
-    tab: 'CAIXA_BANCOS',
-    displayOrder: 320
-  },
-  {
-    oldKey: 'cc_itau',
-    newKey: 'banco_2',
-    label: 'Banco 2',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    displayOrder: 330
-  },
-  {
-    oldKey: 'cc_bradesco',
-    newKey: 'banco_3',
-    label: 'Banco 3',
-    fieldType: 'MONEY',
-    tab: 'CAIXA_BANCOS',
-    displayOrder: 340
-  },
-  {
-    oldKey: 'aplicacao_santander',
-    newKey: 'aplicacao_1',
-    label: 'Aplicação Financeira 1',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    displayOrder: 350
-  },
-  {
-    oldKey: 'aplicacao_itau',
-    newKey: 'aplicacao_2',
-    label: 'Aplicação Financeira 2',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    displayOrder: 360
-  },
-  {
-    oldKey: 'aplicacao_bradesco',
-    newKey: 'aplicacao_3',
-    label: 'Aplicação Financeira 3',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    displayOrder: 370
-  },
-  {
-    oldKey: 'cr_cp_clientes',
-    newKey: 'contas_receber_cp_1',
-    label: 'Contas Receber CP 1',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_receber_cp',
-    displayOrder: 390
-  },
-  {
-    oldKey: 'cr_cp_inadimplentes',
-    newKey: 'contas_receber_cp_2',
-    label: 'Contas Receber CP 2',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_receber_cp',
-    displayOrder: 400
-  },
-  {
-    oldKey: 'cr_cp_emprestimos_concedidos',
-    newKey: 'contas_receber_cp_4',
-    label: 'Contas Receber CP 4',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_receber_cp',
-    displayOrder: 420
-  },
-  {
-    oldKey: 'cr_lp_clientes',
-    newKey: 'contas_receber_lp_1',
-    label: 'Contas Receber LP 1',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_receber_longo_prazo_de_365_dias',
-    parentNewKey: 'grupo_contas_receber_lp',
-    displayOrder: 440
-  },
-  {
-    oldKey: 'baanco_3',
-    newKey: 'banco_7',
-    label: 'Banco 7',
-    fieldType: 'MONEY',
-    tab: 'CAIXA_BANCOS',
-    displayOrder: 440
-  },
-  {
-    oldKey: 'cr_lp_emprestimos_concedidos',
-    newKey: 'contas_receber_lp_3',
-    label: 'Contas Receber LP 3',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_receber_longo_prazo_de_365_dias',
-    parentNewKey: 'grupo_contas_receber_lp',
-    displayOrder: 460
-  },
-  {
-    oldKey: 'cp_cp_atrasadas',
-    newKey: 'contas_pagar_cp_2',
-    label: 'Contas Pagar CP 2',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_pagar_cp',
-    displayOrder: 490
-  },
-  {
-    oldKey: 'cp_cp_emprest_financ',
-    newKey: 'contas_pagar_cp_3',
-    label: 'Contas Pagar CP 3',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_pagar_cp',
-    displayOrder: 500
-  },
-  {
-    oldKey: 'cp_cp_impostos_folha_de_pgt',
-    newKey: 'contas_pagar_cp_4',
-    label: 'Contas Pagar CP 4',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_pagar_cp',
-    displayOrder: 510
-  },
-  {
-    oldKey: 'cp_lp_emprest_financ',
-    newKey: 'contas_pagar_lp_2',
-    label: 'Contas Pagar LP 2',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_pagar_longo_prazo_mais_de_365_dias',
-    parentNewKey: 'grupo_contas_pagar_lp',
-    displayOrder: 540
-  },
-  {
-    oldKey: 'cp_lp_impostos',
-    newKey: 'contas_pagar_lp_3',
-    label: 'Contas Pagar LP 3',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    parentOldKey: 'contas_a_pagar_longo_prazo_mais_de_365_dias',
-    parentNewKey: 'grupo_contas_pagar_lp',
-    displayOrder: 550
-  },
-  {
-    oldKey: 'cp_lp_impostos_folha_de_pgt',
-    newKey: 'contas_pagar_lp_4',
-    label: 'Contas Pagar LP 4',
-    fieldType: 'MONEY',
-    tab: 'ATIVO_PASSIVO',
-    displayOrder: 560
-  },
   // CAIXA_BANCOS (9 campos)
   {
     oldKey: 'caixa_principal',
     newKey: 'caixa_1',
-    label: 'Caixa 1',
+    label: 'Caixa Principal',
     fieldType: 'MONEY',
     tab: 'CAIXA_BANCOS',
-    displayOrder: 290
+    displayOrder: 59
+  },
+  {
+    oldKey: 'aplicacao_santander',
+    newKey: 'aplicacao_1',
+    label: 'Aplicação Santander',
+    fieldType: 'MONEY',
+    tab: 'CAIXA_BANCOS',
+    displayOrder: 60
+  },
+  {
+    oldKey: 'aplicacao_itau',
+    newKey: 'aplicacao_2',
+    label: 'Aplicação Itaú',
+    fieldType: 'MONEY',
+    tab: 'CAIXA_BANCOS',
+    displayOrder: 61
+  },
+  {
+    oldKey: 'aplicacao_bradesco',
+    newKey: 'aplicacao_3',
+    label: 'Aplicação Bradesco',
+    fieldType: 'MONEY',
+    tab: 'CAIXA_BANCOS',
+    displayOrder: 62
   },
   {
     oldKey: 'caixa_loja_1',
     newKey: 'caixa_2',
-    label: 'Caixa 2',
+    label: 'Caixa Loja 1',
     fieldType: 'MONEY',
     tab: 'CAIXA_BANCOS',
-    displayOrder: 300
+    displayOrder: 63
   },
   {
     oldKey: 'caixa_loja_2',
     newKey: 'caixa_3',
-    label: 'Caixa 3',
+    label: 'Caixa Loja 2',
     fieldType: 'MONEY',
     tab: 'CAIXA_BANCOS',
-    displayOrder: 310
+    displayOrder: 64
   },
   {
-    oldKey: '1_caixa_cofre',
-    newKey: 'caixa_4',
-    label: 'Caixa 4',
+    oldKey: 'cc_santander',
+    newKey: 'banco_1',
+    label: 'CC Santander',
     fieldType: 'MONEY',
     tab: 'CAIXA_BANCOS',
-    displayOrder: 380
+    displayOrder: 65
   },
   {
-    oldKey: '2_caixa_1',
-    newKey: 'caixa_5',
-    label: 'Caixa 5',
+    oldKey: 'cc_itau',
+    newKey: 'banco_2',
+    label: 'CC Itaú',
     fieldType: 'MONEY',
     tab: 'CAIXA_BANCOS',
-    displayOrder: 390
+    displayOrder: 66
   },
   {
-    oldKey: '3_caixa_2',
-    newKey: 'caixa_6',
-    label: 'Caixa 6',
+    oldKey: 'cc_bradesco',
+    newKey: 'banco_3',
+    label: 'CC Bradesco',
     fieldType: 'MONEY',
     tab: 'CAIXA_BANCOS',
-    displayOrder: 400
+    displayOrder: 67
   },
-  {
-    oldKey: 'conta_corrente_banco_1',
-    newKey: 'banco_4',
-    label: 'Banco 4',
-    fieldType: 'MONEY',
-    tab: 'CAIXA_BANCOS',
-    displayOrder: 410
-  },
-  {
-    oldKey: 'conta_corrente_banco_2',
-    newKey: 'banco_5',
-    label: 'Banco 5',
-    fieldType: 'MONEY',
-    tab: 'CAIXA_BANCOS',
-    displayOrder: 420
-  },
-  {
-    oldKey: 'conta_corrente_banco_3',
-    newKey: 'banco_6',
-    label: 'Banco 6',
-    fieldType: 'MONEY',
-    tab: 'CAIXA_BANCOS',
-    displayOrder: 430
-  },
-  // CONTAS_PAGAR (4 campos)
+  // CONTAS_PAGAR (9 campos)
   {
     oldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
     newKey: 'grupo_contas_pagar_cp',
-    label: 'Contas a Pagar CP',
+    label: 'Contas a Pagar Curto Prazo (Até 365 dias)',
     fieldType: 'CALCULATED',
     tab: 'CONTAS_PAGAR',
-    displayOrder: 470
-  },
-  {
-    oldKey: 'cp_cp_fornecedores',
-    newKey: 'contas_pagar_cp_1',
-    label: 'Contas Pagar CP 1',
-    fieldType: 'MONEY',
-    tab: 'CONTAS_PAGAR',
-    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_pagar_cp',
-    displayOrder: 480
-  },
-  {
-    oldKey: 'contas_a_pagar_longo_prazo_mais_de_365_dias',
-    newKey: 'grupo_contas_pagar_lp',
-    label: 'Contas a Pagar LP',
-    fieldType: 'CALCULATED',
-    tab: 'CONTAS_PAGAR',
-    displayOrder: 520
+    displayOrder: 77
   },
   {
     oldKey: 'cp_lp_fornecedores',
     newKey: 'contas_pagar_lp_1',
-    label: 'Contas Pagar LP 1',
+    label: 'CP Lp Fornecedores',
     fieldType: 'MONEY',
     tab: 'CONTAS_PAGAR',
     parentOldKey: 'contas_a_pagar_longo_prazo_mais_de_365_dias',
     parentNewKey: 'grupo_contas_pagar_lp',
-    displayOrder: 530
+    displayOrder: 78
   },
-  // CONTAS_RECEBER (2 campos)
+  {
+    oldKey: 'cp_lp_emprest_financ',
+    newKey: 'contas_pagar_lp_2',
+    label: 'CP Lp Emprést. / Financ.',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_PAGAR',
+    parentOldKey: 'contas_a_pagar_longo_prazo_mais_de_365_dias',
+    parentNewKey: 'grupo_contas_pagar_lp',
+    displayOrder: 79
+  },
+  {
+    oldKey: 'cp_cp_atrasadas',
+    newKey: 'contas_pagar_cp_2',
+    label: 'CP Cp Atrasadas',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_PAGAR',
+    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_pagar_cp',
+    displayOrder: 80
+  },
+  {
+    oldKey: 'cp_cp_fornecedores',
+    newKey: 'contas_pagar_cp_1',
+    label: 'CP Cp Fornecedores',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_PAGAR',
+    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_pagar_cp',
+    displayOrder: 81
+  },
+  {
+    oldKey: 'cp_lp_impostos',
+    newKey: 'contas_pagar_lp_3',
+    label: 'CP Lp Impostos',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_PAGAR',
+    parentOldKey: 'contas_a_pagar_longo_prazo_mais_de_365_dias',
+    parentNewKey: 'grupo_contas_pagar_lp',
+    displayOrder: 82
+  },
+  {
+    oldKey: 'cp_cp_emprest_financ',
+    newKey: 'contas_pagar_cp_3',
+    label: 'CP Cp Emprést. / Financ.',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_PAGAR',
+    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_pagar_cp',
+    displayOrder: 83
+  },
+  {
+    oldKey: 'cp_cp_impostos_folha_de_pgt',
+    newKey: 'contas_pagar_cp_4',
+    label: 'CP Cp Impostos / Folha de Pgt',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_PAGAR',
+    parentOldKey: 'contas_a_pagar_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_pagar_cp',
+    displayOrder: 84
+  },
+  {
+    oldKey: 'contas_a_pagar_longo_prazo_mais_de_365_dias',
+    newKey: 'grupo_contas_pagar_lp',
+    label: 'Contas a Pagar Longo Prazo (Mais de 365 dias)',
+    fieldType: 'CALCULATED',
+    tab: 'CONTAS_PAGAR',
+    displayOrder: 85
+  },
+  // CONTAS_RECEBER (9 campos)
   {
     oldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
     newKey: 'grupo_contas_receber_cp',
-    label: 'Contas a Receber CP',
+    label: 'Contas a Receber Curto Prazo (Até 365 dias)',
     fieldType: 'CALCULATED',
     tab: 'CONTAS_RECEBER',
-    displayOrder: 380
+    displayOrder: 68
+  },
+  {
+    oldKey: 'cr_lp_clientes',
+    newKey: 'contas_receber_lp_1',
+    label: 'CR Lp Clientes',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_RECEBER',
+    parentOldKey: 'contas_a_receber_longo_prazo_de_365_dias',
+    parentNewKey: 'grupo_contas_receber_lp',
+    displayOrder: 69
+  },
+  {
+    oldKey: 'cr_cp_inadimplentes',
+    newKey: 'contas_receber_cp_2',
+    label: 'CR Cp Inadimplentes',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_RECEBER',
+    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_receber_cp',
+    displayOrder: 70
+  },
+  {
+    oldKey: 'cr_cp_clientes',
+    newKey: 'contas_receber_cp_1',
+    label: 'CR Cp Clientes',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_RECEBER',
+    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_receber_cp',
+    displayOrder: 71
+  },
+  {
+    oldKey: 'cr_lp_venda_de_imobilizado',
+    newKey: 'contas_receber_lp_2',
+    label: 'CR Lp Venda de Imobilizado',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_RECEBER',
+    parentOldKey: 'contas_a_receber_longo_prazo_de_365_dias',
+    parentNewKey: 'grupo_contas_receber_lp',
+    displayOrder: 72
+  },
+  {
+    oldKey: 'cr_cp_venda_de_imobilizado',
+    newKey: 'contas_receber_cp_3',
+    label: 'CR Cp Venda de Imobilizado',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_RECEBER',
+    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_receber_cp',
+    displayOrder: 73
+  },
+  {
+    oldKey: 'cr_lp_emprestimos_concedidos',
+    newKey: 'contas_receber_lp_3',
+    label: 'CR Lp Empréstimos Concedidos',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_RECEBER',
+    parentOldKey: 'contas_a_receber_longo_prazo_de_365_dias',
+    parentNewKey: 'grupo_contas_receber_lp',
+    displayOrder: 74
+  },
+  {
+    oldKey: 'cr_cp_emprestimos_concedidos',
+    newKey: 'contas_receber_cp_4',
+    label: 'CR Cp Empréstimos Concedidos',
+    fieldType: 'MONEY',
+    tab: 'CONTAS_RECEBER',
+    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
+    parentNewKey: 'grupo_contas_receber_cp',
+    displayOrder: 75
   },
   {
     oldKey: 'contas_a_receber_longo_prazo_de_365_dias',
     newKey: 'grupo_contas_receber_lp',
-    label: 'Contas a Receber LP',
+    label: 'Contas a Receber Longo Prazo (+de 365 dias)',
     fieldType: 'CALCULATED',
     tab: 'CONTAS_RECEBER',
-    displayOrder: 430
+    displayOrder: 76
   },
   // CUSTOS_VARIAVEIS (7 campos)
   {
     oldKey: 'cmv',
     newKey: 'custo_1',
-    label: 'Custo 1',
+    label: 'CMV',
     fieldType: 'MONEY',
     tab: 'CUSTOS_VARIAVEIS',
-    displayOrder: 10
+    displayOrder: 14
   },
   {
     oldKey: 'comissoes_sobre_venda',
     newKey: 'custo_2',
-    label: 'Custo 2',
+    label: 'Comissões sobre Venda',
     fieldType: 'MONEY',
     tab: 'CUSTOS_VARIAVEIS',
-    displayOrder: 20
+    displayOrder: 15
   },
   {
     oldKey: 'impostos_sobre_venda',
     newKey: 'grupo_impostos_1',
-    label: 'Grupo de Impostos 1',
+    label: 'Impostos sobre Venda',
     fieldType: 'CALCULATED',
     tab: 'CUSTOS_VARIAVEIS',
-    displayOrder: 30
+    displayOrder: 16
   },
   {
     oldKey: 'simples_nacional',
     newKey: 'imposto_1',
-    label: 'Imposto 1',
+    label: 'Simples Nacional',
     fieldType: 'MONEY',
     tab: 'CUSTOS_VARIAVEIS',
     parentOldKey: 'impostos_sobre_venda',
     parentNewKey: 'grupo_impostos_1',
-    displayOrder: 40
+    displayOrder: 17
   },
   {
     oldKey: 'icms',
     newKey: 'imposto_2',
-    label: 'Imposto 2',
+    label: 'ICMS',
     fieldType: 'MONEY',
     tab: 'CUSTOS_VARIAVEIS',
     parentOldKey: 'impostos_sobre_venda',
     parentNewKey: 'grupo_impostos_1',
-    displayOrder: 50
+    displayOrder: 18
   },
   {
     oldKey: 'pis',
     newKey: 'imposto_3',
-    label: 'Imposto 3',
+    label: 'PIS',
     fieldType: 'MONEY',
     tab: 'CUSTOS_VARIAVEIS',
     parentOldKey: 'impostos_sobre_venda',
     parentNewKey: 'grupo_impostos_1',
-    displayOrder: 60
+    displayOrder: 19
   },
   {
     oldKey: 'cofins',
     newKey: 'imposto_4',
-    label: 'Imposto 4',
+    label: 'Cofins',
     fieldType: 'MONEY',
     tab: 'CUSTOS_VARIAVEIS',
     parentOldKey: 'impostos_sobre_venda',
     parentNewKey: 'grupo_impostos_1',
-    displayOrder: 70
+    displayOrder: 20
   },
-  // DESPESAS (15 campos)
+  // DESPESAS (10 campos)
   {
     oldKey: 'aluguel',
     newKey: 'despesa_1',
-    label: 'Despesa 1',
+    label: 'Aluguel',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 10
+    displayOrder: 21
   },
   {
     oldKey: 'energia_eletrica',
     newKey: 'despesa_2',
-    label: 'Despesa 2',
+    label: 'Energia Elétrica',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 20
+    displayOrder: 22
   },
   {
     oldKey: 'agua_e_esgoto',
     newKey: 'despesa_3',
-    label: 'Despesa 3',
+    label: 'Água e Esgoto',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 30
+    displayOrder: 23
   },
   {
     oldKey: 'telefone_e_internet',
     newKey: 'despesa_4',
-    label: 'Despesa 4',
+    label: 'Telefone e Internet',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 40
+    displayOrder: 24
   },
   {
     oldKey: 'salarios_e_encargos',
     newKey: 'despesa_5',
-    label: 'Despesa 5',
+    label: 'Salários e Encargos',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 50
+    displayOrder: 25
   },
   {
     oldKey: 'marketing_e_publicidade',
     newKey: 'despesa_6',
-    label: 'Despesa 6',
+    label: 'Marketing e Publicidade',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 60
+    displayOrder: 26
   },
   {
     oldKey: 'manutencao_e_reparos',
     newKey: 'despesa_7',
-    label: 'Despesa 7',
+    label: 'Manutenção e Reparos',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 70
+    displayOrder: 27
   },
   {
     oldKey: 'combustivel',
     newKey: 'despesa_8',
-    label: 'Despesa 8',
+    label: 'Combustível',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 80
+    displayOrder: 28
   },
   {
     oldKey: 'material_de_escritorio',
     newKey: 'despesa_9',
-    label: 'Despesa 9',
+    label: 'Material de Escritório',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 90
+    displayOrder: 29
   },
   {
     oldKey: 'despesas_administrativas',
     newKey: 'despesa_10',
-    label: 'Despesa 10',
+    label: 'Despesas Administrativas',
     fieldType: 'MONEY',
     tab: 'DESPESAS',
-    displayOrder: 100
+    displayOrder: 30
   },
+  // ESTOQUES (16 campos)
   {
-    oldKey: 'juros_pagos',
-    newKey: 'despesa_financeira_1',
-    label: 'Despesa Financeira 1',
+    oldKey: 'embalagens',
+    newKey: 'estoque_10',
+    label: 'Embalagens',
     fieldType: 'MONEY',
-    tab: 'DESPESAS',
-    displayOrder: 110
-  },
-  {
-    oldKey: 'multas_pagas',
-    newKey: 'despesa_financeira_2',
-    label: 'Despesa Financeira 2',
-    fieldType: 'MONEY',
-    tab: 'DESPESAS',
-    displayOrder: 120
-  },
-  {
-    oldKey: 'outras_despesas_nao_operacionais',
-    newKey: 'despesa_financeira_3',
-    label: 'Despesa Financeira 3',
-    fieldType: 'MONEY',
-    tab: 'DESPESAS',
-    displayOrder: 130
-  },
-  {
-    oldKey: 'energia',
-    newKey: 'despesa_11',
-    label: 'Despesa 11',
-    fieldType: 'MONEY',
-    tab: 'DESPESAS',
-    displayOrder: 140
-  },
-  {
-    oldKey: 'salarios',
-    newKey: 'despesa_12',
-    label: 'Despesa 12',
-    fieldType: 'MONEY',
-    tab: 'DESPESAS',
-    displayOrder: 150
-  },
-  // ESTOQUES (4 campos)
-  {
-    oldKey: 'farinhas_e_graos',
-    newKey: 'categoria_estoque_1',
-    label: 'Categoria de Estoque 1',
-    fieldType: 'CALCULATED',
     tab: 'ESTOQUES',
-    displayOrder: 10
+    parentOldKey: 'outros_insumos',
+    parentNewKey: 'categoria_estoque_4',
+    displayOrder: 31
+  },
+  {
+    oldKey: 'leite_integral',
+    newKey: 'estoque_4',
+    label: 'Leite Integral',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'laticinios_e_ovos',
+    parentNewKey: 'categoria_estoque_2',
+    displayOrder: 32
   },
   {
     oldKey: 'farinha_de_trigo',
     newKey: 'estoque_1',
-    label: 'Estoque 1',
+    label: 'Farinha de Trigo',
     fieldType: 'MONEY',
     tab: 'ESTOQUES',
     parentOldKey: 'farinhas_e_graos',
     parentNewKey: 'categoria_estoque_1',
-    displayOrder: 20
+    displayOrder: 33
+  },
+  {
+    oldKey: 'acucar_refinado',
+    newKey: 'estoque_7',
+    label: 'Açúcar Refinado',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'acucares_e_gorduras',
+    parentNewKey: 'categoria_estoque_3',
+    displayOrder: 34
+  },
+  {
+    oldKey: 'farinhas_e_graos',
+    newKey: 'categoria_estoque_1',
+    label: 'Farinhas e Grãos',
+    fieldType: 'CALCULATED',
+    tab: 'ESTOQUES',
+    displayOrder: 35
+  },
+  {
+    oldKey: 'ovos',
+    newKey: 'estoque_5',
+    label: 'Ovos',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'laticinios_e_ovos',
+    parentNewKey: 'categoria_estoque_2',
+    displayOrder: 36
   },
   {
     oldKey: 'farinha_integral',
     newKey: 'estoque_2',
-    label: 'Estoque 2',
+    label: 'Farinha Integral',
     fieldType: 'MONEY',
     tab: 'ESTOQUES',
     parentOldKey: 'farinhas_e_graos',
     parentNewKey: 'categoria_estoque_1',
-    displayOrder: 30
+    displayOrder: 37
+  },
+  {
+    oldKey: 'acucar_cristal',
+    newKey: 'estoque_8',
+    label: 'Açúcar Cristal',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'acucares_e_gorduras',
+    parentNewKey: 'categoria_estoque_3',
+    displayOrder: 38
+  },
+  {
+    oldKey: 'ingredientes_especiais',
+    newKey: 'estoque_11',
+    label: 'Ingredientes Especiais',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'outros_insumos',
+    parentNewKey: 'categoria_estoque_4',
+    displayOrder: 39
+  },
+  {
+    oldKey: 'laticinios_e_ovos',
+    newKey: 'categoria_estoque_2',
+    label: 'Laticínios e Ovos',
+    fieldType: 'CALCULATED',
+    tab: 'ESTOQUES',
+    displayOrder: 40
+  },
+  {
+    oldKey: 'manteiga',
+    newKey: 'estoque_6',
+    label: 'Manteiga',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'laticinios_e_ovos',
+    parentNewKey: 'categoria_estoque_2',
+    displayOrder: 41
+  },
+  {
+    oldKey: 'fermento_biologico',
+    newKey: 'estoque_3',
+    label: 'Fermento Biológico',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'farinhas_e_graos',
+    parentNewKey: 'categoria_estoque_1',
+    displayOrder: 42
+  },
+  {
+    oldKey: 'margarina',
+    newKey: 'estoque_9',
+    label: 'Margarina',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'acucares_e_gorduras',
+    parentNewKey: 'categoria_estoque_3',
+    displayOrder: 43
+  },
+  {
+    oldKey: 'material_de_limpeza',
+    newKey: 'estoque_12',
+    label: 'Material de Limpeza',
+    fieldType: 'MONEY',
+    tab: 'ESTOQUES',
+    parentOldKey: 'outros_insumos',
+    parentNewKey: 'categoria_estoque_4',
+    displayOrder: 44
+  },
+  {
+    oldKey: 'acucares_e_gorduras',
+    newKey: 'categoria_estoque_3',
+    label: 'Açúcares e Gorduras',
+    fieldType: 'CALCULATED',
+    tab: 'ESTOQUES',
+    displayOrder: 45
   },
   {
     oldKey: 'outros_insumos',
     newKey: 'categoria_estoque_4',
-    label: 'Categoria de Estoque 4',
+    label: 'Outros Insumos',
     fieldType: 'CALCULATED',
     tab: 'ESTOQUES',
-    displayOrder: 130
+    displayOrder: 46
   },
-  // IMOBILIZADO (4 campos)
+  // IMOBILIZADO (12 campos)
+  {
+    oldKey: 'balcoes_de_atendimento',
+    newKey: 'imobilizado_7',
+    label: 'Balcões de Atendimento',
+    fieldType: 'MONEY',
+    tab: 'IMOBILIZADO',
+    parentOldKey: 'moveis_e_utensilios',
+    parentNewKey: 'categoria_imobilizado_3',
+    displayOrder: 47
+  },
+  {
+    oldKey: 'van_de_entregas',
+    newKey: 'imobilizado_4',
+    label: 'Van de Entregas',
+    fieldType: 'MONEY',
+    tab: 'IMOBILIZADO',
+    parentOldKey: 'veiculos',
+    parentNewKey: 'categoria_imobilizado_2',
+    displayOrder: 48
+  },
+  {
+    oldKey: 'forno_industrial',
+    newKey: 'imobilizado_1',
+    label: 'Forno Industrial',
+    fieldType: 'MONEY',
+    tab: 'IMOBILIZADO',
+    parentOldKey: 'equipamentos_de_producao',
+    parentNewKey: 'categoria_imobilizado_1',
+    displayOrder: 49
+  },
   {
     oldKey: 'equipamentos_de_producao',
     newKey: 'categoria_imobilizado_1',
-    label: 'Categoria de Imobilizado 1',
+    label: 'Equipamentos de Produção',
     fieldType: 'CALCULATED',
     tab: 'IMOBILIZADO',
-    displayOrder: 170
+    displayOrder: 50
   },
   {
     oldKey: 'veiculos',
     newKey: 'categoria_imobilizado_2',
-    label: 'Categoria de Imobilizado 2',
+    label: 'Veículos',
     fieldType: 'CALCULATED',
     tab: 'IMOBILIZADO',
-    displayOrder: 210
+    displayOrder: 51
   },
   {
-    oldKey: 'cr_cp_venda_de_imobilizado',
-    newKey: 'contas_receber_cp_3',
-    label: 'Contas Receber CP 3',
+    oldKey: 'batedeira_industrial',
+    newKey: 'imobilizado_2',
+    label: 'Batedeira Industrial',
     fieldType: 'MONEY',
     tab: 'IMOBILIZADO',
-    parentOldKey: 'contas_a_receber_curto_prazo_ate_365_dias',
-    parentNewKey: 'grupo_contas_receber_cp',
-    displayOrder: 410
+    parentOldKey: 'equipamentos_de_producao',
+    parentNewKey: 'categoria_imobilizado_1',
+    displayOrder: 52
   },
   {
-    oldKey: 'cr_lp_venda_de_imobilizado',
-    newKey: 'contas_receber_lp_2',
-    label: 'Contas Receber LP 2',
+    oldKey: 'moto_delivery',
+    newKey: 'imobilizado_5',
+    label: 'Moto Delivery',
     fieldType: 'MONEY',
     tab: 'IMOBILIZADO',
-    parentOldKey: 'contas_a_receber_longo_prazo_de_365_dias',
-    parentNewKey: 'grupo_contas_receber_lp',
-    displayOrder: 450
+    parentOldKey: 'veiculos',
+    parentNewKey: 'categoria_imobilizado_2',
+    displayOrder: 53
+  },
+  {
+    oldKey: 'estantes_e_prateleiras',
+    newKey: 'imobilizado_8',
+    label: 'Estantes e Prateleiras',
+    fieldType: 'MONEY',
+    tab: 'IMOBILIZADO',
+    parentOldKey: 'moveis_e_utensilios',
+    parentNewKey: 'categoria_imobilizado_3',
+    displayOrder: 54
+  },
+  {
+    oldKey: 'masseira',
+    newKey: 'imobilizado_3',
+    label: 'Masseira',
+    fieldType: 'MONEY',
+    tab: 'IMOBILIZADO',
+    parentOldKey: 'equipamentos_de_producao',
+    parentNewKey: 'categoria_imobilizado_1',
+    displayOrder: 55
+  },
+  {
+    oldKey: 'utilitario',
+    newKey: 'imobilizado_6',
+    label: 'Utilitário',
+    fieldType: 'MONEY',
+    tab: 'IMOBILIZADO',
+    parentOldKey: 'veiculos',
+    parentNewKey: 'categoria_imobilizado_2',
+    displayOrder: 56
+  },
+  {
+    oldKey: 'freezers_e_refrigeradores',
+    newKey: 'imobilizado_9',
+    label: 'Freezers e Refrigeradores',
+    fieldType: 'MONEY',
+    tab: 'IMOBILIZADO',
+    parentOldKey: 'moveis_e_utensilios',
+    parentNewKey: 'categoria_imobilizado_3',
+    displayOrder: 57
+  },
+  {
+    oldKey: 'moveis_e_utensilios',
+    newKey: 'categoria_imobilizado_3',
+    label: 'Móveis e Utensílios',
+    fieldType: 'CALCULATED',
+    tab: 'IMOBILIZADO',
+    displayOrder: 58
   },
   // PAGAMENTOS (16 campos)
   {
     oldKey: 'pagamento_fornecedor_1',
     newKey: 'pagamento_fornecedor_1',
-    label: 'Pagamento Fornecedor 1',
+    label: 'Pagamento a Fornecedor 1',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 10
+    displayOrder: 96
   },
   {
     oldKey: 'pagamento_fornecedor_2',
     newKey: 'pagamento_fornecedor_2',
-    label: 'Pagamento Fornecedor 2',
+    label: 'Pagamento a Fornecedor 2',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 20
+    displayOrder: 97
   },
   {
     oldKey: 'pagamento_fornecedor_3',
     newKey: 'pagamento_fornecedor_3',
-    label: 'Pagamento Fornecedor 3',
+    label: 'Pagamento a Fornecedor 3',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 30
+    displayOrder: 98
   },
   {
     oldKey: 'pagamento_salario_1',
     newKey: 'pagamento_salario_1',
-    label: 'Pagamento Salário 1',
+    label: 'Pagamento de Salários',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 40
+    displayOrder: 99
   },
   {
     oldKey: 'pagamento_encargo_1',
     newKey: 'pagamento_encargo_1',
-    label: 'Pagamento Encargo 1',
+    label: 'Pagamento de Encargos',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 50
+    displayOrder: 100
   },
   {
     oldKey: 'pagamento_imposto_1',
     newKey: 'pagamento_imposto_1',
-    label: 'Pagamento Imposto 1',
+    label: 'Pagamento de Imposto 1',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 60
+    displayOrder: 101
   },
   {
     oldKey: 'pagamento_imposto_2',
     newKey: 'pagamento_imposto_2',
-    label: 'Pagamento Imposto 2',
+    label: 'Pagamento de Imposto 2',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 70
+    displayOrder: 102
   },
   {
     oldKey: 'pagamento_aluguel_1',
     newKey: 'pagamento_aluguel_1',
-    label: 'Pagamento Aluguel 1',
+    label: 'Pagamento Aluguel',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 80
+    displayOrder: 103
   },
   {
     oldKey: 'pagamento_energia_1',
     newKey: 'pagamento_energia_1',
-    label: 'Pagamento Energia 1',
+    label: 'Pagamento Energia',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 90
+    displayOrder: 104
   },
   {
     oldKey: 'pagamento_agua_1',
     newKey: 'pagamento_agua_1',
-    label: 'Pagamento Água 1',
+    label: 'Pagamento Água',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 100
+    displayOrder: 105
   },
   {
     oldKey: 'pagamento_emprestimo_1',
@@ -869,7 +765,7 @@ export const SEMANTIC_KEYS_MIGRATION: SemanticKeyMapping[] = [
     label: 'Pagamento Empréstimo 1',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 110
+    displayOrder: 106
   },
   {
     oldKey: 'pagamento_emprestimo_2',
@@ -877,129 +773,129 @@ export const SEMANTIC_KEYS_MIGRATION: SemanticKeyMapping[] = [
     label: 'Pagamento Empréstimo 2',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 120
+    displayOrder: 107
   },
   {
     oldKey: 'pagamento_outro_1',
     newKey: 'pagamento_outro_1',
-    label: 'Outro Pagamento 1',
+    label: 'Outra Saída 1',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 130
+    displayOrder: 108
   },
   {
     oldKey: 'pagamento_outro_2',
     newKey: 'pagamento_outro_2',
-    label: 'Outro Pagamento 2',
+    label: 'Outra Saída 2',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 140
+    displayOrder: 109
   },
   {
     oldKey: 'pagamento_outro_3',
     newKey: 'pagamento_outro_3',
-    label: 'Outro Pagamento 3',
+    label: 'Outra Saída 3',
     fieldType: 'MONEY',
     tab: 'PAGAMENTOS',
-    displayOrder: 150
+    displayOrder: 110
   },
   {
     oldKey: 'total_pagamentos',
     newKey: 'total_pagamentos',
-    label: 'Total de Pagamentos',
+    label: 'Total Pagamentos',
     fieldType: 'CALCULATED',
     tab: 'PAGAMENTOS',
-    displayOrder: 160
+    displayOrder: 111
   },
   // RECEBIMENTOS (10 campos)
   {
     oldKey: 'recebimento_cliente_1',
     newKey: 'recebimento_cliente_1',
-    label: 'Recebimento Cliente 1',
+    label: 'Recebimento de Cliente 1',
     fieldType: 'MONEY',
     tab: 'RECEBIMENTOS',
-    displayOrder: 10
+    displayOrder: 86
   },
   {
     oldKey: 'recebimento_cliente_2',
     newKey: 'recebimento_cliente_2',
-    label: 'Recebimento Cliente 2',
+    label: 'Recebimento de Cliente 2',
     fieldType: 'MONEY',
     tab: 'RECEBIMENTOS',
-    displayOrder: 20
+    displayOrder: 87
   },
   {
     oldKey: 'recebimento_cliente_3',
     newKey: 'recebimento_cliente_3',
-    label: 'Recebimento Cliente 3',
+    label: 'Recebimento de Cliente 3',
     fieldType: 'MONEY',
     tab: 'RECEBIMENTOS',
-    displayOrder: 30
+    displayOrder: 88
   },
   {
     oldKey: 'recebimento_vista_1',
     newKey: 'recebimento_vista_1',
-    label: 'Recebimento à Vista 1',
+    label: 'Vendas à Vista',
     fieldType: 'MONEY',
     tab: 'RECEBIMENTOS',
-    displayOrder: 40
+    displayOrder: 89
   },
   {
     oldKey: 'recebimento_emprestimo_1',
     newKey: 'recebimento_emprestimo_1',
-    label: 'Recebimento Empréstimo 1',
-    fieldType: 'MONEY',
-    tab: 'RECEBIMENTOS',
-    displayOrder: 50
-  },
-  {
-    oldKey: 'recebimento_emprestimo_2',
-    newKey: 'recebimento_emprestimo_2',
-    label: 'Recebimento Empréstimo 2',
-    fieldType: 'MONEY',
-    tab: 'RECEBIMENTOS',
-    displayOrder: 60
-  },
-  {
-    oldKey: 'recebimento_outro_1',
-    newKey: 'recebimento_outro_1',
-    label: 'Outro Recebimento 1',
-    fieldType: 'MONEY',
-    tab: 'RECEBIMENTOS',
-    displayOrder: 70
-  },
-  {
-    oldKey: 'recebimento_outro_2',
-    newKey: 'recebimento_outro_2',
-    label: 'Outro Recebimento 2',
-    fieldType: 'MONEY',
-    tab: 'RECEBIMENTOS',
-    displayOrder: 80
-  },
-  {
-    oldKey: 'recebimento_outro_3',
-    newKey: 'recebimento_outro_3',
-    label: 'Outro Recebimento 3',
+    label: 'Empréstimo Recebido 1',
     fieldType: 'MONEY',
     tab: 'RECEBIMENTOS',
     displayOrder: 90
   },
   {
+    oldKey: 'recebimento_emprestimo_2',
+    newKey: 'recebimento_emprestimo_2',
+    label: 'Empréstimo Recebido 2',
+    fieldType: 'MONEY',
+    tab: 'RECEBIMENTOS',
+    displayOrder: 91
+  },
+  {
+    oldKey: 'recebimento_outro_1',
+    newKey: 'recebimento_outro_1',
+    label: 'Outra Entrada 1',
+    fieldType: 'MONEY',
+    tab: 'RECEBIMENTOS',
+    displayOrder: 92
+  },
+  {
+    oldKey: 'recebimento_outro_2',
+    newKey: 'recebimento_outro_2',
+    label: 'Outra Entrada 2',
+    fieldType: 'MONEY',
+    tab: 'RECEBIMENTOS',
+    displayOrder: 93
+  },
+  {
+    oldKey: 'recebimento_outro_3',
+    newKey: 'recebimento_outro_3',
+    label: 'Outra Entrada 3',
+    fieldType: 'MONEY',
+    tab: 'RECEBIMENTOS',
+    displayOrder: 94
+  },
+  {
     oldKey: 'total_recebimentos',
     newKey: 'total_recebimentos',
-    label: 'Total de Recebimentos',
+    label: 'Total Recebimentos',
     fieldType: 'CALCULATED',
     tab: 'RECEBIMENTOS',
-    displayOrder: 100
+    displayOrder: 95
   },
-  // RECEITAS (27 campos)
+  // RECEITAS (14 campos)
   {
     oldKey: 'receitas_de_vendas',
     newKey: 'grupo_receitas_1',
     label: 'Receitas de Vendas',
     fieldType: 'COMPOSITE',
     tab: 'RECEITAS',
-    displayOrder: 10
+    displayOrder: 0
   },
   {
     oldKey: 'devolucoes_de_vendas',
@@ -1007,218 +903,126 @@ export const SEMANTIC_KEYS_MIGRATION: SemanticKeyMapping[] = [
     label: 'Devoluções de Vendas',
     fieldType: 'MONEY',
     tab: 'RECEITAS',
-    displayOrder: 20
-  },
-  {
-    oldKey: 'paes_e_salgados',
-    newKey: 'categoria_produto_1',
-    label: 'Categoria de Produtos 1',
-    fieldType: 'CALCULATED',
-    tab: 'RECEITAS',
-    displayOrder: 30
+    parentOldKey: 'receitas_de_vendas',
+    parentNewKey: 'grupo_receitas_1',
+    displayOrder: 1
   },
   {
     oldKey: 'pao_frances',
     newKey: 'produto_1',
-    label: 'Produto 1',
+    label: 'Pão Francês',
     fieldType: 'MONEY',
     tab: 'RECEITAS',
     parentOldKey: 'paes_e_salgados',
     parentNewKey: 'categoria_produto_1',
-    displayOrder: 40
+    displayOrder: 2
   },
   {
-    oldKey: 'pao_de_forma',
-    newKey: 'produto_2',
-    label: 'Produto 2',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    parentOldKey: 'paes_e_salgados',
-    parentNewKey: 'categoria_produto_1',
-    displayOrder: 50
-  },
-  {
-    oldKey: 'salgados_fritos',
-    newKey: 'produto_3',
-    label: 'Produto 3',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    parentOldKey: 'paes_e_salgados',
-    parentNewKey: 'categoria_produto_1',
-    displayOrder: 60
-  },
-  {
-    oldKey: 'bolos_e_tortas',
-    newKey: 'categoria_produto_2',
-    label: 'Categoria de Produtos 2',
+    oldKey: 'paes_e_salgados',
+    newKey: 'categoria_produto_1',
+    label: 'Pães e Salgados',
     fieldType: 'CALCULATED',
     tab: 'RECEITAS',
-    displayOrder: 70
+    parentOldKey: 'devolucoes_de_vendas',
+    parentNewKey: 'deducao_receita_1',
+    displayOrder: 3
   },
   {
     oldKey: 'bolo_simples',
     newKey: 'produto_4',
-    label: 'Produto 4',
+    label: 'Bolo Simples',
     fieldType: 'MONEY',
     tab: 'RECEITAS',
     parentOldKey: 'bolos_e_tortas',
     parentNewKey: 'categoria_produto_2',
-    displayOrder: 80
+    displayOrder: 4
+  },
+  {
+    oldKey: 'bolos_e_tortas',
+    newKey: 'categoria_produto_2',
+    label: 'Bolos e Tortas',
+    fieldType: 'CALCULATED',
+    tab: 'RECEITAS',
+    parentOldKey: 'devolucoes_de_vendas',
+    parentNewKey: 'deducao_receita_1',
+    displayOrder: 5
   },
   {
     oldKey: 'bolo_decorado',
     newKey: 'produto_5',
-    label: 'Produto 5',
+    label: 'Bolo Decorado',
     fieldType: 'MONEY',
     tab: 'RECEITAS',
     parentOldKey: 'bolos_e_tortas',
     parentNewKey: 'categoria_produto_2',
-    displayOrder: 90
+    displayOrder: 6
   },
   {
-    oldKey: 'tortas',
-    newKey: 'produto_6',
-    label: 'Produto 6',
+    oldKey: 'pao_de_forma',
+    newKey: 'produto_2',
+    label: 'Pão de Forma',
     fieldType: 'MONEY',
     tab: 'RECEITAS',
-    parentOldKey: 'bolos_e_tortas',
-    parentNewKey: 'categoria_produto_2',
-    displayOrder: 100
+    parentOldKey: 'paes_e_salgados',
+    parentNewKey: 'categoria_produto_1',
+    displayOrder: 7
   },
   {
     oldKey: 'confeitaria_fina',
     newKey: 'categoria_produto_3',
-    label: 'Categoria de Produtos 3',
+    label: 'Confeitaria Fina',
     fieldType: 'CALCULATED',
     tab: 'RECEITAS',
-    displayOrder: 110
+    parentOldKey: 'devolucoes_de_vendas',
+    parentNewKey: 'deducao_receita_1',
+    displayOrder: 8
+  },
+  {
+    oldKey: 'salgados_fritos',
+    newKey: 'produto_3',
+    label: 'Salgados Fritos',
+    fieldType: 'MONEY',
+    tab: 'RECEITAS',
+    parentOldKey: 'paes_e_salgados',
+    parentNewKey: 'categoria_produto_1',
+    displayOrder: 9
+  },
+  {
+    oldKey: 'tortas',
+    newKey: 'produto_6',
+    label: 'Tortas',
+    fieldType: 'MONEY',
+    tab: 'RECEITAS',
+    parentOldKey: 'bolos_e_tortas',
+    parentNewKey: 'categoria_produto_2',
+    displayOrder: 10
   },
   {
     oldKey: 'bebidas',
     newKey: 'categoria_produto_4',
-    label: 'Categoria de Produtos 4',
+    label: 'Bebidas',
     fieldType: 'CALCULATED',
     tab: 'RECEITAS',
-    displayOrder: 120
+    parentOldKey: 'devolucoes_de_vendas',
+    parentNewKey: 'deducao_receita_1',
+    displayOrder: 11
   },
   {
     oldKey: 'outros_produtos',
     newKey: 'categoria_produto_5',
-    label: 'Categoria de Produtos 5',
+    label: 'Outros Produtos',
     fieldType: 'CALCULATED',
     tab: 'RECEITAS',
-    displayOrder: 130
+    parentOldKey: 'devolucoes_de_vendas',
+    parentNewKey: 'deducao_receita_1',
+    displayOrder: 12
   },
   {
     oldKey: 'receitas_nao_operacionais',
     newKey: 'grupo_receitas_2',
-    label: 'Outras Receitas',
+    label: 'Receitas Não Operacionais',
     fieldType: 'COMPOSITE',
     tab: 'RECEITAS',
-    displayOrder: 140
-  },
-  {
-    oldKey: 'brigadeiros_gourmet',
-    newKey: 'produto_7',
-    label: 'Produto 7',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 150
-  },
-  {
-    oldKey: 'cafe_expresso',
-    newKey: 'produto_8',
-    label: 'Produto 8',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 160
-  },
-  {
-    oldKey: 'macarons',
-    newKey: 'produto_9',
-    label: 'Produto 9',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 170
-  },
-  {
-    oldKey: 'pizzas',
-    newKey: 'produto_10',
-    label: 'Produto 10',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 180
-  },
-  {
-    oldKey: 'quiches_e_empadas',
-    newKey: 'produto_11',
-    label: 'Produto 11',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 190
-  },
-  {
-    oldKey: 'refrigerantes',
-    newKey: 'produto_12',
-    label: 'Produto 12',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 200
-  },
-  {
-    oldKey: 'sanduiches',
-    newKey: 'produto_13',
-    label: 'Produto 13',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 210
-  },
-  {
-    oldKey: 'sucos_naturais',
-    newKey: 'produto_14',
-    label: 'Produto 14',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 220
-  },
-  {
-    oldKey: 'docinhos_finos',
-    newKey: 'produto_15',
-    label: 'Produto 15',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 230
-  },
-  {
-    oldKey: 'juros_cobrados',
-    newKey: 'receita_financeira_1',
-    label: 'Receita Financeira 1',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 240
-  },
-  {
-    oldKey: 'multas_cobradas',
-    newKey: 'receita_financeira_2',
-    label: 'Receita Financeira 2',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 250
-  },
-  {
-    oldKey: 'outras_receitas_nao_operacionais',
-    newKey: 'receita_financeira_3',
-    label: 'Receita Financeira 3',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 260
-  },
-  {
-    oldKey: 'descontos_concedidos',
-    newKey: 'deducao_receita_2',
-    label: 'Dedução Receita 2',
-    fieldType: 'MONEY',
-    tab: 'RECEITAS',
-    displayOrder: 270
+    displayOrder: 13
   },
 ];
