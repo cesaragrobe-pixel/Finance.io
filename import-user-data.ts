@@ -1,62 +1,59 @@
 import * as fs from 'fs';
 import * as XLSX from 'xlsx';
 import { db } from './server/db';
-import { manualEntryPeriods, manualForms, manualFields, manualFieldValues, tenants } from '@shared/schema';
-import { eq } from 'drizzle-orm';
+import { tenants, branches, manualEntryPeriods, manualForms, manualFields, manualFieldValues } from '@shared/schema';
 import { SEMANTIC_KEYS_MIGRATION } from './server/semantic-keys-mapping';
 
-console.log('📥 INICIANDO IMPORTAÇÃO DE DADOS DO USUÁRIO\n');
+console.log('📥 IMPORTANDO DADOS DO USUÁRIO\n');
 
 const excelFile = 'attached_assets/template-dados-financeiros_1763992193030.xlsx';
+const buffer = fs.readFileSync(excelFile);
+const workbook = XLSX.read(buffer, { type: 'buffer' });
 
-if (!fs.existsSync(excelFile)) {
-  console.error('❌ Arquivo não encontrado:', excelFile);
-  process.exit(1);
-}
-
-const workbook = XLSX.readFile(excelFile);
-console.log(`✅ Excel aberto: ${workbook.SheetNames.length} abas`);
-console.log(`   Abas: ${workbook.SheetNames.join(', ')}\n`);
+console.log(`✅ Excel: ${workbook.SheetNames.join(', ')}\n`);
 
 async function importData() {
   try {
-    // 1. Obter ou criar tenant (use primeiro tenant existente)
+    // 1. Tenant
     let tenant = await db.query.tenants.findFirst();
-    
     if (!tenant) {
-      const result = await db.insert(tenants).values({
+      const res = await db.insert(tenants).values({
         name: 'Empresa de Teste',
         industry: 'Manufacturing',
         size: 'Medium'
       }).returning();
-      tenant = result[0];
-      console.log(`✅ Tenant criado: ${tenant.id}`);
-    } else {
-      console.log(`✅ Usando tenant existente: ${tenant.id}`);
+      tenant = res[0];
     }
+    console.log(`✅ Tenant: ${tenant.id}`);
 
-    // 2. Processar cada aba
-    const periodsMap = new Map<string, string>(); // "2022-01" → periodId
-    const fieldsMap = new Map<string, string>(); // "RECEITAS:produto_1" → fieldId
+    // 2. Branch
+    let branch = await db.query.branches.findFirst({ where: (b) => b.tenantId === tenant.id });
+    if (!branch) {
+      const res = await db.insert(branches).values({
+        tenantId: tenant.id,
+        name: 'Matriz',
+        isActive: true
+      }).returning();
+      branch = res[0];
+    }
+    console.log(`✅ Branch: ${branch.id}\n`);
+
+    const periodsMap = new Map<string, string>();
+    const formsMap = new Map<string, string>();
     let totalValues = 0;
+    let totalFields = 0;
 
+    // 3. Processar abas
     for (const sheetName of workbook.SheetNames) {
-      console.log(`\n📋 Aba: ${sheetName}`);
       const sheet = workbook.Sheets[sheetName];
       const data = XLSX.utils.sheet_to_json(sheet, { header: 1 }) as any[][];
       
-      if (!data || data.length < 3) {
-        console.log(`   ⚠️ Aba vazia ou com estrutura inválida`);
-        continue;
-      }
+      if (!data || data.length < 3) continue;
 
-      // Primeiras 2 colunas são semantic_key e label
       const headers = data[0] || [];
-      const monthHeaders = headers.slice(2); // Meses começam na coluna 3
-      
-      console.log(`   Campos: ${data.length - 1}, Meses: ${monthHeaders.length}`);
+      console.log(`📋 ${sheetName}: ${headers.length - 2} meses`);
 
-      // Processar cada linha de dados
+      // Processar linhas
       for (let rowIdx = 1; rowIdx < data.length; rowIdx++) {
         const row = data[rowIdx];
         const semanticKey = row[0];
@@ -64,14 +61,11 @@ async function importData() {
 
         if (!semanticKey) continue;
 
-        // Buscar mapping
         const fieldMapping = SEMANTIC_KEYS_MIGRATION.find(
           m => m.tab === sheetName && m.newKey === semanticKey
         );
 
-        if (!fieldMapping || fieldMapping.fieldType !== 'MONEY') {
-          continue; // Pular campos CALCULATED/COMPOSITE (são calculados)
-        }
+        if (!fieldMapping || fieldMapping.fieldType !== 'MONEY') continue;
 
         // Processar cada mês
         for (let colIdx = 2; colIdx < row.length; colIdx++) {
@@ -80,51 +74,82 @@ async function importData() {
 
           if (!monthStr || !value || isNaN(value)) continue;
 
-          // Parse do mês (formato esperado: "jan/22", "feb/22", etc.)
-          const [, year] = monthStr.match(/(\d{4})/) || ['', '2022'];
-          const yearFull = year.length === 2 ? `20${year}` : year;
+          const yearMatch = monthStr.match(/(\d{4})/);
+          const yearFull = yearMatch ? yearMatch[1] : '2025';
           const monthNum = getMonthNumber(monthStr);
           
           if (!monthNum) continue;
 
           const periodKey = `${yearFull}-${String(monthNum).padStart(2, '0')}`;
 
-          // Criar período se não existir
+          // Criar período
           if (!periodsMap.has(periodKey)) {
-            const startDate = new Date(parseInt(yearFull), monthNum - 1, 1);
-            const endDate = new Date(parseInt(yearFull), monthNum, 0);
-            
-            const period = await db.insert(manualEntryPeriods).values({
-              tenantId: tenant.id,
-              name: monthStr.toUpperCase(),
-              year: parseInt(yearFull),
+            const pRes = await db.insert(manualEntryPeriods).values({
+              branchId: branch.id,
               month: monthNum,
-              startDate,
-              endDate,
+              year: parseInt(yearFull),
+              currency: 'BRL'
+            }).returning();
+            periodsMap.set(periodKey, pRes[0].id);
+          }
+
+          // Criar formulário
+          const periodId = periodsMap.get(periodKey)!;
+          const formKey = `${periodId}:${sheetName}`;
+          
+          if (!formsMap.has(formKey)) {
+            const fRes = await db.insert(manualForms).values({
+              periodId: periodId,
+              status: 'DRAFT'
+            }).returning();
+            formsMap.set(formKey, fRes[0].id);
+          }
+
+          const formId = formsMap.get(formKey)!;
+
+          // Criar ou obter campo
+          const fieldKey = `${formId}:${semanticKey}`;
+          const existingField = await db.query.manualFields.findFirst({
+            where: (f) => f.formId === formId && f.semanticKey === semanticKey
+          });
+
+          let field = existingField;
+          if (!field) {
+            const fieldRes = await db.insert(manualFields).values({
+              formId: formId,
+              tabName: sheetName,
+              fieldKey: semanticKey,
+              semanticKey: semanticKey,
+              label: label || semanticKey,
+              fieldType: 'MONEY',
+              displayOrder: totalFields++,
               isActive: true
             }).returning();
-            
-            periodsMap.set(periodKey, period[0].id);
-            console.log(`   ✅ Período criado: ${monthStr}`);
+            field = fieldRes[0];
           }
+
+          // Inserir valor
+          await db.insert(manualFieldValues).values({
+            fieldId: field.id,
+            value: String(Math.round(value)),
+            valueType: 'MONEY'
+          });
 
           totalValues++;
         }
       }
     }
 
-    console.log(`\n📊 RESUMO:
+    console.log(`\n✅ IMPORTAÇÃO CONCLUÍDA!
    Períodos: ${periodsMap.size}
-   Valores: ${totalValues}
-   ✅ Importação estruturada com sucesso!`);
+   Formulários: ${formsMap.size}
+   Campos: ${totalFields}
+   Valores: ${totalValues}`);
 
-    console.log('\n⏭️ Próximos passos:');
-    console.log('   1. Criar formulário manual para tenant');
-    console.log('   2. Popular campos com os 91 MONEY fields');
-    console.log('   3. Inserir valores nos meses');
+    process.exit(0);
 
   } catch (error) {
-    console.error('❌ Erro na importação:', error);
+    console.error('❌ Erro:', error);
     process.exit(1);
   }
 }
@@ -136,7 +161,6 @@ function getMonthNumber(monthStr: string): number {
     'janeiro': 1, 'fevereiro': 2, 'março': 3, 'abril': 4, 'maio': 5, 'junho': 6,
     'julho': 7, 'agosto': 8, 'setembro': 9, 'outubro': 10, 'novembro': 11, 'dezembro': 12
   };
-
   for (const [key, val] of Object.entries(months)) {
     if (monthStr.toLowerCase().includes(key)) return val;
   }
