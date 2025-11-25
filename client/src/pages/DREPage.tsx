@@ -883,7 +883,7 @@ export default function DREPage() {
               </DRERow>
 
               {/* CATEGORIAS DE VENDAS (indentadas) */}
-              {expandedSections.has('vendas') && dreData.categorias.map((cat, idx) => (
+              {expandedSections.has('vendas') && Array.isArray(dreData.categorias) && dreData.categorias.map((cat, idx) => (
                 <DRERow key={`categoria-${idx}`} variant="detail">
                   <DRECell sticky={true} stickyLeft={0} stickyBg="detail" indent testId={`label-categoria-${idx + 1}`}>
                     {cat.nome}
@@ -1508,7 +1508,7 @@ export default function DREPage() {
                 ))}
               </DRERow>
 
-              {expandedSections.has('despesas') && dreData.despesasOperacionais.map((desp, idx) => (
+              {expandedSections.has('despesas') && Array.isArray(dreData.despesasOperacionais) && dreData.despesasOperacionais.map((desp, idx) => (
                 <DRERow key={`despesa-${idx}`} variant="detail">
                   <DRECell sticky={true} stickyLeft={0} stickyBg="detail" indent testId={`label-despesa-${idx}`}>
                     {desp.nome}
@@ -1736,7 +1736,7 @@ export default function DREPage() {
                     ))}
                   </DRERow>
 
-                  {dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
+                  {Array.isArray(dreData.receitasNaoOperacionais?.detalhes) && dreData.receitasNaoOperacionais.detalhes.map((rec, idx) => (
                     <DRERow key={`rec-nao-op-${idx}`} variant="detail">
                       <DRECell sticky={true} stickyLeft={0} stickyBg="detail" indent className="pl-16 text-sm" testId={`label-rec-nao-op-${idx}`}>
                         {rec.nome}
@@ -1848,7 +1848,7 @@ export default function DREPage() {
                     ))}
                   </DRERow>
 
-                  {dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
+                  {Array.isArray(dreData.despesasNaoOperacionais?.detalhes) && dreData.despesasNaoOperacionais.detalhes.map((desp, idx) => (
                     <DRERow key={`desp-nao-op-${idx}`} variant="detail">
                       <DRECell sticky={true} stickyLeft={0} stickyBg="detail" indent className="pl-16 text-sm" testId={`label-desp-nao-op-${idx}`}>
                         {desp.nome}
