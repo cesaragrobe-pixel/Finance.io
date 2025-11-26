@@ -3,7 +3,8 @@ import { db } from './db';
 import { sql } from 'drizzle-orm';
 
 const BRANCH_ID = 'b70f1afe-a999-4a43-8d06-e3626ec3f598';
-const EXCEL_PATH = 'attached_assets/template-dados-financeiros_1763992193030.xlsx';
+// FONTE OFICIAL - NÃO ALTERAR SEM CONFIRMAÇÃO DO USUÁRIO
+const EXCEL_PATH = 'attached_assets/DADOS REAIS PARA BENCO DE DADOS_1764115969894.xlsx';
 
 interface MonthInfo {
   month: number;
