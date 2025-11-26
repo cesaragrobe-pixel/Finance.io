@@ -124,6 +124,15 @@ Ver documentação completa detalhada em arquivo separado: `framework-modulos.md
 - **Módulo 3: Centros de Custo**: 📋 Awaiting survey.
 - **Módulo 4: Indicadores/KPIs**: 📋 Awaiting survey.
 
+## Fonte de Dados Oficial (CRÍTICO)
+**Arquivo fonte para importação de dados financeiros:**
+- **Nome:** `DADOS REAIS PARA BENCO DE DADOS_1764115969894.xlsx`
+- **Localização:** `attached_assets/DADOS REAIS PARA BENCO DE DADOS_1764115969894.xlsx`
+- **Data de importação:** 26/Nov/2025
+- **Branch de teste:** `b70f1afe-a999-4a43-8d06-e3626ec3f598` (admin@hiato.com)
+
+**⚠️ IMPORTANTE:** Este é o ÚNICO arquivo válido para importação de dados. NÃO usar outros arquivos Excel que possam existir no projeto. Sempre confirmar com o usuário antes de reimportar dados.
+
 ## External Dependencies
 - **PostgreSQL**: Main database (via Neon).
 - **npm packages**: Utilized for frontend and backend functionalities (e.g., Shadcn/UI, Tailwind CSS, Wouter, TanStack Query).
