@@ -2189,8 +2189,9 @@ export class DatabaseStorage implements IStorage {
       const value = valueMap.get(field.id);
       if (!value) return total;
 
-      // Converter centavos para reais
-      const numericValue = parseInt(value, 10) / 100;
+      // Valores já estão em reais (não centavos)
+      const numericValue = parseFloat(value);
+      if (isNaN(numericValue)) return total;
 
       // Aplicar polaridade baseada no aggregationType do mapeamento (case-insensitive)
       if (aggregationType.toUpperCase() === 'SUBTRACT') {
