@@ -1509,9 +1509,33 @@ export class DatabaseStorage implements IStorage {
     const resultadoLiquidoMensal = lucroOperacional + saldoNaoOperacional;
     const margemLiquida = vendasLiquidas > 0 ? (resultadoLiquidoMensal / vendasLiquidas) * 100 : 0;
 
+    // Buscar categorias de produtos (campos com semantic_key "produto_X" na tab RECEITAS)
+    const categorias: Array<{nome: string, valor: number}> = [];
+    const receitasFields = allFields.filter(f => f.tabName === "RECEITAS");
+    const produtosFields = receitasFields.filter(f => 
+      f.semanticKey && f.semanticKey.startsWith("produto_") && f.fieldType === "MONEY"
+    );
+    
+    produtosFields.forEach(field => {
+      const value = valueMap.get(field.id);
+      if (value) {
+        const numericValue = parseFloat(value);
+        if (!isNaN(numericValue) && numericValue > 0) {
+          categorias.push({
+            nome: field.label,
+            valor: numericValue
+          });
+        }
+      }
+    });
+
+    // Ordenar categorias por valor (maior primeiro)
+    categorias.sort((a, b) => b.valor - a.valor);
+
     return {
       periodo: periodString,
       vendasBrutas,
+      categorias,
       // Campos raiz para compatibilidade com frontend
       devolucoes,
       impostosSobreVendas,
