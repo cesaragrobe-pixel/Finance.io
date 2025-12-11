@@ -1488,13 +1488,17 @@ export class DatabaseStorage implements IStorage {
     const vendasLiquidas = vendasBrutas - devolucoes - descontos;
 
     const cmv = lineValues['2.1'] || 0;
-    const impostos = lineValues['2.2'] || 0;
-    const comissoes = lineValues['2.3'] || 0;
-    const totalCustosVariaveis = cmv + impostos + comissoes;
+    const comissoes = lineValues['2.2'] || 0;
+    const totalCustosVariaveis = cmv + comissoes;
 
     const margemContribuicao = vendasLiquidas - totalCustosVariaveis;
 
-    const despesasOperacionais = lineValues['3.1'] || 0;
+    // Despesas operacionais = soma de 3.1 (admin) + 3.2 (comercial) + 3.3 (operacionais)
+    const despesasAdmin = lineValues['3.1'] || 0;
+    const despesasComerciais = lineValues['3.2'] || 0;
+    const despesasOperacionaisBase = lineValues['3.3'] || 0;
+    const despesasOperacionais = despesasAdmin + despesasComerciais + despesasOperacionaisBase;
+    
     const lucroOperacional = margemContribuicao - despesasOperacionais;
 
     const receitasNaoOp = lineValues['4.1'] || 0;
@@ -1512,7 +1516,6 @@ export class DatabaseStorage implements IStorage {
       vendasLiquidas,
       custosVariaveis: {
         cmv,
-        impostos,
         comissoes,
         total: totalCustosVariaveis
       },
