@@ -1484,8 +1484,9 @@ export class DatabaseStorage implements IStorage {
     // Construir estrutura do DRE
     const vendasBrutas = lineValues['1.1'] || 0;
     const devolucoes = lineValues['1.2'] || 0;
-    const descontos = lineValues['1.3'] || 0;
-    const vendasLiquidas = vendasBrutas - devolucoes - descontos;
+    const impostosSobreVendas = lineValues['1.3'] || 0;
+    const descontos = lineValues['1.4'] || 0;
+    const vendasLiquidas = vendasBrutas - devolucoes - impostosSobreVendas - descontos;
 
     const cmv = lineValues['2.1'] || 0;
     const comissoes = lineValues['2.2'] || 0;
@@ -1511,8 +1512,12 @@ export class DatabaseStorage implements IStorage {
     return {
       periodo: periodString,
       vendasBrutas,
-      devolucoes,
-      descontos,
+      deducoes: {
+        devolucoes,
+        impostosSobreVendas,
+        descontos,
+        total: devolucoes + impostosSobreVendas + descontos
+      },
       vendasLiquidas,
       custosVariaveis: {
         cmv,
