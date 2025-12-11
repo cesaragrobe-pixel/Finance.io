@@ -1512,6 +1512,12 @@ export class DatabaseStorage implements IStorage {
     return {
       periodo: periodString,
       vendasBrutas,
+      // Campos raiz para compatibilidade com frontend
+      devolucoes,
+      impostosSobreVendas,
+      descontos,
+      totalDeducoes: devolucoes + impostosSobreVendas + descontos,
+      // Estrutura aninhada para uso futuro
       deducoes: {
         devolucoes,
         impostosSobreVendas,
@@ -1526,6 +1532,13 @@ export class DatabaseStorage implements IStorage {
       },
       margemContribuicao,
       despesasOperacionais,
+      totalDespesasOperacionais: despesasOperacionais,
+      despesasDetalhadas: {
+        administrativas: despesasAdmin,
+        comerciais: despesasComerciais,
+        operacionais: despesasOperacionaisBase,
+        total: despesasOperacionais
+      },
       lucroOperacional,
       receitasNaoOperacionais: receitasNaoOp,
       despesasNaoOperacionais: despesasNaoOp,

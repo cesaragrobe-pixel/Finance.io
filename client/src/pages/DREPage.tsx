@@ -15,7 +15,9 @@ interface DREData {
   periodo: string
   vendasBrutas: number
   devolucoes: number
+  impostosSobreVendas: number
   descontos: number
+  totalDeducoes: number
   vendasLiquidas: number
   categorias: Array<{ nome: string; valor: number }>
   custosVariaveis: {
@@ -949,25 +951,27 @@ export default function DREPage() {
                 {showComparative && comparativeData && (
                   <Fragment>
                     <DRECell sticky={true} stickyLeft={300} stickyBg="group" align="right" bold className="text-destructive">
-                      {formatCurrency(-(comparativeData.devolucoes + comparativeData.descontos))}
+                      {formatCurrency(-(comparativeData.totalDeducoes || (comparativeData.devolucoes + comparativeData.descontos)))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell sticky={true} stickyLeft={440} stickyBg="group" align="right" bold className="text-destructive">
-                        {formatPercent(calculateAV(comparativeData.devolucoes + comparativeData.descontos, comparativeData.vendasLiquidas))}
+                        {formatPercent(calculateAV(comparativeData.totalDeducoes || (comparativeData.devolucoes + comparativeData.descontos), comparativeData.vendasLiquidas))}
                       </DRECell>
                     )}
                   </Fragment>
                 )}
                 <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="group" align="right" bold className="text-destructive" testId="value-deducoes-vendas">
-                  {formatCurrency(-(dreData.devolucoes + dreData.descontos))}
+                  {formatCurrency(-(dreData.totalDeducoes || (dreData.devolucoes + dreData.descontos)))}
                 </DRECell>
                 {config.analiseVertical && (
                   <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="group" align="right" bold className="text-destructive" testId="av-deducoes-vendas">
-                    {formatPercent(calculateAV(dreData.devolucoes + dreData.descontos))}
+                    {formatPercent(calculateAV(dreData.totalDeducoes || (dreData.devolucoes + dreData.descontos)))}
                   </DRECell>
                 )}
                 {config.analiseHorizontal && showComparative && comparativeData && (() => {
-                  const ah = calculateAH(dreData.devolucoes + dreData.descontos, comparativeData.devolucoes + comparativeData.descontos)
+                  const currentTotal = dreData.totalDeducoes || (dreData.devolucoes + dreData.descontos)
+                  const compTotal = comparativeData.totalDeducoes || (comparativeData.devolucoes + comparativeData.descontos)
+                  const ah = calculateAH(currentTotal, compTotal)
                   const formatted = formatAH(ah)
                   return (
                     <DRECell 
@@ -986,11 +990,11 @@ export default function DREPage() {
                 {previousPeriodsData.map((prevData, idx) => (
                   <Fragment key={`deducoes-prev-${idx}`}>
                     <DRECell align="right" bold className="text-destructive">
-                      {formatCurrency(-(prevData.devolucoes + prevData.descontos))}
+                      {formatCurrency(-(prevData.totalDeducoes || (prevData.devolucoes + prevData.descontos)))}
                     </DRECell>
                     {config.analiseVertical && (
                       <DRECell align="right" bold className="text-destructive">
-                        {formatPercent(calculateAV(prevData.devolucoes + prevData.descontos, prevData.vendasLiquidas))}
+                        {formatPercent(calculateAV(prevData.totalDeducoes || (prevData.devolucoes + prevData.descontos), prevData.vendasLiquidas))}
                       </DRECell>
                     )}
                   </Fragment>
@@ -1052,6 +1056,62 @@ export default function DREPage() {
                       </Fragment>
                     ))}
                   </DRERow>
+                  
+                  {/* IMPOSTOS SOBRE VENDAS */}
+                  <DRERow variant="detail">
+                    <DRECell sticky={true} stickyLeft={0} stickyBg="detail" indent testId="label-impostos">
+                      (-) Impostos sobre vendas
+                    </DRECell>
+                    {showComparative && comparativeData && (
+                      <Fragment>
+                        <DRECell sticky={true} stickyLeft={300} stickyBg="detail" align="right" className="text-destructive">
+                          {formatCurrency(-(comparativeData.impostosSobreVendas || 0))}
+                        </DRECell>
+                        {config.analiseVertical && (
+                          <DRECell sticky={true} stickyLeft={440} stickyBg="detail" align="right" muted>
+                            {formatPercent(calculateAV(Math.abs(comparativeData.impostosSobreVendas || 0), comparativeData.vendasLiquidas))}
+                          </DRECell>
+                        )}
+                      </Fragment>
+                    )}
+                    <DRECell sticky={true} stickyLeft={showComparative ? (config.analiseVertical ? 530 : 440) : 300} stickyBg="detail" align="right" className="text-destructive" testId="value-impostos">
+                      {formatCurrency(-(dreData.impostosSobreVendas || 0))}
+                    </DRECell>
+                    {config.analiseVertical && (
+                      <DRECell sticky={true} stickyLeft={showComparative ? 670 : 440} stickyBg="detail" align="right" muted testId="av-impostos">
+                        {formatPercent(calculateAV(Math.abs(dreData.impostosSobreVendas || 0)))}
+                      </DRECell>
+                    )}
+                    {config.analiseHorizontal && showComparative && comparativeData && (() => {
+                      const ah = calculateAH(dreData.impostosSobreVendas || 0, comparativeData.impostosSobreVendas || 0)
+                      const formatted = formatAH(ah)
+                      return (
+                        <DRECell 
+                          sticky={true} 
+                          stickyLeft={getStickyPosition('ah')} 
+                          stickyBg="detail" 
+                          align="right" 
+                          className={formatted.color}
+                          testId="ah-impostos"
+                        >
+                          {formatted.text}
+                        </DRECell>
+                      )
+                    })()}
+                    {previousPeriodsData.map((prevData, idx) => (
+                      <Fragment key={`impostos-prev-${idx}`}>
+                        <DRECell align="right" className="text-destructive">
+                          {formatCurrency(-(prevData.impostosSobreVendas || 0))}
+                        </DRECell>
+                        {config.analiseVertical && (
+                          <DRECell align="right" muted>
+                            {formatPercent(calculateAV(Math.abs(prevData.impostosSobreVendas || 0), prevData.vendasLiquidas))}
+                          </DRECell>
+                        )}
+                      </Fragment>
+                    ))}
+                  </DRERow>
+
                   <DRERow variant="detail">
                     <DRECell sticky={true} stickyLeft={0} stickyBg="detail" indent testId="label-descontos">
                       (-) Descontos concedidos
