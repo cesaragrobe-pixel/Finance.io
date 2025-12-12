@@ -1564,8 +1564,14 @@ export class DatabaseStorage implements IStorage {
         total: despesasOperacionais
       },
       lucroOperacional,
-      receitasNaoOperacionais: receitasNaoOp,
-      despesasNaoOperacionais: despesasNaoOp,
+      receitasNaoOperacionais: {
+        total: receitasNaoOp,
+        detalhes: []
+      },
+      despesasNaoOperacionais: {
+        total: despesasNaoOp,
+        detalhes: []
+      },
       saldoNaoOperacional,
       resultadoLiquidoMensal,
       margemLiquida
