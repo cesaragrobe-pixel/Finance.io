@@ -1532,6 +1532,33 @@ export class DatabaseStorage implements IStorage {
     // Ordenar categorias por valor (maior primeiro)
     categorias.sort((a, b) => b.valor - a.valor);
 
+    // Buscar detalhes de Receitas Não Operacionais
+    const receitasNaoOpDetalhes: Array<{nome: string, valor: number}> = [];
+    const jurosRecebidosField = allFields.find(f => f.semanticKey === 'juros_recebidos');
+    if (jurosRecebidosField) {
+      const value = valueMap.get(jurosRecebidosField.id);
+      if (value) {
+        const numericValue = parseFloat(value);
+        if (!isNaN(numericValue) && numericValue !== 0) {
+          receitasNaoOpDetalhes.push({ nome: jurosRecebidosField.label, valor: numericValue });
+        }
+      }
+    }
+
+    // Buscar detalhes de Despesas Não Operacionais
+    const despesasNaoOpDetalhes: Array<{nome: string, valor: number}> = [];
+    const despesasFields = allFields.filter(f => f.tabName === "DESPESAS");
+    const jurosPagosField = despesasFields.find(f => f.semanticKey === 'despesa_11');
+    if (jurosPagosField) {
+      const value = valueMap.get(jurosPagosField.id);
+      if (value) {
+        const numericValue = parseFloat(value);
+        if (!isNaN(numericValue) && numericValue !== 0) {
+          despesasNaoOpDetalhes.push({ nome: jurosPagosField.label, valor: numericValue });
+        }
+      }
+    }
+
     return {
       periodo: periodString,
       vendasBrutas,
@@ -1566,11 +1593,11 @@ export class DatabaseStorage implements IStorage {
       lucroOperacional,
       receitasNaoOperacionais: {
         total: receitasNaoOp,
-        detalhes: []
+        detalhes: receitasNaoOpDetalhes
       },
       despesasNaoOperacionais: {
         total: despesasNaoOp,
-        detalhes: []
+        detalhes: despesasNaoOpDetalhes
       },
       saldoNaoOperacional,
       resultadoLiquidoMensal,
